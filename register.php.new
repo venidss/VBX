@@ -1,0 +1,107 @@
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+include 'db.php';
+session_start();
+
+if (isset($_SESSION['user_id'])) {
+    header("Location: dashboard.php");
+    exit();
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $fullname = $_POST['fullname'];
+    $student_number = $_POST['student_number'];
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+    $grade_section = $_POST['grade_section'];
+
+    if (empty($fullname) || empty($student_number) || empty($username) || empty($password) || empty($grade_section)) {
+        $error = "All fields are required.";
+    } else {
+        // Check if username already exists
+        $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        $stmt->store_result();
+        if ($stmt->num_rows > 0) {
+            $error = "Username already taken.";
+        } else {
+            // Hash password
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+
+            // Insert into users table
+            $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, student_number, grade_section)
+                                  VALUES (?, ?, 'student', ?, ?, ?)");
+            $stmt->bind_param("sssss", $username, $hashed_password, $fullname, $student_number, $grade_section);
+
+            if ($stmt->execute()) {
+                header("Location: login.php?registered=1");
+                exit();
+            } else {
+                $error = "Registration failed: " . $stmt->error;
+            }
+        }
+        $stmt->close();
+    }
+}
+
+$pageTitle = "Student Registration - E-Learning System";
+include 'includes/public_header.php';
+?>
+
+<div class="auth-container">
+    <div class="auth-header">
+        <h1>Create your Account</h1>
+        <p>to continue to E-Learning System</p>
+    </div>
+
+    <?php if (isset($error)): ?>
+        <div style="background: #fdeded; color: #5f2120; padding: 10px; border-radius: 4px; margin-bottom: 16px;">
+            <?= htmlspecialchars($error) ?>
+        </div>
+    <?php endif; ?>
+
+    <form method="post" action="">
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" name="fullname" required value="<?= isset($_POST['fullname']) ? htmlspecialchars($_POST['fullname']) : '' ?>">
+        </div>
+
+        <div class="form-group">
+            <label for="student_number">Student Number</label>
+            <input type="text" id="student_number" name="student_number" required value="<?= isset($_POST['student_number']) ? htmlspecialchars($_POST['student_number']) : '' ?>">
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required value="<?= isset($_POST['username']) ? htmlspecialchars($_POST['username']) : '' ?>">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+
+        <div class="form-group">
+            <label for="grade_section">Grade & Section</label>
+            <select id="grade_section" name="grade_section" required>
+                <option value="">Select your section</option>
+                <option value="Luna" <?= (isset($_POST['grade_section']) && $_POST['grade_section'] === 'Luna') ? 'selected' : '' ?>>Luna</option>
+                <option value="Rizal" <?= (isset($_POST['grade_section']) && $_POST['grade_section'] === 'Rizal') ? 'selected' : '' ?>>Rizal</option>
+                <option value="Mabini" <?= (isset($_POST['grade_section']) && $_POST['grade_section'] === 'Mabini') ? 'selected' : '' ?>>Mabini</option>
+                <option value="Palma" <?= (isset($_POST['grade_section']) && $_POST['grade_section'] === 'Palma') ? 'selected' : '' ?>>Palma</option>
+                <option value="Bonifacio" <?= (isset($_POST['grade_section']) && $_POST['grade_section'] === 'Bonifacio') ? 'selected' : '' ?>>Bonifacio</option>
+            </select>
+        </div>
+
+        <button type="submit" class="submit-btn">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+        Already have an account? <a href="login.php">Sign in</a>
+    </div>
+</div>
+
+<?php include 'includes/footer.php'; ?>
