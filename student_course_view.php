@@ -389,6 +389,20 @@ $message = $_GET['message'] ?? '';
             <?php endwhile; ?>        <?php else: ?>            <p>No quizzes uploaded yet.</p>        <?php endif; ?>    </div>
 </div>
 
+        <!-- VB.NET Simulation Section -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">💻</div>
+                <h3>VB.NET Simulation</h3>
+            </div>
+            <div class="section-content">
+                <p>Practice VB.NET programming in our interactive simulation environment.</p>
+                <a href="vbnet_simulation.php?course_id=<?php echo htmlspecialchars($course_id); ?>" class="btn btn-primary">
+                    <i class="fas fa-code"></i> Open VB.NET Simulator
+                </a>
+            </div>
+        </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
