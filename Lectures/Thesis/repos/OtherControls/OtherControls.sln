@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "OtherControls", "OtherControls\OtherControls.vbproj", "{E7A37C97-54F0-4F52-91EB-E26A7A7D470C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E7A37C97-54F0-4F52-91EB-E26A7A7D470C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E7A37C97-54F0-4F52-91EB-E26A7A7D470C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E7A37C97-54F0-4F52-91EB-E26A7A7D470C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E7A37C97-54F0-4F52-91EB-E26A7A7D470C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FD6A005E-4AF4-4347-AC73-60F77921C500}
+	EndGlobalSection
+EndGlobal

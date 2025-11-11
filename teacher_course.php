@@ -289,14 +289,37 @@ $enrolled_students = $enrolled_students_stmt->get_result();
             <?php if ($lectures->num_rows > 0): ?>
                 <?php while ($lec = $lectures->fetch_assoc()): ?>
                     <div class="content-item">
-                        <h5><?= htmlspecialchars($lec['title']) ?></h5>
-                        <?php if (file_exists($lec['content'])): ?>
-                            <a href="<?= htmlspecialchars($lec['content']) ?>" class="btn btn-sm btn-primary" target="_blank">
-                                <i class="fas fa-file-alt"></i> View Lecture File
-                            </a>
-                        <?php else: ?>
-                            <p class="mb-0"><?= nl2br(htmlspecialchars($lec['content'])) ?></p>
-                        <?php endif; ?>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5><?= htmlspecialchars($lec['title']) ?></h5>
+                                <?php 
+                                $is_file = false;
+                                if (!empty($lec['content']) && file_exists($lec['content'])) {
+                                    $is_file = true;
+                                }
+                                
+                                if ($is_file): ?>
+                                    <a href="<?= htmlspecialchars($lec['content']) ?>" class="btn btn-sm btn-primary" target="_blank">
+                                        <i class="fas fa-file-alt"></i> View Lecture File
+                                    </a>
+                                <?php else: ?>
+                                    <p class="mb-0 text-muted"><?= nl2br(htmlspecialchars(substr($lec['content'], 0, 150))) ?><?= strlen($lec['content']) > 150 ? '...' : '' ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <div class="d-flex gap-2 ms-3">
+                                <a href="view_lecture.php?id=<?= $lec['id'] ?>" class="btn btn-sm btn-info" target="_blank">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="edit_lecture.php?id=<?= $lec['id'] ?>" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="delete_lecture.php?id=<?= $lec['id'] ?>" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Are you sure you want to delete this lecture? This action cannot be undone.')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 <?php endwhile; ?>
             <?php else: ?>

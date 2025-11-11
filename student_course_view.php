@@ -156,6 +156,68 @@ $message = $_GET['message'] ?? '';
             border-radius: 8px;
             margin-bottom: 1rem;
         }
+        .chapter-section {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .chapter-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+        }
+        .chapter-header:hover {
+            opacity: 0.9;
+        }
+        .chapter-header i {
+            transition: transform 0.3s ease;
+        }
+        .chapter-header.collapsed i {
+            transform: rotate(-90deg);
+        }
+        .topic-list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .topic-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .topic-item:last-child {
+            border-bottom: none;
+        }
+        .topic-item:hover {
+            background: #f8f9fa;
+        }
+        .topic-icon {
+            color: #667eea;
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+        }
+        .topic-title {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .topic-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        .hover-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+        }
     </style>
 </head>
 <body>
@@ -193,215 +255,88 @@ $message = $_GET['message'] ?? '';
 
         <div class="course-header">
             <h1><?= htmlspecialchars($course['course_name']) ?></h1>
+            <p class="text-muted">Welcome to your course dashboard. Select a section below to get started.</p>
         </div>
 
-        <!-- Activities Section -->
-        <div class="section mb-4">
-            <div class="section-header">
-                <h3><i class="fas fa-tasks"></i> Activities</h3>
-            </div>
-            <div class="section-content">
-                <?php if ($activities->num_rows > 0): ?>
-                    <?php while ($activity = $activities->fetch_assoc()): ?>
-                        <div class="activity-item">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>                                    <h4><?php echo htmlspecialchars($activity['title']); ?></h4>
-                                    <p class="text-muted mb-2"><?php echo htmlspecialchars($activity['instructions'] ?? ''); ?></p>
-                                    
-                                    <?php
-                                    $statusClass = '';
-                                    $statusText = '';
-                                    switch($activity['submission_status']) {
-                                        case 'graded':
-                                            $statusClass = 'status-graded';
-                                            $statusText = "Graded: " . $activity['grade'] . "%";
-                                            break;
-                                        case 'submitted':
-                                            $statusClass = 'status-submitted';
-                                            $statusText = "Submitted - Pending Grade";
-                                            break;
-                                        default:
-                                            $statusClass = 'status-not-submitted';
-                                            $statusText = "Not Submitted";
-                                    }
-                                    ?>
-                                    <span class="activity-status <?php echo $statusClass; ?>"><?php echo $statusText; ?></span>
-                                </div>
-                                <div>
-                                    <a href="submit_activity.php?activity_id=<?php echo $activity['id']; ?>" class="btn btn-primary">
-                                        <?php echo $activity['submission_status'] === 'not_submitted' ? 'Submit Activity' : 'View/Update Submission'; ?>
-                                    </a>
-                                </div>
-                            </div>
+        <!-- Course Navigation Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-book-open fa-3x text-primary"></i>
                         </div>
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <p class="text-muted">No activities available for this course yet.</p>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <!-- Other sections -->
-        <div class="content">
-        <a href="student_dashboard.php" class="back-link">← Back to Dashboard</a>
-
-        <div class="section">
-                <div class="section-header">
-                    <div class="section-icon">📚</div>
-                    <h3>Lectures</h3>
-                </div>
-                <div class="section-content">
-                <?php if ($lectures->num_rows > 0): ?>
-                    <?php while ($lecture = $lectures->fetch_assoc()): ?>
-                        <div class="quiz-item">
-                            <div class="quiz-title"><?= htmlspecialchars($lecture['title']) ?></div>
-                            <?php if (file_exists($lecture['content'])): ?>
-                                <a href="<?= htmlspecialchars($lecture['content']) ?>" target="_blank" class="back-link">View Lecture File</a>
-                            <?php else: ?>
-                                <p><?= nl2br(htmlspecialchars($lecture['content'])) ?></p>
-                            <?php endif; ?>
-                        </div>
-                    <?php endwhile; ?>
-            <?php else: ?>
-                <p>No lectures uploaded yet.</p>
-            <?php endif; ?>
-        </div>        <div class="section">
-                <div class="section-header">
-                    <div class="section-icon">📝</div>
-                    <h3>Activities</h3>
-                </div>
-                <div class="section-content">
-                    <?php if ($activities->num_rows > 0): ?>
-                        <?php while ($activity = $activities->fetch_assoc()): ?>
-                            <div class="activity-item">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h4 class="quiz-title"><?= htmlspecialchars($activity['title']) ?></h4>
-                                        <p class="text-muted mb-3"><?= nl2br(htmlspecialchars($activity['instructions'])) ?></p>
-                                        <?php
-                                        $statusClass = '';
-                                        $statusText = '';
-                                        switch($activity['submission_status']) {
-                                            case 'graded':
-                                                $statusClass = 'status-graded';
-                                                $statusText = "Graded: " . $activity['grade'] . "%";
-                                                break;
-                                            case 'submitted':
-                                                $statusClass = 'status-submitted';
-                                                $statusText = "Submitted - Pending Grade";
-                                                break;
-                                            default:
-                                                $statusClass = 'status-not-submitted';
-                                                $statusText = "Not Submitted";
-                                        }
-                                        ?>
-                                        <span class="activity-status <?php echo $statusClass; ?>"><?php echo $statusText; ?></span>
-                                    </div>
-                                    <div>
-                                        <a href="submit_activity.php?activity_id=<?php echo $activity['id']; ?>" class="btn btn-primary">
-                                            <?php echo $activity['submission_status'] === 'not_submitted' ? 'Submit Activity' : 'View/Update Submission'; ?>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <p class="text-muted">No activities available for this course yet.</p>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-        <div class="section">
-                <div class="section-header">
-                    <div class="section-icon">📊</div>
-                    <h3>Quizzes</h3>
-                </div>
-                <div class="section-content">
-                    <?php if ($quizzes->num_rows > 0): ?>
-                        <?php while ($quiz = $quizzes->fetch_assoc()): ?>
-                            <?php
-                            // Check if student has already attempted this quiz
-                            $attempt_stmt = $conn->prepare("SELECT score, total_questions FROM quiz_attempts WHERE student_id = ? AND quiz_id = ?");
-                            $attempt_stmt->bind_param("ii", $student_id, $quiz['id']);
-                            $attempt_stmt->execute();
-                            $attempt = $attempt_stmt->get_result()->fetch_assoc();
-                
-                if ($attempt): ?>
-                    <div style="margin-bottom: 20px;">
-                        <strong><?= htmlspecialchars($quiz['title']) ?></strong>
-                        <p>Score: <?= $attempt['score'] ?>/<?= $attempt['total_questions'] ?></p>
+                        <h5 class="card-title">Chapters</h5>
+                        <p class="card-text text-muted">Access course chapters and topics</p>
+                        <a href="student_chapters.php?course_id=<?= $course_id ?>" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i> View Chapters
+                        </a>
                     </div>
-                <?php else: ?>
-                    <form method="POST" action="submit_quiz.php">
-                        <input type="hidden" name="quiz_id" value="<?= $quiz['id'] ?>">
-                        <strong><?= htmlspecialchars($quiz['title']) ?></strong><br>
-                        <?php            // Fetch questions for this quiz
-                $questions_stmt = $conn->prepare("SELECT * FROM quiz_questions WHERE quiz_id = ?");
-                if ($questions_stmt) {
-                    $questions_stmt->bind_param("i", $quiz['id']);
-                    $questions_stmt->execute();
-                    $questions_result = $questions_stmt->get_result();
-
-                    if ($questions_result && $questions_result->num_rows > 0) {
-                        $question_number = 1;
-                        while ($question = $questions_result->fetch_assoc()) {
-                            echo "<div class='question-card'>";
-                            echo "<strong>Question " . $question_number . ":</strong> " . htmlspecialchars($question['question_text']) . "<br>";
-
-                            // Fetch choices for this question
-                            $choices_stmt = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id = ? ORDER BY id");
-                            if ($choices_stmt) {
-                                $choices_stmt->bind_param("i", $question['id']);
-                                $choices_stmt->execute();
-                                $choices_result = $choices_stmt->get_result();
-
-                                if ($choices_result && $choices_result->num_rows > 0) {
-                                    echo "<ul class='list-unstyled mt-2'>";
-                                    $choice_letter = 'A';
-                                    while ($choice = $choices_result->fetch_assoc()) {
-                                        echo "<li class='mb-2'>";
-                                        echo "<label class='form-check'>";
-                                        echo "<input type='radio' class='form-check-input' name='q" . $question['id'] . "' value='" . $choice_letter . "' required> ";
-                                        echo "<span class='form-check-label'>" . $choice_letter . ". " . htmlspecialchars($choice['choice_text']) . "</span>";
-                                        echo "</label>";
-                                        echo "</li>";
-                                        $choice_letter++;
-                                    }
-                                    echo "</ul>";
-                                }
-                                $choices_stmt->close();
-                            }
-                            echo "</div>";
-                            $question_number++;
-                        }
-                        echo '<button type="submit" class="btn btn-primary mt-3">Submit Quiz</button>';
-                    } else {
-                        echo "<p>No questions available for this quiz.</p>";
-                    }
-                    $questions_stmt->close();
-                } else {
-                    echo "<p>Error loading quiz questions.</p>";
-                }
-                ?>
-                </form>
-                <hr>
-            <?php endif; ?>
-            <?php endwhile; ?>        <?php else: ?>            <p>No quizzes uploaded yet.</p>        <?php endif; ?>    </div>
-</div>
-
-        <!-- VB.NET Simulation Section -->
-        <div class="section">
-            <div class="section-header">
-                <div class="section-icon">💻</div>
-                <h3>VB.NET Simulation</h3>
+                </div>
             </div>
-            <div class="section-content">
-                <p>Practice VB.NET programming in our interactive simulation environment.</p>
-                <a href="vbnet_simulation.php?course_id=<?php echo htmlspecialchars($course_id); ?>" class="btn btn-primary">
-                    <i class="fas fa-code"></i> Open VB.NET Simulator
-                </a>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-file-alt fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Lectures</h5>
+                        <p class="card-text text-muted">View and download lecture materials</p>
+                        <a href="student_lectures.php?course_id=<?= $course_id ?>" class="btn btn-success">
+                            <i class="fas fa-arrow-right"></i> View Lectures
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-tasks fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Activities</h5>
+                        <p class="card-text text-muted">Submit and track your activities</p>
+                        <a href="student_activities.php?course_id=<?= $course_id ?>" class="btn btn-warning">
+                            <i class="fas fa-arrow-right"></i> View Activities
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-question-circle fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Quizzes</h5>
+                        <p class="card-text text-muted">Take quizzes and view your scores</p>
+                        <a href="student_quizzes.php?course_id=<?= $course_id ?>" class="btn btn-info">
+                            <i class="fas fa-arrow-right"></i> View Quizzes
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm hover-card">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-code fa-3x text-danger"></i>
+                        </div>
+                        <h5 class="card-title">VB.NET Simulation</h5>
+                        <p class="card-text text-muted">Practice coding in the simulator</p>
+                        <a href="vbnet_simulation.php?course_id=<?= $course_id ?>" class="btn btn-danger">
+                            <i class="fas fa-arrow-right"></i> Open Simulator
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
+
+    </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
