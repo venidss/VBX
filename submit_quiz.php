@@ -24,7 +24,7 @@ if ($check_stmt->get_result()->num_rows > 0) {
 }
 
 // Get all questions for this quiz
-$questions_stmt = $conn->prepare("SELECT id FROM quiz_questions WHERE quiz_id = ?");
+$questions_stmt = $conn->prepare("SELECT id, question_type FROM quiz_questions WHERE quiz_id = ?");
 $questions_stmt->bind_param("i", $quiz_id);
 $questions_stmt->execute();
 $questions_result = $questions_stmt->get_result();
@@ -35,28 +35,46 @@ $score = 0;
 // Check each answer
 while ($question = $questions_result->fetch_assoc()) {
     $question_id = $question['id'];
+    $question_type = $question['question_type'] ?? 'multiple';
     $student_answer = $_POST['q' . $question_id] ?? '';
 
     if ($student_answer) {
-        // Get the correct answer
-        $correct_stmt = $conn->prepare("SELECT id FROM quiz_choices WHERE question_id = ? AND is_correct = 1");
-        $correct_stmt->bind_param("i", $question_id);
-        $correct_stmt->execute();
-        $correct_result = $correct_stmt->get_result();
-        $correct_choice = $correct_result->fetch_assoc();
+        if ($question_type === 'identification') {
+            // For identification, compare with the stored correct answer (case-insensitive)
+            $correct_stmt = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id = ? AND is_correct = 1");
+            $correct_stmt->bind_param("i", $question_id);
+            $correct_stmt->execute();
+            $correct_result = $correct_stmt->get_result();
+            $correct_answer = $correct_result->fetch_assoc();
+            
+            if ($correct_answer && strcasecmp(trim($student_answer), trim($correct_answer['choice_text'])) === 0) {
+                $score++;
+            }
+            $correct_stmt->close();
+        } else {
+            // For multiple choice, check by letter position
+            // Get the correct answer
+            $correct_stmt = $conn->prepare("SELECT id FROM quiz_choices WHERE question_id = ? AND is_correct = 1");
+            $correct_stmt->bind_param("i", $question_id);
+            $correct_stmt->execute();
+            $correct_result = $correct_stmt->get_result();
+            $correct_choice = $correct_result->fetch_assoc();
 
-        // Convert letter answer to position (A=1, B=2, etc.)
-        $student_answer_pos = ord(strtoupper($student_answer)) - 64;
-        
-        // Get the choice at student's selected position
-        $choice_stmt = $conn->prepare("SELECT is_correct FROM quiz_choices WHERE question_id = ? ORDER BY id LIMIT ?, 1");
-        $offset = $student_answer_pos - 1;
-        $choice_stmt->bind_param("ii", $question_id, $offset);
-        $choice_stmt->execute();
-        $choice = $choice_stmt->get_result()->fetch_assoc();
+            // Convert letter answer to position (A=1, B=2, etc.)
+            $student_answer_pos = ord(strtoupper($student_answer)) - 64;
+            
+            // Get the choice at student's selected position
+            $choice_stmt = $conn->prepare("SELECT is_correct FROM quiz_choices WHERE question_id = ? ORDER BY id LIMIT ?, 1");
+            $offset = $student_answer_pos - 1;
+            $choice_stmt->bind_param("ii", $question_id, $offset);
+            $choice_stmt->execute();
+            $choice = $choice_stmt->get_result()->fetch_assoc();
 
-        if ($choice && $choice['is_correct']) {
-            $score++;
+            if ($choice && $choice['is_correct']) {
+                $score++;
+            }
+            $choice_stmt->close();
+            $correct_stmt->close();
         }
     }
 }

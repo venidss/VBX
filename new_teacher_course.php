@@ -50,6 +50,22 @@ $activities = $activities_stmt->get_result();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        .navbar {
+            background: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 3px solid #1a73e8;
+        }
+        .navbar .navbar-brand {
+            color: #1a73e8 !important;
+            font-weight: 600;
+        }
+        .navbar .nav-link {
+            color: #1f2937 !important;
+            font-weight: 500;
+        }
+        .navbar .nav-link:hover {
+            color: #1a73e8 !important;
+        }
         .activity-card {
             border-left: 4px solid #0d6efd;
             margin-bottom: 1rem;
@@ -67,7 +83,7 @@ $activities = $activities_stmt->get_result();
     </style>
 </head>
 <body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
         <div class="container">            <a class="navbar-brand" href="teacher_dashboard.php">
                 <i class="fas fa-chalkboard-teacher"></i> VISBAEXP Teacher Portal
             </a>
@@ -186,7 +202,7 @@ $activities = $activities_stmt->get_result();
                                                                    class="btn btn-sm btn-primary">
                                                                     <?= $submission['grade'] !== null ? 'Update Grade' : 'Grade' ?>
                                                                 </a>
-                                                                <a href="view_submission.php?id=<?= $submission['id'] ?>" 
+                                                                <a href="view_submission.php?id=<?= $submission['id'] ?>&course_id=<?= $course_id ?>" 
                                                                    class="btn btn-sm btn-info">
                                                                     View Details
                                                                 </a>

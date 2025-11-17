@@ -49,65 +49,154 @@ $quizzes = $quizzes_stmt->get_result();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc04;
+            --light-bg: #f8f9fa;
+        }
         body {
-            background-color: #f8f9fa;
+            background-color: var(--light-bg);
             padding-top: 60px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         .navbar {
             box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background: white;
+            border-bottom: 3px solid var(--primary);
+        }
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .btn-light {
+            background: transparent;
+            color: #6b7280;
+            border: none;
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-light:hover {
+            color: var(--primary);
         }
         .page-header {
             background: white;
-            padding: 2rem;
+            padding: 1.5rem 2rem;
             margin-bottom: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            border-left: 5px solid var(--primary);
+        }
+        .page-header h1 {
+            color: #1f2937;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            font-size: 1.8rem;
+        }
+        .page-header p {
+            color: #6b7280;
+            margin-bottom: 0;
+            font-size: 0.95rem;
         }
         .quiz-card {
             background: white;
-            border-radius: 8px;
-            padding: 2rem;
+            border-radius: 12px;
+            padding: 1.5rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+        .quiz-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,.12);
+            border-color: var(--primary);
         }
         .quiz-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .quiz-title i {
+            color: var(--primary);
+            font-size: 1.3rem;
         }
         .question-card {
-            background: #f8f9fa;
+            background: #f3f4f6;
             padding: 1.5rem;
             border-radius: 8px;
             margin-bottom: 1rem;
-            border-left: 4px solid #0dcaf0;
+            border-left: 4px solid var(--primary);
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid var(--primary);
         }
         .score-card {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 2rem;
-            border-radius: 8px;
+            padding: 1.5rem;
+            border-radius: 12px;
             text-align: center;
             margin-bottom: 1rem;
         }
         .score-value {
-            font-size: 3rem;
+            font-size: 2.5rem;
             font-weight: 700;
         }
         .form-check-label {
             cursor: pointer;
+            color: #374151;
+        }
+        .btn-primary, .btn-outline-primary, .btn-info {
+            border-radius: 8px;
+            padding: 0.7rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-primary, .btn-info {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover, .btn-info:hover {
+            background: #1557b0;
+            color: white;
+        }
+        .alert-info {
+            background: rgba(66, 133, 244, 0.1);
+            border: 1px solid #4285f4;
+            color: #0d47a1;
+            border-radius: 8px;
+        }
+        .alert-success {
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid #34a853;
+            color: #0f5132;
+            border-radius: 8px;
+        }
+        .alert-warning {
+            background: rgba(251, 188, 4, 0.1);
+            border: 1px solid #fbbc04;
+            color: #664d03;
+            border-radius: 8px;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand" href="student_dashboard.php">
                 <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
             </a>
-            <div class="ms-auto">
-                <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light me-2">
+            <div class="ms-auto d-flex gap-2">
+                <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light">
                     <i class="fas fa-arrow-left"></i> Back to Course
                 </a>
                 <a href="logout.php" class="btn btn-light">
@@ -171,30 +260,38 @@ $quizzes = $quizzes_stmt->get_result();
                             if ($questions_result->num_rows > 0) {
                                 $question_number = 1;
                                 while ($question = $questions_result->fetch_assoc()) {
+                                    $question_type = $question['question_type'] ?? 'multiple';
                                     echo "<div class='question-card'>";
                                     echo "<strong>Question " . $question_number . ":</strong> " . htmlspecialchars($question['question_text']);
 
-                                    // Fetch choices for this question
-                                    $choices_stmt = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id = ? ORDER BY id");
-                                    $choices_stmt->bind_param("i", $question['id']);
-                                    $choices_stmt->execute();
-                                    $choices_result = $choices_stmt->get_result();
+                                    if ($question_type === 'identification') {
+                                        // Show text input for identification questions
+                                        echo "<div class='mt-3'>";
+                                        echo "<input type='text' class='form-control' name='q" . $question['id'] . "' placeholder='Type your answer here' required>";
+                                        echo "</div>";
+                                    } else {
+                                        // Fetch choices for multiple choice questions
+                                        $choices_stmt = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id = ? ORDER BY id");
+                                        $choices_stmt->bind_param("i", $question['id']);
+                                        $choices_stmt->execute();
+                                        $choices_result = $choices_stmt->get_result();
 
-                                    if ($choices_result->num_rows > 0) {
-                                        echo "<ul class='list-unstyled mt-3'>";
-                                        $choice_letter = 'A';
-                                        while ($choice = $choices_result->fetch_assoc()) {
-                                            echo "<li class='mb-2'>";
-                                            echo "<label class='form-check'>";
-                                            echo "<input type='radio' class='form-check-input' name='q" . $question['id'] . "' value='" . $choice_letter . "' required> ";
-                                            echo "<span class='form-check-label'>" . $choice_letter . ". " . htmlspecialchars($choice['choice_text']) . "</span>";
-                                            echo "</label>";
-                                            echo "</li>";
-                                            $choice_letter++;
+                                        if ($choices_result->num_rows > 0) {
+                                            echo "<ul class='list-unstyled mt-3'>";
+                                            $choice_letter = 'A';
+                                            while ($choice = $choices_result->fetch_assoc()) {
+                                                echo "<li class='mb-2'>";
+                                                echo "<label class='form-check'>";
+                                                echo "<input type='radio' class='form-check-input' name='q" . $question['id'] . "' value='" . $choice_letter . "' required> ";
+                                                echo "<span class='form-check-label'>" . $choice_letter . ". " . htmlspecialchars($choice['choice_text']) . "</span>";
+                                                echo "</label>";
+                                                echo "</li>";
+                                                $choice_letter++;
+                                            }
+                                            echo "</ul>";
                                         }
-                                        echo "</ul>";
+                                        $choices_stmt->close();
                                     }
-                                    $choices_stmt->close();
                                     echo "</div>";
                                     $question_number++;
                                 }

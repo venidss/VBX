@@ -48,7 +48,22 @@ $course = $course_result->fetch_assoc();
             padding-top: 60px;
         }
         .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 3px solid #1a73e8;
+        }
+        .navbar .navbar-brand {
+            color: #1a73e8 !important;
+            font-weight: 600;
+        }
+        .navbar .btn {
+            border: 1px solid #1a73e8;
+            color: #1a73e8;
+            background: #ffffff;
+        }
+        .navbar .btn:hover {
+            background: #1a73e8;
+            color: #ffffff;
         }
         .page-header {
             background: white;
@@ -115,7 +130,7 @@ $course = $course_result->fetch_assoc();
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="student_dashboard.php">
                 <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal

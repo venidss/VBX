@@ -30,13 +30,14 @@ $role = $_SESSION['role'];
         }
 
         .main-nav {
-            background: #1a73e8;
+            background: #ffffff;
             padding: 0 24px;
             position: fixed;
             width: 100%;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e0e0e0;
         }
 
         .nav-container {
@@ -49,7 +50,7 @@ $role = $_SESSION['role'];
         }
 
         .logo {
-            color: white;
+            color: #1a73e8;
             text-decoration: none;
             font-size: 20px;
             font-weight: 500;
@@ -62,19 +63,20 @@ $role = $_SESSION['role'];
         }
 
         .nav-links a {
-            color: white;
+            color: #1f2937;
             text-decoration: none;
             padding: 8px 16px;
             border-radius: 4px;
-            transition: background 0.2s;
+            transition: color 0.2s, background 0.2s;
         }
 
         .nav-links a:hover {
-            background: rgba(255,255,255,0.1);
+            color: #1a73e8;
+            background: rgba(26,115,232,0.08);
         }
 
         .user-info {
-            color: white;
+            color: #1f2937;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -83,12 +85,13 @@ $role = $_SESSION['role'];
         .avatar {
             width: 32px;
             height: 32px;
-            background: rgba(255,255,255,0.2);
+            background: rgba(26,115,232,0.1);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 500;
+            color: #1a73e8;
         }
 
         .content-wrapper {
@@ -136,7 +139,7 @@ $role = $_SESSION['role'];
                 <div class="avatar">
                     <?= strtoupper(substr($_SESSION['role'], 0, 1)) ?>
                 </div>
-                <a href="logout.php" style="color: white; text-decoration: none;">Logout</a>
+                <a href="logout.php" style="color: #1a73e8; text-decoration: none;">Logout</a>
             </div>
         </div>
     </nav>

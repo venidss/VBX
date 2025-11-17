@@ -119,10 +119,14 @@ $submissions = $submissions_stmt->get_result();
                                             </div>
                                         <?php endif; ?>
                                     </div>
-                                    <div>
+                                    <div class="d-flex gap-2">
+                                        <a href="view_submission.php?id=<?php echo $submission['id']; ?>&course_id=<?php echo $course_id; ?>&return_url=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>" 
+                                           class="btn btn-info">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
                                         <a href="grade_activity.php?submission_id=<?php echo $submission['id']; ?>&return_url=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>" 
                                            class="btn btn-primary">
-                                            <?php echo $submission['grade'] ? 'Update Grade' : 'Grade Submission'; ?>
+                                            <i class="fas fa-edit"></i> <?php echo $submission['grade'] ? 'Update Grade' : 'Grade Submission'; ?>
                                         </a>
                                     </div>
                                 </div>

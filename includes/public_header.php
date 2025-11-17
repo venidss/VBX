@@ -20,13 +20,14 @@
         }
 
         .public-nav {
-            background: #1a73e8;
+            background: #ffffff;
             padding: 0 24px;
             position: fixed;
             width: 100%;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 1px solid #e0e0e0;
         }
 
         .nav-container {
@@ -39,7 +40,7 @@
         }
 
         .logo {
-            color: white;
+            color: #1a73e8;
             text-decoration: none;
             font-size: 24px;
             font-weight: 500;
@@ -64,17 +65,28 @@
             padding: 8px 16px;
             border-radius: 4px;
             font-weight: 500;
+            transition: color 0.2s, background 0.2s, border-color 0.2s;
         }
 
         .login-btn {
-            color: white;
+            color: #1a73e8;
             background: transparent;
-            border: 1px solid rgba(255,255,255,0.3);
+            border: 1px solid #1a73e8;
         }
 
         .register-btn {
-            color: #1a73e8;
-            background: white;
+            color: #ffffff;
+            background: #1a73e8;
+            border: 1px solid #1a73e8;
+        }
+
+        .login-btn:hover {
+            background: rgba(26,115,232,0.08);
+        }
+
+        .register-btn:hover {
+            background: #1557b0;
+            border-color: #1557b0;
         }
 
         .content-wrapper {

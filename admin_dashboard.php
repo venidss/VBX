@@ -19,7 +19,13 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
             padding-top: 60px;
         }
         .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 3px solid #1a73e8;
+        }
+        .navbar .navbar-brand {
+            color: #1a73e8 !important;
+            font-weight: 600;
         }
         .section-container {
             background: white;
@@ -51,7 +57,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="#">Admin Dashboard</a>
         <form action="logout.php" method="POST" class="ms-auto">

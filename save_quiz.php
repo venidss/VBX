@@ -36,46 +36,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Insert each question and choices
     foreach ($questions as $q) {
-        $question_text = trim($q['text']);
+        $question_text = trim($q['text'] ?? '');
+        $question_type = trim($q['type'] ?? 'multiple');
         if (!$question_text) continue;
 
-        $stmtQ = $conn->prepare("INSERT INTO quiz_questions (quiz_id, question_text) VALUES (?, ?)");
+        $stmtQ = $conn->prepare("INSERT INTO quiz_questions (quiz_id, question_text, question_type) VALUES (?, ?, ?)");
         if (!$stmtQ) {
             die("Prepare failed (insert question): " . $conn->error);
         }
-        $stmtQ->bind_param("is", $quiz_id, $question_text);
+        $stmtQ->bind_param("iss", $quiz_id, $question_text, $question_type);
         if (!$stmtQ->execute()) {
             die("Execute failed (insert question): " . $stmtQ->error);
         }
         $question_id = $stmtQ->insert_id;
         $stmtQ->close();
 
-        $correct_choices = $q['correct'] ?? [];
-        $choices = $q['choices'] ?? [];
-
-        // Insert choices
-        $stmtC = $conn->prepare("INSERT INTO quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, ?)");
-        if (!$stmtC) {
-            die("Prepare failed (insert choice): " . $conn->error);
-        }
-
-        foreach ($choices as $idx => $choice_text) {
-            $choice_text = trim($choice_text);
-            if (!$choice_text) continue;
-
-            // Check if this choice is correct (checkbox was checked)
-            $is_correct = in_array($idx+1, $correct_choices) ? 1 : 0;
-
-            $stmtC->bind_param("isi", $question_id, $choice_text, $is_correct);
-            if (!$stmtC->execute()) {
-                die("Execute failed (insert choice): " . $stmtC->error);
+        // For identification type, save the answer
+        if ($question_type === 'identification') {
+            $correct_answer = trim($q['answer'] ?? '');
+            if ($correct_answer) {
+                $stmtC = $conn->prepare("INSERT INTO quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, 1)");
+                if (!$stmtC) {
+                    die("Prepare failed (insert identification answer): " . $conn->error);
+                }
+                $stmtC->bind_param("is", $question_id, $correct_answer);
+                if (!$stmtC->execute()) {
+                    die("Execute failed (insert identification answer): " . $stmtC->error);
+                }
+                $stmtC->close();
             }
+        } else {
+            // For multiple choice, save the choices
+            $correct_choices = $q['correct'] ?? [];
+            $choices = $q['choices'] ?? [];
+
+            // Insert choices
+            $stmtC = $conn->prepare("INSERT INTO quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, ?)");
+            if (!$stmtC) {
+                die("Prepare failed (insert choice): " . $conn->error);
+            }
+
+            foreach ($choices as $idx => $choice_text) {
+                $choice_text = trim($choice_text);
+                if (!$choice_text) continue;
+
+                // Check if this choice is correct (checkbox was checked)
+                $is_correct = in_array($idx+1, $correct_choices) ? 1 : 0;
+
+                $stmtC->bind_param("isi", $question_id, $choice_text, $is_correct);
+                if (!$stmtC->execute()) {
+                    die("Execute failed (insert choice): " . $stmtC->error);
+                }
+            }
+            $stmtC->close();
         }
-        $stmtC->close();
     }
 
     echo "Quiz saved successfully!";
-    echo '<br><a href="teacher_dashboard.php">Back to Dashboard</a>';
+    echo '<br><a href="teacher_quizzes.php?course_id=' . $course_id . '">Back to Quizzes</a>';
 } else {
     echo "Invalid request method.";
 }

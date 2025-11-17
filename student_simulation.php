@@ -48,14 +48,166 @@ if (!$videoUrl && $course_param) {
     <title>Simulation - Student Portal</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body{padding:18px;background:#f8f9fa;font-family:Arial,Helvetica,sans-serif}
-        .sim-wrap{max-width:1100px;margin:0 auto;display:flex;gap:18px;align-items:flex-start}
-        #simCanvas{background:#fff;border:1px solid #ddd;border-radius:8px;flex:1;min-width:320px}
-        .panel{width:360px}
-        .controls{display:flex;gap:8px;margin-bottom:8px}
-        .muted{color:#666;font-size:0.9rem}
-        textarea{font-family:monospace}
-        .disabled{opacity:0.5;pointer-events:none}
+        :root {
+            --primary: #1a73e8;
+            --success: #34a853;
+            --danger: #ea4335;
+            --warning: #fbbc04;
+            --light-bg: #f8f9fa;
+        }
+        body {
+            padding-top: 60px;
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background: white;
+            border-bottom: 3px solid var(--primary);
+        }
+        .navbar-brand {
+            color: var(--primary) !important;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .btn-light {
+            background: transparent;
+            color: #6b7280;
+            border: none;
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .btn-light:hover {
+            color: var(--primary);
+        }
+        .page-header {
+            background: white;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            border-left: 5px solid var(--primary);
+        }
+        .page-header h1 {
+            color: #1f2937;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            font-size: 1.8rem;
+        }
+        .sim-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+        #simCanvas {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 320px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        }
+        .panel {
+            width: 360px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-success, .btn-danger, .btn-primary, .btn-outline-secondary {
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background: #2d8659;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #d23727;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+        .btn-outline-secondary {
+            background: transparent;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+        }
+        .btn-outline-secondary:hover {
+            background: white;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .muted {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        .form-label {
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        textarea {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            color: #374151;
+        }
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .alert-warning {
+            background: rgba(251, 188, 4, 0.1);
+            border: 1px solid #fbbc04;
+            color: #664d03;
+            border-radius: 8px;
+        }
+        hr {
+            border-color: #e5e7eb;
+            margin: 1rem 0;
+        }
     </style>
     <script>
     // Small helper to escape HTML in JS when needed
@@ -63,17 +215,31 @@ if (!$videoUrl && $course_param) {
     </script>
 </head>
 <body>
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h3 class="mb-0">Simulation</h3>
-            <div>
-                <a class="btn btn-sm btn-outline-secondary" href="student_course_view.php?id=<?php echo htmlspecialchars($course_id); ?>">Back to course</a>
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="student_dashboard.php">
+                <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
+            </a>
+            <div class="ms-auto d-flex gap-2">
+                <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light">
+                    <i class="fas fa-arrow-left"></i> Back to Course
+                </a>
+                <a href="logout.php" class="btn btn-light">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
             </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="page-header">
+            <h1><i class="fas fa-microscope"></i> Simulation</h1>
+            <p><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></p>
         </div>
 
         <?php if ($videoUrl): ?>
             <div class="mb-3">
-                <video controls style="width:100%;height:auto;border-radius:8px;border:1px solid #ddd;background:#000" src="<?= htmlspecialchars($videoUrl) ?>"></video>
+                <video controls style="width:100%;height:auto;border-radius:12px;border:1px solid #e5e7eb;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.08)" src="<?= htmlspecialchars($videoUrl) ?>"></video>
             </div>
         <?php else: ?>
 

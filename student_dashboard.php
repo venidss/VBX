@@ -60,7 +60,13 @@ $coursesResult = $courses->get_result();
             padding-top: 60px;
         }
         .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            background: #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border-bottom: 3px solid #1a73e8;
+        }
+        .navbar .navbar-brand {
+            color: #1a73e8 !important;
+            font-weight: 600;
         }
         .course-card {
             border-left: 4px solid #37005d;
@@ -89,7 +95,7 @@ $coursesResult = $courses->get_result();
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
     <div class="container">        <a class="navbar-brand" href="#">
             <i class="fas fa-graduation-cap"></i> VISBAEXP Student Dashboard
         </a>

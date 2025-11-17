@@ -34,11 +34,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
         if ($res2->num_rows > 0) {
             $message = "You are already enrolled in this course.";
         } else {
-            // Enroll student
-            $stmt = $conn->prepare("INSERT INTO enrollments (course_id, student_id) VALUES (?, ?)");
-            $stmt->bind_param("ii", $course_id, $student_id);
-            $stmt->execute();
-            $message = "Successfully enrolled!";
+            // Enroll student - use consistent column order
+            $stmt = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
+            $stmt->bind_param("ii", $student_id, $course_id);
+            if ($stmt->execute()) {
+                $message = "Successfully enrolled!";
+            } else {
+                $message = "Enrollment failed: " . $stmt->error;
+            }
         }
     }
 }
