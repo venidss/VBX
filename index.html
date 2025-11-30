@@ -1,153 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to Learning Portal</title>
-    <style>
-        :root {
-            --primary-color: #4f46e5;
-            --secondary-color: #818cf8;
-            --bg-gradient-start: #1e1b4b;
-            --bg-gradient-end: #312e81;
-            --text-color: #ffffff;
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-color);
-            overflow: hidden;
-        }
-
-        .container {
-            text-align: center;
-            padding: 3rem;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            max-width: 600px;
-            width: 90%;
-            animation: fadeIn 1s ease-out;
-        }
-
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(to right, #c7d2fe, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: 800;
-        }
-
-        p {
-            font-size: 1.2rem;
-            margin-bottom: 2.5rem;
-            color: #e0e7ff;
-            line-height: 1.6;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 1.5rem;
-            justify-content: center;
-        }
-
-        .btn {
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary-color);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--secondary-color);
-            color: white;
-        }
-
-        .btn-outline:hover {
-            background: rgba(129, 140, 248, 0.1);
-            transform: translateY(-2px);
-            border-color: #a5b4fc;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Background decoration */
-        .circle {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: -1;
-        }
-        .circle-1 {
-            width: 300px;
-            height: 300px;
-            background: #4338ca;
-            top: -50px;
-            left: -50px;
-        }
-        .circle-2 {
-            width: 400px;
-            height: 400px;
-            background: #3730a3;
-            bottom: -100px;
-            right: -100px;
-        }
-    </style>
+    <meta http-equiv="refresh" content="0;url=login.php">
+    <title>Redirecting...</title>
+    <script>
+        window.location.href = "login.php";
+    </script>
 </head>
+
 <body>
-    <div class="circle circle-1"></div>
-    <div class="circle circle-2"></div>
-    
-    <div class="container">
-        <h1>Welcome</h1>
-        <p>Experience a new way of learning with our interactive platform. Explore simulations, take quizzes, and track your progress.</p>
-        
-        <div class="btn-group">
-            <a href="login.php" class="btn btn-primary">Login</a>
-            <a href="register.php" class="btn btn-outline">Register</a>
-        </div>
-    </div>
+    <p>If you are not redirected automatically, follow this <a href="login.php">link to login</a>.</p>
 </body>
+
 </html>
