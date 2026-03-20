@@ -193,7 +193,7 @@ $quizzes = $quizzes_stmt->get_result();
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand" href="student_dashboard.php">
-                <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
+                <i class="fas fa-graduation-cap"></i> VB EXPLORER Student Portal
             </a>
             <div class="ms-auto d-flex gap-2">
                 <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light">
@@ -211,6 +211,31 @@ $quizzes = $quizzes_stmt->get_result();
             <h1><i class="fas fa-question-circle"></i> Quizzes</h1>
             <p class="text-muted mb-0"><?= htmlspecialchars($course['course_name']) ?></p>
         </div>
+
+        <?php if (isset($_GET['quiz_done'])): ?>
+            <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                <i class="fas fa-check-circle me-2"></i> <strong>Great job!</strong> You have successfully completed the quiz.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <?php
+            // Check for Quiz Achievements
+            require_once 'achievements_lib.php';
+            $quizCount = getStudentQuizCompletionCount($conn, $student_id);
+            $newQuizBadges = checkAndAwardAchievement($conn, $student_id, 'quiz_completed_count', $quizCount);
+            
+            if (!empty($newQuizBadges)) {
+                echo '<div class="alert alert-warning border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center" role="alert">
+                        <div class="fs-1 me-3">🏆</div>
+                        <div>
+                            <h5 class="alert-heading fw-bold mb-1">Badge Unlocked!</h5>
+                            <p class="mb-0">You earned ' . count($newQuizBadges) . ' new badge(s) for your quiz progress!</p>
+                        </div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>';
+            }
+            ?>
+        <?php endif; ?>
 
         <?php if ($quizzes->num_rows > 0): ?>
             <?php while ($quiz = $quizzes->fetch_assoc()): ?>

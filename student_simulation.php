@@ -218,7 +218,7 @@ if (!$videoUrl && $course_param) {
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
             <a class="navbar-brand" href="student_dashboard.php">
-                <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
+                <i class="fas fa-graduation-cap"></i> VB EXPLORER Student Portal
             </a>
             <div class="ms-auto d-flex gap-2">
                 <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light">

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title><?= $pageTitle ?? 'VISBAEXP' ?></title>
+    <title><?= $pageTitle ?? 'VB EXPLORER' ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -199,7 +199,7 @@
                     <path d="M12 3L1 9l11 6l9-4.91V17h2V9L12 3z"/>
                     <path d="M17 12.5L12 15l-8.5-5V16l8.5 5l8.5-5v-3.5h-3.5z"/>
                 </svg>
-                VISBAEXP
+                VB EXPLORER
             </a>
             <div class="auth-buttons">
                 <a href="login.php" class="login-btn">Login</a>

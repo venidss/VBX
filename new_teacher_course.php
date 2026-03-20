@@ -85,7 +85,7 @@ $activities = $activities_stmt->get_result();
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
         <div class="container">            <a class="navbar-brand" href="teacher_dashboard.php">
-                <i class="fas fa-chalkboard-teacher"></i> VISBAEXP Teacher Portal
+                <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Portal
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>

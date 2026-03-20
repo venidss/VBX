@@ -90,7 +90,7 @@ $course_stmt->bind_param("i", $quiz_id);
 $course_stmt->execute();
 $course = $course_stmt->get_result()->fetch_assoc();
 
-// Redirect back to course view with the score
-header("Location: student_course_view.php?id=" . $course['course_id'] . "&score=" . $score . "&total=" . $total_questions);
+// Redirect back to quiz list with success message
+header("Location: student_quizzes.php?course_id=" . $course['course_id'] . "&quiz_done=1");
 exit();
 ?>

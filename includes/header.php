@@ -11,7 +11,7 @@ $role = $_SESSION['role'];
 <!DOCTYPE html>
 <html>
 <head>
-    <title><?= $pageTitle ?? 'VISBAEXP' ?></title>
+    <title><?= $pageTitle ?? 'VB EXPLORER' ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -125,7 +125,7 @@ $role = $_SESSION['role'];
 <body>
     <nav class="main-nav">
         <div class="nav-container">
-            <a href="<?= $role ?>_dashboard.php" class="logo">VISBAEXP</a>
+            <a href="<?= $role ?>_dashboard.php" class="logo">VB EXPLORER</a>
             <div class="nav-links">
                 <?php if ($role === 'student'): ?>
                     <a href="student_dashboard.php">My Courses</a>

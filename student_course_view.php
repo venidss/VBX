@@ -80,7 +80,7 @@ $message = $_GET['message'] ?? '';
 
 <!DOCTYPE html>
 <html>
-<head>    <title>VISBAEXP - <?= htmlspecialchars($course['course_name'] ?? 'Course') ?></title>
+<head>    <title>VB EXPLORER - <?= htmlspecialchars($course['course_name'] ?? 'Course') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -226,7 +226,7 @@ $message = $_GET['message'] ?? '';
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">            
             <a class="navbar-brand" href="student_dashboard.php">
-                <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
+                <i class="fas fa-graduation-cap"></i> VB EXPLORER Student Portal
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>

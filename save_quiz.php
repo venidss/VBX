@@ -92,8 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    echo "Quiz saved successfully!";
-    echo '<br><a href="teacher_quizzes.php?course_id=' . $course_id . '">Back to Quizzes</a>';
+    // Redirect with success message
+    header("Location: teacher_quizzes.php?course_id=" . $course_id . "&message=Quiz saved successfully");
+    exit();
 } else {
     echo "Invalid request method.";
 }

@@ -133,7 +133,7 @@ $course = $course_result->fetch_assoc();
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
         <div class="container">
             <a class="navbar-brand" href="student_dashboard.php">
-                <i class="fas fa-graduation-cap"></i> VISBAEXP Student Portal
+                <i class="fas fa-graduation-cap"></i> VB EXPLORER Student Portal
             </a>
             <div class="ms-auto">
                 <a href="student_course_view.php?id=<?= $course_id ?>" class="btn btn-light me-2">
@@ -165,9 +165,13 @@ $course = $course_result->fetch_assoc();
             <div class="collapse show" id="chapter1">
                 <ul class="topic-list">
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Chapter_1_Installing_Visual_Studio_2022_VB.NET.pdf" data-title="Lesson 1: How to install VB.NET using Visual Studio 2022">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Chapter_1_Installing_Visual_Studio_2022_VB.NET.pdf" data-title="Lesson 1: How to install VB.NET using Visual Studio 2022">
+                                <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022</div>
+                            </a>
                             <div class="topic-description">Step-by-step guide to installing and setting up Visual Studio 2022 for VB.NET development</div>
                         </div>
                     </li>
@@ -188,9 +192,13 @@ $course = $course_result->fetch_assoc();
             <div class="collapse" id="chapter2">
                 <ul class="topic-list">
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 2: Visual Basic its Environment and Functions">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 2: Visual Basic its Environment and Functions">
+                                <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions</div>
+                            </a>
                             <div class="topic-description">Introduction to VB.NET, creating new projects, and understanding the IDE</div>
                         </div>
                     </li>
@@ -216,9 +224,13 @@ $course = $course_result->fetch_assoc();
                         </div>
                     </li>
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 3: Basic Control and its Essence">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 3: Basic Control and its Essence</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 3: Basic Control and its Essence">
+                                <div class="topic-title">Lesson 3: Basic Control and its Essence</div>
+                            </a>
                             <div class="topic-description">Working with buttons, textboxes, labels, checkboxes, radio buttons, timer, and DateTimePicker</div>
                         </div>
                     </li>
@@ -295,9 +307,13 @@ $course = $course_result->fetch_assoc();
             <div class="collapse" id="chapter3">
                 <ul class="topic-list">
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 4: Variable and Constant Declaration">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 4: Variable and Constant Declaration</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 4: Variable and Constant Declaration">
+                                <div class="topic-title">Lesson 4: Variable and Constant Declaration</div>
+                            </a>
                             <div class="topic-description">Introduction to data types, variable and constant declaration</div>
                         </div>
                     </li>
@@ -358,9 +374,13 @@ $course = $course_result->fetch_assoc();
                         </div>
                     </li>
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 5: Visual Basic Operators and Data Formats">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 5: Visual Basic Operators and Data Formats">
+                                <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats</div>
+                            </a>
                             <div class="topic-description">Arithmetic, assignment, relational, logical operators and data formatting</div>
                         </div>
                     </li>
@@ -421,9 +441,13 @@ $course = $course_result->fetch_assoc();
                         </div>
                     </li>
                     <li class="topic-item">
-                        <i class="fas fa-play-circle topic-icon"></i>
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 6: Exception Handling">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
                         <div class="d-inline-block">
-                            <div class="topic-title">Lesson 6: Exception Handling</div>
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 6: Exception Handling">
+                                <div class="topic-title">Lesson 6: Exception Handling</div>
+                            </a>
                             <div class="topic-description">Try/Catch blocks and MessageBox for error handling</div>
                         </div>
                     </li>
@@ -631,6 +655,7 @@ $course = $course_result->fetch_assoc();
                             <div class="topic-title">• Example 12: Earthquake Damage Assessor</div>
                             <div class="topic-description">Determine damage using National Information Center criteria</div>
                         </div>
+
                     </li>
                     <li class="topic-item">
                         <i class="fas fa-code topic-icon"></i>
@@ -645,5 +670,107 @@ $course = $course_result->fetch_assoc();
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="modal fade" id="lectureModal" tabindex="-1" aria-labelledby="lectureModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 90vw;">
+            <div class="modal-content" style="height: 85vh;">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title" id="lectureModalLabel">Lecture Viewer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0" style="background: #f8f9fa;">
+                    <div id="lectureLoading" class="text-center py-5 d-none">
+                         <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Loading content...</p>
+                    </div>
+                    <iframe id="lectureFrame" src="" style="width: 100%; height: 100%; border: none;" allowfullscreen></iframe>
+                    <div id="lectureError" class="d-none text-center p-5">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h5>Cannot Preview File</h5>
+                        <p class="text-muted">This file type (.pptx) cannot be previewed directly in the browser on localhost.</p>
+                        <a id="downloadLink" href="#" class="btn btn-primary mt-2">
+                            <i class="fas fa-download"></i> Download File Instead
+                        </a>
+                        <p class="small text-muted mt-3">Tip: Convert presentation to PDF for seamless in-browser viewing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var lectureModalElement = document.getElementById('lectureModal');
+        var lectureModal = new bootstrap.Modal(lectureModalElement);
+        var lectureFrame = document.getElementById('lectureFrame');
+        var lectureError = document.getElementById('lectureError');
+        var downloadLink = document.getElementById('downloadLink');
+        var lectureLoading = document.getElementById('lectureLoading');
+
+        document.querySelectorAll('.view-lecture').forEach(function(element) {
+            element.addEventListener('click', function(e) {
+                e.preventDefault();
+                var src = this.getAttribute('data-src');
+                var title = this.getAttribute('data-title');
+                
+                document.getElementById('lectureModalLabel').textContent = title;
+                
+                // Reset frame
+                lectureFrame.src = '';
+                
+                // Show loading state
+                lectureFrame.classList.add('d-none');
+                lectureError.classList.add('d-none');
+                lectureLoading.classList.remove('d-none');
+                
+                lectureModal.show();
+
+                // Check file extension
+                var ext = src.split('.').pop().toLowerCase();
+                
+                setTimeout(() => {
+                    if (ext === 'pdf') {
+                        // PDF files can be displayed natively
+                        lectureFrame.src = src;
+                        lectureFrame.onload = function() {
+                            lectureLoading.classList.add('d-none');
+                            lectureFrame.classList.remove('d-none');
+                        };
+                    } else if (['pptx', 'ppt', 'doc', 'docx'].includes(ext)) {
+                        // Office files on localhost cannot be previewed easily
+                        // If online, we could use Microsoft Office Viewer:
+                        // lectureFrame.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(window.location.origin + '/capstone/' + src);
+                        
+                        // Since localhost, show error/download option
+                        // But checking window.location.hostname
+                        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                            // Attempt online viewer if not localhost
+                            var absoluteUrl = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/')) + '/' + src;
+                            lectureFrame.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(absoluteUrl);
+                            lectureFrame.classList.remove('d-none');
+                            lectureLoading.classList.add('d-none');
+                        } else {
+                            // Localhost fallback
+                            lectureLoading.classList.add('d-none');
+                            lectureError.classList.remove('d-none');
+                            downloadLink.href = src;
+                        }
+                    } else {
+                        // Try to load generic files (images, etc)
+                        lectureFrame.src = src;
+                        lectureFrame.classList.remove('d-none');
+                        lectureLoading.classList.add('d-none');
+                    }
+                }, 500); // Simulate check delay
+            });
+        });
+        
+        // Clear iframe when modal is hidden
+        lectureModalElement.addEventListener('hidden.bs.modal', function () {
+            lectureFrame.src = '';
+        });
+    });
+    </script>
 </body>
 </html>

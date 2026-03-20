@@ -3,7 +3,7 @@
     <footer style="background: #fff; padding: 24px; margin-top: auto; border-top: 1px solid #e0e0e0;">
         <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
             <div>
-                <h3 style="color: #1a73e8; margin-bottom: 8px;">VISBAEXP</h3>
+                <h3 style="color: #1a73e8; margin-bottom: 8px;">VB EXPLORER</h3>
                 <p style="color: #5f6368; font-size: 14px;">© <?= date('Y') ?> All rights reserved</p>
             </div>
             <div style="display: flex; gap: 24px;">
