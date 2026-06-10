@@ -1,0 +1,173 @@
+<?php
+session_start();
+include __DIR__ . '/../../config/db.php';
+
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
+    header("Location: /capstone/pages/auth/login.php"); exit();
+}
+
+$student_id = $_SESSION['user_id'];
+$course_id  = $_GET['id'] ?? null;
+
+if (!$course_id) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+
+// Verify enrollment
+$stmt = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
+$stmt->bind_param("ii", $student_id, $course_id); $stmt->execute();
+if ($stmt->get_result()->num_rows === 0) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+
+// Course info
+$cs = $conn->prepare("SELECT id, course_name, code FROM courses WHERE id=?");
+$cs->bind_param("i", $course_id); $cs->execute();
+$course = $cs->get_result()->fetch_assoc();
+if (!$course) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+
+// Counts for each section
+$lectureCount   = intval($conn->query("SELECT COUNT(*) c FROM lectures WHERE course_id=$course_id")->fetch_assoc()['c']);
+$activityCount  = intval($conn->query("SELECT COUNT(*) c FROM activities WHERE course_id=$course_id")->fetch_assoc()['c']);
+$quizCount      = intval($conn->query("SELECT COUNT(*) c FROM quizzes WHERE course_id=$course_id")->fetch_assoc()['c']);
+
+// Submission status
+$subStmt = $conn->prepare("SELECT COUNT(*) c FROM activity_submissions WHERE student_id=? AND activity_id IN (SELECT id FROM activities WHERE course_id=?) AND status='graded'");
+$subStmt->bind_param("ii",$student_id,$course_id); $subStmt->execute();
+$gradedCount = intval($subStmt->get_result()->fetch_assoc()['c']);
+
+// User info for sidebar
+$u = $conn->prepare("SELECT fullname, grade_section, student_number FROM users WHERE id=?");
+$u->bind_param("i",$student_id); $u->execute();
+$uRow        = $u->get_result()->fetch_assoc();
+$student_name = $uRow['fullname']      ?? 'Student';
+$student_sec  = $uRow['grade_section'] ?? '';
+$student_num  = $uRow['student_number']?? '';
+$nameParts    = explode(' ',trim($student_name));
+$initials     = strtoupper(substr($nameParts[0],0,1).(isset($nameParts[1])?substr($nameParts[1],0,1):''));
+
+$message = $_GET['message'] ?? '';
+?>
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><?= htmlspecialchars($course['course_name']) ?> – VB Explorer</title>
+<?php include __DIR__.'/includes/sidebar.php'; ?>
+<style>
+/* Course header banner */
+.course-banner{background:linear-gradient(135deg,#1a5c2a 0%,#2d8a40 60%,#3aa352 100%);border-radius:14px;padding:2rem 2rem 1.75rem;margin-bottom:1.4rem;position:relative;overflow:hidden;color:#fff}
+.course-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%}
+.course-banner::after{content:'';position:absolute;bottom:-40px;right:80px;width:100px;height:100px;background:rgba(255,255,255,.04);border-radius:50%}
+.course-banner h1{font-size:1.4rem;font-weight:700;margin-bottom:.35rem;position:relative}
+.course-banner p{font-size:.83rem;opacity:.8;margin:0;position:relative}
+.course-code-pill{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:.72rem;font-weight:700;padding:.25rem .75rem;border-radius:20px;margin-bottom:.75rem;letter-spacing:.05em}
+
+/* Nav cards grid */
+.nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+.nav-card{background:#fff;border:1.5px solid #f3f4f6;border-radius:14px;padding:1.5rem 1.25rem;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;transition:all .25s;position:relative;overflow:hidden}
+.nav-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;opacity:0;transition:opacity .25s}
+.nav-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.1);border-color:transparent;text-decoration:none}
+.nav-card:hover::before{opacity:1}
+.nc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.4rem;flex-shrink:0}
+.nc-title{font-size:.95rem;font-weight:700;color:#1a1a2e}
+.nc-desc{font-size:.77rem;color:#9ca3af;line-height:1.4}
+.nc-count{margin-top:auto;font-size:.72rem;font-weight:700;padding:.2rem .65rem;border-radius:20px}
+.nc-arrow{position:absolute;right:1rem;top:1rem;font-size:.75rem;color:#d1d5db;transition:color .2s}
+.nav-card:hover .nc-arrow{color:#1a5c2a}
+
+/* Chapters */
+.nc-chapters::before{background:linear-gradient(90deg,#1a5c2a,#4ade80)}
+.nc-chapters:hover{border-color:#dcfce7} .nc-chapters .nc-icon{background:#dcfce7;color:#1a5c2a} .nc-chapters .nc-count{background:#dcfce7;color:#1a5c2a}
+/* Lectures */
+.nc-lectures::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.nc-lectures:hover{border-color:#dbeafe} .nc-lectures .nc-icon{background:#dbeafe;color:#2563eb} .nc-lectures .nc-count{background:#dbeafe;color:#2563eb}
+/* Activities */
+.nc-activities::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.nc-activities:hover{border-color:#fef9c3} .nc-activities .nc-icon{background:#fef9c3;color:#d97706} .nc-activities .nc-count{background:#fef9c3;color:#d97706}
+/* Quizzes */
+.nc-quizzes::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.nc-quizzes:hover{border-color:#ede9fe} .nc-quizzes .nc-icon{background:#ede9fe;color:#7c3aed} .nc-quizzes .nc-count{background:#ede9fe;color:#7c3aed}
+/* Simulator */
+.nc-sim::before{background:linear-gradient(90deg,#e53e3e,#fc8181)}
+.nc-sim:hover{border-color:#fee2e2} .nc-sim .nc-icon{background:#fee2e2;color:#e53e3e} .nc-sim .nc-count{background:#fee2e2;color:#e53e3e}
+
+/* Stats row */
+.stats-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem}
+.sm-card{background:#fff;border-radius:11px;padding:.9rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.05);text-align:center}
+.sm-val{font-size:1.4rem;font-weight:700;color:#1a1a2e;line-height:1}
+.sm-label{font-size:.7rem;color:#9ca3af;margin-top:.25rem}
+
+.flash-msg{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;padding:.7rem 1rem;font-size:.83rem;display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+</style>
+</head><body>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1><?= htmlspecialchars($course['course_name']) ?></h1>
+      <p><a href="/capstone/pages/student/my_courses.php" style="color:#1a5c2a;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Back to My Section</a></p>
+    </div>
+    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="content">
+
+    <?php if ($message): ?>
+    <div class="flash-msg"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($message) ?></div>
+    <?php endif; ?>
+
+    <!-- Course Banner -->
+    <div class="course-banner">
+      <div class="course-code-pill"><i class="fas fa-hashtag" style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
+      <h1><?= htmlspecialchars($course['course_name']) ?></h1>
+      <p>Welcome! Select a section below to get started with your coursework.</p>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="stats-mini">
+      <div class="sm-card"><div class="sm-val"><?= $lectureCount ?></div><div class="sm-label">Lectures</div></div>
+      <div class="sm-card"><div class="sm-val"><?= $activityCount ?></div><div class="sm-label">Activities</div></div>
+      <div class="sm-card"><div class="sm-val"><?= $quizCount ?></div><div class="sm-label">Quizzes</div></div>
+      <div class="sm-card"><div class="sm-val"><?= $gradedCount ?></div><div class="sm-label">Graded</div></div>
+    </div>
+
+    <!-- Navigation cards -->
+    <div class="nav-cards">
+
+      <a href="/capstone/pages/student/chapters.php?course_id=<?= $course_id ?>" class="nav-card nc-chapters">
+        <i class="fas fa-chevron-right nc-arrow"></i>
+        <div class="nc-icon"><i class="fas fa-book-open"></i></div>
+        <div class="nc-title">Chapters</div>
+        <div class="nc-desc">Browse course chapters and lesson topics</div>
+        <span class="nc-count">View Chapters</span>
+      </a>
+
+      <a href="/capstone/pages/student/lectures.php?course_id=<?= $course_id ?>" class="nav-card nc-lectures">
+        <i class="fas fa-chevron-right nc-arrow"></i>
+        <div class="nc-icon"><i class="fas fa-file-pdf"></i></div>
+        <div class="nc-title">Lectures</div>
+        <div class="nc-desc">View and download lecture materials &amp; PDFs</div>
+        <span class="nc-count"><?= $lectureCount ?> Files</span>
+      </a>
+
+      <a href="/capstone/pages/student/activities.php?course_id=<?= $course_id ?>" class="nav-card nc-activities">
+        <i class="fas fa-chevron-right nc-arrow"></i>
+        <div class="nc-icon"><i class="fas fa-tasks"></i></div>
+        <div class="nc-title">Activities</div>
+        <div class="nc-desc">Submit assignments and track your progress</div>
+        <span class="nc-count"><?= $activityCount ?> Tasks</span>
+      </a>
+
+      <a href="/capstone/pages/student/quizzes.php?course_id=<?= $course_id ?>" class="nav-card nc-quizzes">
+        <i class="fas fa-chevron-right nc-arrow"></i>
+        <div class="nc-icon"><i class="fas fa-question-circle"></i></div>
+        <div class="nc-title">Quizzes</div>
+        <div class="nc-desc">Take quizzes and review your scores</div>
+        <span class="nc-count"><?= $quizCount ?> Quizzes</span>
+      </a>
+
+      <a href="/capstone/views/vbnet_simulation.php?course_id=<?= $course_id ?>" class="nav-card nc-sim">
+        <i class="fas fa-chevron-right nc-arrow"></i>
+        <div class="nc-icon"><i class="fas fa-code"></i></div>
+        <div class="nc-title">VB.NET Simulator</div>
+        <div class="nc-desc">Practice coding in the live simulator</div>
+        <span class="nc-count">Open Simulator</span>
+      </a>
+
+    </div>
+  </div>
+</div>
+</body></html>

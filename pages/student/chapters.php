@@ -1,0 +1,754 @@
+<?php
+session_start();
+include __DIR__ . '/../../config/db.php';
+
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
+    header("Location: /capstone/pages/auth/login.php");
+    exit();
+}
+
+$student_id = $_SESSION['user_id'];
+$course_id = $_GET['course_id'] ?? null;
+
+if (!$course_id) {
+    header("Location: /capstone/pages/student/dashboard.php");
+    exit();
+}
+
+// Check enrollment
+$stmt = $conn->prepare("SELECT * FROM enrollments WHERE student_id = ? AND course_id = ?");
+$stmt->bind_param("ii", $student_id, $course_id);
+$stmt->execute();
+$enrollment = $stmt->get_result();
+
+if ($enrollment->num_rows === 0) {
+    header("Location: /capstone/pages/student/dashboard.php");
+    exit();
+}
+
+// Fetch course name
+$course_stmt = $conn->prepare("SELECT course_name FROM courses WHERE id = ?");
+$course_stmt->bind_param("i", $course_id);
+$course_stmt->execute();
+$course_result = $course_stmt->get_result();
+$course = $course_result->fetch_assoc();
+?>
+
+<?php
+// sidebar needs these vars
+$u = $conn->prepare("SELECT fullname, grade_section FROM users WHERE id=?");
+$u->bind_param("i",$student_id); $u->execute();
+$uRow = $u->get_result()->fetch_assoc();
+$student_name = $uRow['fullname']      ?? 'Student';
+$student_sec  = $uRow['grade_section'] ?? '';
+$nameParts    = explode(' ',trim($student_name));
+$initials     = strtoupper(substr($nameParts[0],0,1).(isset($nameParts[1])?substr($nameParts[1],0,1):''));
+?>
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapters – <?= htmlspecialchars($course['course_name']) ?></title>
+<?php include __DIR__.'/includes/sidebar.php'; ?>
+<style>
+/* Layout override for this page — scrollable content */
+html,body{height:100%}
+.main{height:100vh;display:flex;flex-direction:column}
+.topbar{flex-shrink:0}
+.content{flex:1;padding:1.25rem 1.75rem;overflow-y:auto}
+
+/* Course breadcrumb banner */
+.ch-banner{background:linear-gradient(135deg,#1a5c2a,#2d8a40);border-radius:13px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.ch-banner h1{font-size:1.15rem;font-weight:700;margin:0}
+.ch-banner p{font-size:.8rem;opacity:.8;margin:.2rem 0 0}
+.ch-back{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:.4rem .9rem;border-radius:8px;transition:background .2s}
+.ch-back:hover{background:rgba(255,255,255,.3);color:#fff}
+
+/* Chapter accordion */
+.chapter-section{background:#fff;border-radius:13px;margin-bottom:1rem;box-shadow:0 2px 10px rgba(0,0,0,.06);overflow:hidden;border:1.5px solid #f3f4f6}
+.chapter-header{padding:1rem 1.25rem;background:#fff;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #f3f4f6;user-select:none}
+.chapter-header:hover{background:#f9fafb}
+.chapter-header.open{background:#f0fdf4;border-bottom-color:#bbf7d0}
+.ch-left{display:flex;align-items:center;gap:.85rem}
+.ch-num{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1a5c2a,#4ade80);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0}
+.ch-title{font-size:.92rem;font-weight:700;color:#1a1a2e}
+.ch-chevron{font-size:.75rem;color:#9ca3af;transition:transform .3s}
+.chapter-header.open .ch-chevron{transform:rotate(90deg)}
+.ch-badge{font-size:.7rem;font-weight:700;background:#dcfce7;color:#1a5c2a;padding:.2rem .6rem;border-radius:20px}
+
+/* Topic list */
+.topic-list{list-style:none;padding:0;margin:0}
+.topic-item{padding:.8rem 1.25rem;border-bottom:1px solid #f9f9f9;display:flex;align-items:flex-start;gap:.75rem;transition:background .18s}
+.topic-item:last-child{border:none}
+.topic-item:hover{background:#fafafa}
+.topic-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0;margin-top:.1rem}
+.ti-lesson{background:#dbeafe;color:#2563eb}
+.ti-sub{background:#f3f4f6;color:#6b7280}
+.ti-code{background:#fef9c3;color:#b45309}
+.topic-title{font-size:.84rem;font-weight:600;color:#1a1a2e;line-height:1.4}
+.topic-description{font-size:.75rem;color:#9ca3af;margin-top:.15rem;line-height:1.4}
+.topic-item a{text-decoration:none;color:inherit}
+.topic-item a:hover .topic-title{color:#1a5c2a}
+
+/* PDF Modal */
+.pdf-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center}
+.pdf-overlay.show{display:flex}
+.pdf-box{background:#fff;border-radius:14px;overflow:hidden;width:92vw;height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pdf-header{padding:.85rem 1.25rem;background:#1a5c2a;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.pdf-header h5{font-size:.9rem;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:1rem}
+.pdf-close{background:rgba(255,255,255,.2);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pdf-close:hover{background:rgba(255,255,255,.35)}
+.pdf-body{flex:1;position:relative;background:#e5e7eb}
+.pdf-body iframe{width:100%;height:100%;border:none}
+.pdf-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f9fafb;gap:.75rem;font-size:.85rem;color:#9ca3af}
+.pdf-spinner{width:36px;height:36px;border:3px solid #e5e7eb;border-top-color:#1a5c2a;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pdf-error{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#fef2f2;gap:.5rem;text-align:center;padding:2rem}
+.pdf-error i{font-size:2rem;color:#b91c1c}
+.pdf-error p{font-size:.83rem;color:#6b7280;margin:.25rem 0 0}
+</style>
+</head><body>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Course Chapters</h1>
+      <p><?= htmlspecialchars($course['course_name']) ?></p>
+    </div>
+    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+  <div class="content">
+
+    <!-- Banner -->
+    <div class="ch-banner">
+      <div>
+        <h1><i class="fas fa-book-open" style="margin-right:.4rem"></i>Course Chapters</h1>
+        <p><?= htmlspecialchars($course['course_name']) ?></p>
+      </div>
+      <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="ch-back"><i class="fas fa-arrow-left"></i> Back to Course</a>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-header open" data-target="chapter1">
+        <div class="ch-left">
+          <div class="ch-num">1</div>
+          <div class="ch-title">Chapter 1: Installing Visual Studio 2022</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <span class="ch-badge">1 Lesson</span>
+          <i class="fas fa-chevron-right ch-chevron"></i>
+        </div>
+      </div>
+      <div class="chapter-body" id="chapter1">
+                <ul class="topic-list">
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Chapter_1_Installing_Visual_Studio_2022_VB.NET.pdf" data-title="Lesson 1: How to install VB.NET using Visual Studio 2022">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Chapter_1_Installing_Visual_Studio_2022_VB.NET.pdf" data-title="Lesson 1: How to install VB.NET using Visual Studio 2022">
+                                <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022</div>
+                            </a>
+                            <div class="topic-description">Step-by-step guide to installing and setting up Visual Studio 2022 for VB.NET development</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    <div class="chapter-section">
+      <div class="chapter-header" data-target="chapter2">
+        <div class="ch-left">
+          <div class="ch-num">2</div>
+          <div class="ch-title">Chapter 2: Visual Basic.Net as Programming Language</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <span class="ch-badge">2 Lessons</span>
+          <i class="fas fa-chevron-right ch-chevron"></i>
+        </div>
+      </div>
+      <div class="chapter-body" id="chapter2" style="display:none">
+                <ul class="topic-list">
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 2: Visual Basic its Environment and Functions">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 2: Visual Basic its Environment and Functions">
+                                <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions</div>
+                            </a>
+                            <div class="topic-description">Introduction to VB.NET, creating new projects, and understanding the IDE</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Introduction to VB.NET</div>
+                            <div class="topic-description">Overview of Visual Basic programming language</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• How to Create new project in Visual Studio 2022</div>
+                            <div class="topic-description">Step-by-step project creation process</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• The Integrated Development Environment (IDE)</div>
+                            <div class="topic-description">Understanding Visual Studio's interface and tools</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 3: Basic Control and its Essence">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf" data-title="Lesson 3: Basic Control and its Essence">
+                                <div class="topic-title">Lesson 3: Basic Control and its Essence</div>
+                            </a>
+                            <div class="topic-description">Working with buttons, textboxes, labels, checkboxes, radio buttons, timer, and DateTimePicker</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 1: PressMe Message Application</div>
+                            <div class="topic-description">Display messages using Button and TextBox controls</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 2: Form and Label Display Application</div>
+                            <div class="topic-description">Working with Form titles and Label controls</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 3: Checkbox Message Application</div>
+                            <div class="topic-description">Using CheckBoxes with MessageBox and TextBox</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 4: Radio Button Image Application</div>
+                            <div class="topic-description">Display images using RadioButton and PictureBox</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 5: Product Display Application</div>
+                            <div class="topic-description">Complete product selection with images, prices, and discounts</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 6: System Clock Application</div>
+                            <div class="topic-description">Using Timer Control to display system clock</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 7: Date Picker Display Application</div>
+                            <div class="topic-description">Working with DateTimePicker control</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 8: Product Info Transfer Application</div>
+                            <div class="topic-description">Transfer data between multiple forms</div>
+                        </div>
+                    </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="chapter-section">
+      <div class="chapter-header" data-target="chapter3">
+        <div class="ch-left">
+          <div class="ch-num">3</div>
+          <div class="ch-title">Chapter 3: Variables, Constants and Data Types</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <span class="ch-badge">3 Lessons</span>
+          <i class="fas fa-chevron-right ch-chevron"></i>
+        </div>
+      </div>
+      <div class="chapter-body" id="chapter3" style="display:none">
+        <ul class="topic-list">
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 4: Variable and Constant Declaration">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 4: Variable and Constant Declaration">
+                                <div class="topic-title">Lesson 4: Variable and Constant Declaration</div>
+                            </a>
+                            <div class="topic-description">Introduction to data types, variable and constant declaration</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Introduction to Variables and Constants</div>
+                            <div class="topic-description">Understanding the fundamentals</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Data Types in VB.NET</div>
+                            <div class="topic-description">Integer, String, Double, Boolean, and more</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Declaration Statement of Variable and Constant</div>
+                            <div class="topic-description">Syntax and general format for declarations</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 1: Basic Arithmetic Calculator App</div>
+                            <div class="topic-description">Compute sum, difference, product, and quotient</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 2: Employee Net Income Application</div>
+                            <div class="topic-description">Calculate and display employee net income</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 3: Sales Discount Calculator Application</div>
+                            <div class="topic-description">Compute change, discount amount, and discounted price</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 4: Sales Summary and Transaction Application</div>
+                            <div class="topic-description">Track and accumulate sales transactions</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 5: Employee Income Summary Application</div>
+                            <div class="topic-description">Compute and display summary income of employees</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 5: Visual Basic Operators and Data Formats">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 5: Visual Basic Operators and Data Formats">
+                                <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats</div>
+                            </a>
+                            <div class="topic-description">Arithmetic, assignment, relational, logical operators and data formatting</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Arithmetic Operators (+, -, *, /, Mod, ^)</div>
+                            <div class="topic-description">Mathematical operations in VB.NET</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Assignment Operators (=, +=, -=, etc.)</div>
+                            <div class="topic-description">Assigning values to variables</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Relational Operators (=, <>, <, >, <=, >=)</div>
+                            <div class="topic-description">Comparing values</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Logical Operators (And, Or, Not, AndAlso, OrElse)</div>
+                            <div class="topic-description">Logical operations and conditions</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Data Formatting for Display</div>
+                            <div class="topic-description">Currency, date, time, and number formats</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 1: Date and Time Display Application</div>
+                            <div class="topic-description">Display formatted date and time</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 2: User-Defined Date and Time Application</div>
+                            <div class="topic-description">Custom date and time formatting</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 3: Clothing Line POS System Application</div>
+                            <div class="topic-description">Complete point of sale system with discounts and summaries</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <a href="#" class="text-decoration-none view-lecture" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 6: Exception Handling">
+                            <i class="fas fa-play-circle topic-icon"></i>
+                        </a>
+                        <div class="d-inline-block">
+                            <a href="#" class="text-decoration-none view-lecture text-dark" data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf" data-title="Lesson 6: Exception Handling">
+                                <div class="topic-title">Lesson 6: Exception Handling</div>
+                            </a>
+                            <div class="topic-description">Try/Catch blocks and MessageBox for error handling</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Handling Exceptions</div>
+                            <div class="topic-description">Understanding error handling in VB.NET</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Try/Catch Block Structure</div>
+                            <div class="topic-description">General format and usage</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• MessageBox Object</div>
+                            <div class="topic-description">Displaying error messages and alerts</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 1: Basic Exception Handling Application</div>
+                            <div class="topic-description">Apply Try/Catch to Clothing Line POS</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 2: Sales Discount Exception Handling</div>
+                            <div class="topic-description">Handle errors in sales calculator</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 3: Employee Income Exception Handling</div>
+                            <div class="topic-description">Validate employee income calculations</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Chapter 4 -->
+        <div class="chapter-section">
+            <div class="chapter-header collapsed" data-bs-toggle="collapse" data-bs-target="#chapter4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i class="fas fa-chevron-down me-2"></i> Chapter 4: Conditional Statement</h4>
+                    </div>
+                    <span class="badge bg-light text-dark">2 Lessons</span>
+                </div>
+            </div>
+            <div class="collapse" id="chapter4">
+                <ul class="topic-list">
+                    <li class="topic-item">
+                        <i class="fas fa-play-circle topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">Lesson 7: Relational Operators and Logical Operators</div>
+                            <div class="topic-description">Understanding comparison and logical operations</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Introduction to Conditional Statements</div>
+                            <div class="topic-description">Decision making in programming</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Relational Operators Review</div>
+                            <div class="topic-description">Comparison operators in depth</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Logical Operators Review</div>
+                            <div class="topic-description">Combining multiple conditions</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-play-circle topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">Lesson 8: Visual Basic.Net Decision Control Structure</div>
+                            <div class="topic-description">If, If/Else, If/ElseIf/Else, and Select Case statements</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• If Statement</div>
+                            <div class="topic-description">Single condition decision making</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 1: Grade Checker Application</div>
+                            <div class="topic-description">Display "PASSED" message if grade >= 70</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 2: Senior Citizen Discount Calculator</div>
+                            <div class="topic-description">Calculate 12% discount if price > 2500</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• If/Else Statement</div>
+                            <div class="topic-description">Two-way decision making</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 3: Image Guess Game</div>
+                            <div class="topic-description">Match input with image display</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 4: House Floor Area Calculator</div>
+                            <div class="topic-description">Determine house size based on floor area</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• If/ElseIf/Else Statement</div>
+                            <div class="topic-description">Multiple condition decision making</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 5: Letter Image Selector (A-E)</div>
+                            <div class="topic-description">Display different images for letters A to E</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 6: Student Prelim Grade Calculator</div>
+                            <div class="topic-description">Compute prelim grade with equivalent rate conversion</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 7: Letter-Picture Matcher</div>
+                            <div class="topic-description">Display picture based on first character match</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 8: Pizza Selection Application</div>
+                            <div class="topic-description">Choose pizza type with ingredients and prices</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 9: Food Order Discount System</div>
+                            <div class="topic-description">Calculate discounts based on quantity thresholds</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-book topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Select Case Conditional Statement</div>
+                            <div class="topic-description">Multi-way branch statements</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 10: CvSU Engineering Departments</div>
+                            <div class="topic-description">Display departments based on first character</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 11: Fruit Name Display by Number</div>
+                            <div class="topic-description">Show fruit names based on fruit number</div>
+                        </div>
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 12: Earthquake Damage Assessor</div>
+                            <div class="topic-description">Determine damage using National Information Center criteria</div>
+                        </div>
+
+                    </li>
+                    <li class="topic-item">
+                        <i class="fas fa-code topic-icon"></i>
+                        <div class="d-inline-block">
+                            <div class="topic-title">• Example 13: Employee Payroll System</div>
+                            <div class="topic-description">Compute Net Income, Gross Income, and deductions (SSS, Tax, Philhealth)</div>
+                        </div>
+                    </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PDF Viewer Overlay -->
+<div class="pdf-overlay" id="pdfOverlay">
+  <div class="pdf-box">
+    <div class="pdf-header">
+      <h5 id="pdfTitle">Lecture Viewer</h5>
+      <button class="pdf-close" id="pdfClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="pdf-body">
+      <div class="pdf-loading" id="pdfLoading"><div class="pdf-spinner"></div><span>Loading PDF...</span></div>
+      <iframe id="pdfFrame" src="" allowfullscreen style="display:none"></iframe>
+      <div class="pdf-error" id="pdfError" style="display:none">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>Cannot preview this file</strong>
+        <p>This file type cannot be previewed in the browser on localhost.</p>
+        <a id="pdfDownload" href="#" style="display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-top:.5rem">
+          <i class="fas fa-download"></i> Download Instead
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ── Accordion toggle ──
+  document.querySelectorAll('.chapter-header').forEach(function(hdr) {
+    hdr.addEventListener('click', function() {
+      var targetId = this.getAttribute('data-target');
+      var body = document.getElementById(targetId);
+      var isOpen = this.classList.contains('open');
+      if (isOpen) {
+        body.style.display = 'none';
+        this.classList.remove('open');
+      } else {
+        body.style.display = 'block';
+        this.classList.add('open');
+      }
+    });
+  });
+
+  // ── PDF Overlay ──
+  var overlay  = document.getElementById('pdfOverlay');
+  var frame    = document.getElementById('pdfFrame');
+  var loading  = document.getElementById('pdfLoading');
+  var errBox   = document.getElementById('pdfError');
+  var dlLink   = document.getElementById('pdfDownload');
+  var titleEl  = document.getElementById('pdfTitle');
+
+  function openPdf(src, title) {
+    var absoluteSrc = '/capstone/' + src.replace(/^\.?\//, '');
+    titleEl.textContent = title;
+    frame.src = '';
+    frame.style.display = 'none';
+    errBox.style.display = 'none';
+    loading.style.display = 'flex';
+    overlay.classList.add('show');
+
+    var ext = src.split('.').pop().toLowerCase();
+    setTimeout(function() {
+      if (ext === 'pdf') {
+        frame.src = absoluteSrc;
+        frame.onload = function() {
+          loading.style.display = 'none';
+          frame.style.display = 'block';
+        };
+      } else if (['pptx','ppt','doc','docx'].includes(ext)) {
+        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+          frame.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(window.location.origin + absoluteSrc);
+          loading.style.display = 'none';
+          frame.style.display = 'block';
+        } else {
+          loading.style.display = 'none';
+          errBox.style.display = 'flex';
+          dlLink.href = absoluteSrc;
+        }
+      } else {
+        frame.src = absoluteSrc;
+        loading.style.display = 'none';
+        frame.style.display = 'block';
+      }
+    }, 400);
+  }
+
+  function closePdf() {
+    overlay.classList.remove('show');
+    frame.src = '';
+    frame.style.display = 'none';
+    loading.style.display = 'flex';
+    errBox.style.display = 'none';
+  }
+
+  document.getElementById('pdfClose').addEventListener('click', closePdf);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closePdf(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePdf(); });
+
+  document.querySelectorAll('.view-lecture').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+      openPdf(this.getAttribute('data-src'), this.getAttribute('data-title'));
+    });
+  });
+});
+</script>
+</body></html>
