@@ -28,8 +28,11 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     $conn->query($createSql);
     
-    // Quick migration in case the table existed before problem_id was added
-    $conn->query("ALTER TABLE vbnet_simulations ADD COLUMN problem_id VARCHAR(50) NOT NULL AFTER student_id, ADD UNIQUE KEY idx_student_problem (student_id, problem_id)");
+    // Quick migration: only add column if it doesn't already exist
+    $colCheck = $conn->query("SHOW COLUMNS FROM vbnet_simulations LIKE 'problem_id'");
+    if ($colCheck && $colCheck->num_rows === 0) {
+        $conn->query("ALTER TABLE vbnet_simulations ADD COLUMN problem_id VARCHAR(50) NOT NULL AFTER student_id, ADD UNIQUE KEY idx_student_problem (student_id, problem_id)");
+    }
 
     // Sidebar vars
     $u = $conn->prepare("SELECT fullname, grade_section FROM users WHERE id=?");
