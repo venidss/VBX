@@ -49,6 +49,7 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -63,18 +64,18 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             --danger: #ea4335;
             --light-bg: #f8f9fa;
         }
-        
+
         body {
             background: var(--light-bg);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        
+
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             border-bottom: 3px solid var(--primary);
         }
-        
+
         .navbar .navbar-brand {
             font-weight: 700;
             font-size: 18px;
@@ -89,37 +90,37 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
         .navbar .nav-link:hover {
             color: var(--primary) !important;
         }
-        
+
         .header {
             background: white;
             padding: 30px 0;
             margin-bottom: 30px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
         }
-        
+
         .header h1 {
             color: var(--primary);
             font-weight: 700;
             margin-bottom: 10px;
         }
-        
+
         .header p {
             color: #6b7280;
             margin-bottom: 0;
         }
-        
+
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 25px;
             margin-bottom: 40px;
         }
-        
+
         .dashboard-card {
             background: white;
             border-radius: 12px;
             padding: 25px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             text-align: center;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -127,46 +128,46 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             color: inherit;
             border: 2px solid transparent;
         }
-        
+
         .dashboard-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
             border-color: var(--primary);
         }
-        
+
         .dashboard-card.lectures {
             --card-color: var(--primary);
         }
-        
+
         .dashboard-card.activities {
             --card-color: var(--success);
         }
-        
+
         .dashboard-card.quizzes {
             --card-color: var(--warning);
         }
-        
+
         .dashboard-card.students {
             --card-color: var(--danger);
         }
-        
+
         .dashboard-card.feedback {
             --card-color: #f59e0b;
         }
-        
+
         .card-icon {
             font-size: 48px;
             margin-bottom: 15px;
             color: var(--card-color);
         }
-        
+
         .card-count {
             font-size: 32px;
             font-weight: 700;
             color: var(--card-color);
             margin-bottom: 10px;
         }
-        
+
         .card-label {
             font-size: 14px;
             color: #6b7280;
@@ -174,7 +175,7 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             letter-spacing: 0.5px;
             margin-bottom: 15px;
         }
-        
+
         .card-action {
             display: inline-block;
             padding: 8px 16px;
@@ -185,11 +186,11 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             font-weight: 600;
             transition: all 0.2s;
         }
-        
+
         .dashboard-card:hover .card-action {
             transform: scale(1.05);
         }
-        
+
         .section-title {
             color: var(--primary);
             font-weight: 700;
@@ -199,14 +200,14 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             padding-bottom: 10px;
             border-bottom: 2px solid var(--primary);
         }
-        
+
         .quick-access {
             background: white;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
-        
+
         .quick-access-item {
             padding: 12px 0;
             border-bottom: 1px solid #e5e7eb;
@@ -214,11 +215,11 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             align-items: center;
             justify-content: space-between;
         }
-        
+
         .quick-access-item:last-child {
             border-bottom: none;
         }
-        
+
         .quick-access-label {
             display: flex;
             align-items: center;
@@ -226,12 +227,12 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             color: #1f2937;
             font-weight: 500;
         }
-        
+
         .quick-access-label i {
             font-size: 18px;
             color: var(--primary);
         }
-        
+
         .quick-access-btn {
             background: var(--primary);
             color: white;
@@ -242,12 +243,12 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             cursor: pointer;
             transition: all 0.2s;
         }
-        
+
         .quick-access-btn:hover {
             background: #1557b0;
             transform: scale(1.05);
         }
-        
+
         .back-btn {
             color: var(--primary);
             text-decoration: none;
@@ -257,12 +258,13 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             font-size: 14px;
             margin-bottom: 20px;
         }
-        
+
         .back-btn:hover {
             color: #1557b0;
         }
     </style>
 </head>
+
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
@@ -278,6 +280,16 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
                     <li class="nav-item">
                         <a class="nav-link" href="/capstone/pages/teacher/dashboard.php">
                             <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/capstone/pages/teacher/lesson_sections.php">
+                            <i class="fas fa-layer-group"></i> Sections
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/capstone/views/section_quiz_scores.php">
+                            <i class="fas fa-chart-bar"></i> Scores
                         </a>
                     </li>
                     <li class="nav-item">
@@ -305,7 +317,8 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
         <!-- Dashboard Cards -->
         <div class="dashboard-grid">
             <!-- Lectures Card -->
-            <a href="/capstone/pages/teacher/lectures.php?course_id=<?php echo $course_id; ?>" class="dashboard-card lectures">
+            <a href="/capstone/pages/teacher/lectures.php?course_id=<?php echo $course_id; ?>"
+                class="dashboard-card lectures">
                 <div class="card-icon">
                     <i class="fas fa-book"></i>
                 </div>
@@ -315,7 +328,8 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             </a>
 
             <!-- Activities Card -->
-            <a href="/capstone/pages/teacher/activities.php?course_id=<?php echo $course_id; ?>" class="dashboard-card activities">
+            <a href="/capstone/pages/teacher/activities.php?course_id=<?php echo $course_id; ?>"
+                class="dashboard-card activities">
                 <div class="card-icon">
                     <i class="fas fa-tasks"></i>
                 </div>
@@ -325,7 +339,8 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             </a>
 
             <!-- Quizzes Card -->
-            <a href="/capstone/pages/teacher/quizzes.php?course_id=<?php echo $course_id; ?>" class="dashboard-card quizzes">
+            <a href="/capstone/pages/teacher/quizzes.php?course_id=<?php echo $course_id; ?>"
+                class="dashboard-card quizzes">
                 <div class="card-icon">
                     <i class="fas fa-question-circle"></i>
                 </div>
@@ -335,7 +350,8 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             </a>
 
             <!-- Students Card -->
-            <a href="/capstone/pages/admin/enroll_student.php?course_id=<?php echo $course_id; ?>" class="dashboard-card students">
+            <a href="/capstone/pages/admin/enroll_student.php?course_id=<?php echo $course_id; ?>"
+                class="dashboard-card students">
                 <div class="card-icon">
                     <i class="fas fa-users"></i>
                 </div>
@@ -345,7 +361,8 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             </a>
 
             <!-- Feedback Card -->
-            <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?php echo $course_id; ?>&type=lectures" class="dashboard-card feedback">
+            <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?php echo $course_id; ?>&type=lectures"
+                class="dashboard-card feedback">
                 <div class="card-icon">
                     <i class="fas fa-star"></i>
                 </div>
@@ -365,32 +382,44 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
                     <i class="fas fa-file-pdf"></i>
                     <span>Add New Lecture</span>
                 </div>
-                <a href="/capstone/pages/teacher/lectures.php?course_id=<?php echo $course_id; ?>#add-lecture" class="quick-access-btn">Add</a>
+                <a href="/capstone/pages/teacher/lectures.php?course_id=<?php echo $course_id; ?>#add-lecture"
+                    class="quick-access-btn">Add</a>
             </div>
             <div class="quick-access-item">
                 <div class="quick-access-label">
                     <i class="fas fa-checkbox"></i>
                     <span>Create Activity</span>
                 </div>
-                <a href="/capstone/pages/teacher/activities.php?course_id=<?php echo $course_id; ?>#add-activity" class="quick-access-btn">Create</a>
+                <a href="/capstone/pages/teacher/activities.php?course_id=<?php echo $course_id; ?>#add-activity"
+                    class="quick-access-btn">Create</a>
             </div>
             <div class="quick-access-item">
                 <div class="quick-access-label">
                     <i class="fas fa-puzzle-piece"></i>
                     <span>Create Quiz</span>
                 </div>
-                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?php echo $course_id; ?>#add-quiz" class="quick-access-btn">Create</a>
+                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?php echo $course_id; ?>#add-quiz"
+                    class="quick-access-btn">Create</a>
+            </div>
+            <div class="quick-access-item">
+                <div class="quick-access-label">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Manage Lesson Sections</span>
+                </div>
+                <a href="/capstone/pages/teacher/lesson_sections.php" class="quick-access-btn">Manage</a>
             </div>
             <div class="quick-access-item">
                 <div class="quick-access-label">
                     <i class="fas fa-cog"></i>
                     <span>Course Settings</span>
                 </div>
-                <a href="/capstone/views/course_settings.php?course_id=<?php echo $course_id; ?>" class="quick-access-btn">Edit</a>
+                <a href="/capstone/views/course_settings.php?course_id=<?php echo $course_id; ?>"
+                    class="quick-access-btn">Edit</a>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

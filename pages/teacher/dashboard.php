@@ -46,8 +46,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
         $message = "Error creating course: " . $stmt->error;
     }
     $stmt->close();
-    
-    
+
+
 }
 
 // Fetch teacher's courses
@@ -60,7 +60,9 @@ $courses = $stmt->get_result();
 
 <!DOCTYPE html>
 <html>
-<head>    <title>VB EXPLORER - Teacher Dashboard</title>
+
+<head>
+    <title>VB EXPLORER - Teacher Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -68,59 +70,78 @@ $courses = $stmt->get_result();
             background-color: #f8f9fa;
             padding-top: 60px;
         }
+
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             border-bottom: 3px solid #1a73e8;
         }
+
         .navbar .navbar-brand {
             color: #1a73e8 !important;
             font-weight: 600;
         }
+
         .navbar .nav-link {
             color: #1f2937 !important;
             font-weight: 500;
         }
+
         .navbar .nav-link:hover {
             color: #1a73e8 !important;
         }
+
         .course-card {
             background: white;
             border-radius: 8px;
             padding: 1.5rem;
             margin-bottom: 1rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
             transition: transform 0.2s;
         }
+
         .course-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 4px 8px rgba(0,0,0,.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
         }
+
         .course-code {
             background: #e9ecef;
             padding: 0.25rem 0.5rem;
             border-radius: 4px;
             font-family: monospace;
         }
+
         .create-course-card {
             background: white;
             border-radius: 8px;
             padding: 2rem;
             margin-bottom: 2rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-        <div class="container">        <a class="navbar-brand" href="#">
-            <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Dashboard
-        </a>
+        <div class="container"> <a class="navbar-brand" href="#">
+                <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Dashboard
+            </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/capstone/pages/teacher/lesson_sections.php">
+                            <i class="fas fa-layer-group"></i> Manage Lessons
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/capstone/views/section_quiz_scores.php">
+                            <i class="fas fa-chart-bar"></i> All Scores
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/capstone/pages/auth/logout.php">
                             <i class="fas fa-sign-out-alt"></i> Logout
@@ -171,4 +192,5 @@ $courses = $stmt->get_result();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
