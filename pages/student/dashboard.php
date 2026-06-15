@@ -38,15 +38,15 @@ html,body{height:100%;overflow:hidden}
 .left-col{display:flex;flex-direction:column;gap:1rem}
 .stat-card{background:#fff;border-radius:13px;padding:1.2rem 1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:1rem;flex:1}
 .stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
-.stat-val{font-size:1.8rem;font-weight:700;color:#1a1a2e;line-height:1}
+.stat-val{font-size:1.8rem;font-weight:700;color:#14172B;line-height:1}
 .stat-label{font-size:.73rem;color:#9ca3af;margin-top:.25rem;font-weight:500}
 
 /* Right: profile fills height */
 .profile-panel{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;flex-direction:column;overflow:hidden}
-.profile-header{padding:.9rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:.5rem;font-size:.92rem;font-weight:700;color:#1a1a2e;flex-shrink:0}
-.profile-header i{color:#1a5c2a}
+.profile-header{padding:.9rem 1.25rem;border-bottom:1px solid #E6E9FF;display:flex;align-items:center;gap:.5rem;font-size:.92rem;font-weight:700;color:#14172B;flex-shrink:0}
+.profile-header i{color:#6A5AE0}
 .profile-avatar-block{display:flex;flex-direction:column;align-items:center;padding:1.5rem 1.25rem;border-bottom:1px solid #f3f4f6;flex-shrink:0}
-.big-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#86efac,#4ade80);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#1a5c2a;margin-bottom:.65rem}
+.big-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#F3F0FF,#E6E9FF);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#6A5AE0;margin-bottom:.65rem}
 .profile-name{font-size:1rem;font-weight:700;color:#1a1a2e}
 .profile-sec{font-size:.78rem;color:#9ca3af;margin-top:.15rem}
 .profile-fields{padding:.5rem 1.25rem;display:flex;flex-direction:column;flex:1;justify-content:center;gap:.1rem}
@@ -71,7 +71,7 @@ html,body{height:100%;overflow:hidden}
       <!-- Left: metric cards -->
       <div class="left-col">
         <div class="stat-card">
-          <div class="stat-icon" style="background:#dcfce7"><i class="fas fa-book-open" style="color:#1a5c2a"></i></div>
+          <div class="stat-icon" style="background:#F3F0FF"><i class="fas fa-book-open" style="color:#6A5AE0"></i></div>
           <div><div class="stat-val"><?= $courseCount ?></div><div class="stat-label">Enrolled Courses</div></div>
         </div>
 

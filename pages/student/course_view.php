@@ -50,7 +50,7 @@ $message = $_GET['message'] ?? '';
 <?php include __DIR__.'/includes/sidebar.php'; ?>
 <style>
 /* Course header banner */
-.course-banner{background:linear-gradient(135deg,#1a5c2a 0%,#2d8a40 60%,#3aa352 100%);border-radius:14px;padding:2rem 2rem 1.75rem;margin-bottom:1.4rem;position:relative;overflow:hidden;color:#fff}
+.course-banner{background:linear-gradient(135deg,#6A5AE0 0%,#7B61FF 60%,#4F8CFF 100%);border-radius:14px;padding:2rem 2rem 1.75rem;margin-bottom:1.4rem;position:relative;overflow:hidden;color:#fff}
 .course-banner::before{content:'';position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%}
 .course-banner::after{content:'';position:absolute;bottom:-40px;right:80px;width:100px;height:100px;background:rgba(255,255,255,.04);border-radius:50%}
 .course-banner h1{font-size:1.4rem;font-weight:700;margin-bottom:.35rem;position:relative}
@@ -59,20 +59,20 @@ $message = $_GET['message'] ?? '';
 
 /* Nav cards grid */
 .nav-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
-.nav-card{background:#fff;border:1.5px solid #f3f4f6;border-radius:14px;padding:1.5rem 1.25rem;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;transition:all .25s;position:relative;overflow:hidden}
+.nav-card{background:#fff;border:1.5px solid #E6E9FF;border-radius:14px;padding:1.5rem 1.25rem;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;transition:all .25s;position:relative;overflow:hidden}
 .nav-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;opacity:0;transition:opacity .25s}
 .nav-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.1);border-color:transparent;text-decoration:none}
 .nav-card:hover::before{opacity:1}
 .nc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;margin-bottom:.4rem;flex-shrink:0}
-.nc-title{font-size:.95rem;font-weight:700;color:#1a1a2e}
+.nc-title{font-size:.95rem;font-weight:700;color:#14172B}
 .nc-desc{font-size:.77rem;color:#9ca3af;line-height:1.4}
 .nc-count{margin-top:auto;font-size:.72rem;font-weight:700;padding:.2rem .65rem;border-radius:20px}
 .nc-arrow{position:absolute;right:1rem;top:1rem;font-size:.75rem;color:#d1d5db;transition:color .2s}
-.nav-card:hover .nc-arrow{color:#1a5c2a}
+.nav-card:hover .nc-arrow{color:#7B61FF}
 
 /* Chapters */
-.nc-chapters::before{background:linear-gradient(90deg,#1a5c2a,#4ade80)}
-.nc-chapters:hover{border-color:#dcfce7} .nc-chapters .nc-icon{background:#dcfce7;color:#1a5c2a} .nc-chapters .nc-count{background:#dcfce7;color:#1a5c2a}
+.nc-chapters::before{background:linear-gradient(90deg,#6A5AE0,#4F8CFF)}
+.nc-chapters:hover{border-color:#E6E9FF} .nc-chapters .nc-icon{background:#F3F0FF;color:#6A5AE0} .nc-chapters .nc-count{background:#F3F0FF;color:#6A5AE0}
 /* Lectures */
 .nc-lectures::before{background:linear-gradient(90deg,#2563eb,#60a5fa)}
 .nc-lectures:hover{border-color:#dbeafe} .nc-lectures .nc-icon{background:#dbeafe;color:#2563eb} .nc-lectures .nc-count{background:#dbeafe;color:#2563eb}
@@ -89,17 +89,17 @@ $message = $_GET['message'] ?? '';
 /* Stats row */
 .stats-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem}
 .sm-card{background:#fff;border-radius:11px;padding:.9rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.05);text-align:center}
-.sm-val{font-size:1.4rem;font-weight:700;color:#1a1a2e;line-height:1}
+.sm-val{font-size:1.4rem;font-weight:700;color:#14172B;line-height:1}
 .sm-label{font-size:.7rem;color:#9ca3af;margin-top:.25rem}
 
-.flash-msg{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;padding:.7rem 1rem;font-size:.83rem;display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+.flash-msg{background:#F3F0FF;border:1px solid #E6E9FF;color:#6A5AE0;border-radius:10px;padding:.7rem 1rem;font-size:.83rem;display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
 </style>
 </head><body>
 <div class="main">
   <div class="topbar">
     <div class="topbar-left">
       <h1><?= htmlspecialchars($course['course_name']) ?></h1>
-      <p><a href="/capstone/pages/student/my_courses.php" style="color:#1a5c2a;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Back to My Section</a></p>
+      <p><a href="/capstone/pages/student/my_courses.php" style="color:#7B61FF;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Back to My Section</a></p>
     </div>
     <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>

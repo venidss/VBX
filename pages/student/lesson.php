@@ -135,20 +135,20 @@ foreach ($all_sections as $s) {
         }
 
         :root {
-            --pri: #1a5c2a;
-            --pri-light: #dcfce7;
-            --pri-dark: #155223;
-            --accent: #22c55e;
+            --pri: #6A5AE0;
+            --pri-light: #F3F0FF;
+            --pri-dark: #5448c8;
+            --accent: #7B61FF;
             --warn: #f59e0b;
             --danger: #ef4444;
-            --bg: #f0f4f8
+            --bg: #FAFAFF
         }
 
         body {
             margin: 0;
             font-family: 'Inter', sans-serif;
             background: var(--bg);
-            color: #1a1a2e
+            color: #14172B
         }
 
         /* ── Layout ─────────────────────────────────────────────────────────── */
@@ -171,7 +171,7 @@ foreach ($all_sections as $s) {
 
         .sidebar-header {
             padding: 18px 20px;
-            background: linear-gradient(135deg, var(--pri), #2d8a40);
+            background: linear-gradient(135deg, var(--pri), #4F8CFF);
             color: #fff;
             flex-shrink: 0
         }
@@ -208,7 +208,7 @@ foreach ($all_sections as $s) {
 
         .sec-item.active {
             background: var(--pri-light);
-            border: 1.5px solid #86efac
+            border: 1.5px solid #E6E9FF
         }
 
         .sec-item.unlocked:not(.active):hover {
@@ -239,7 +239,7 @@ foreach ($all_sections as $s) {
         }
 
         .si-done {
-            background: #bbf7d0;
+            background: #E6E9FF;
             color: var(--pri-dark)
         }
 
@@ -319,7 +319,7 @@ foreach ($all_sections as $s) {
         }
 
         .section-card-header {
-            background: linear-gradient(135deg, var(--pri), #2d8a40);
+            background: linear-gradient(135deg, var(--pri), #4F8CFF);
             color: #fff;
             padding: 20px 24px
         }
@@ -678,7 +678,7 @@ foreach ($all_sections as $s) {
         /* ── Next section button ─────────────────────────────────────────────── */
         .btn-next-sec {
             display: none;
-            background: linear-gradient(135deg, var(--pri), #2d8a40);
+            background: linear-gradient(135deg, var(--pri), #4F8CFF);
             color: #fff;
             border: none;
             padding: 14px 32px;
@@ -703,8 +703,8 @@ foreach ($all_sections as $s) {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: #dcfce7;
-            color: #166534;
+            background: #F3F0FF;
+            color: #6A5AE0;
             border-radius: 8px;
             padding: 8px 16px;
             font-size: .82rem;

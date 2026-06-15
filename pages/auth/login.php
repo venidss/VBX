@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f1 40%, #f5f5f0 100%);
+            background: linear-gradient(135deg, #EEEAFF 0%, #F3F0FF 40%, #FAFAFF 100%);
             padding: 2rem 1rem;
         }
 
@@ -55,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .vb-badge {
             width: 64px;
             height: 64px;
-            background: #1e6b2e;
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border-radius: 16px;
             display: flex;
             align-items: center;
@@ -65,7 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: #fff;
             letter-spacing: -1px;
             margin-bottom: 2rem;
-            box-shadow: 0 4px 16px rgba(30,107,46,0.25);
+            box-shadow: 0 4px 16px rgba(106,90,224,0.35);
         }
 
         /* ── Card ── */
@@ -150,9 +150,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .input-wrap input::placeholder { color: #9ca3af; }
 
         .input-wrap input:focus {
-            border-color: #1e6b2e;
+            border-color: #6A5AE0;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(30,107,46,0.1);
+            box-shadow: 0 0 0 3px rgba(106,90,224,0.12);
         }
 
         .input-wrap .toggle-pw {
@@ -187,13 +187,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .row-remember input[type="checkbox"] {
-            accent-color: #1e6b2e;
+            accent-color: #6A5AE0;
             width: 14px;
             height: 14px;
         }
 
         .row-remember a {
-            color: #1e6b2e;
+            color: #6A5AE0;
             text-decoration: none;
             font-weight: 500;
         }
@@ -204,7 +204,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .btn-login {
             width: 100%;
             padding: 0.8rem;
-            background: #1e6b2e;
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             color: #fff;
             border: none;
             border-radius: 10px;
@@ -216,10 +216,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            transition: background 0.2s, transform 0.15s;
+            transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-login:hover { background: #185826; }
+        .btn-login:hover { opacity: 0.88; }
         .btn-login:active { transform: scale(0.98); }
 
         /* ── Register link ── */
@@ -231,7 +231,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .register-row a {
-            color: #1e6b2e;
+            color: #6A5AE0;
             font-weight: 700;
             text-decoration: none;
         }

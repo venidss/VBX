@@ -64,24 +64,24 @@ $secColors = ['Luna'=>'#dbeafe|#1d4ed8','Rizal'=>'#fef9c3|#92400e','Palma'=>'#fc
 .sec-select-row .f-group{flex:1}
 .f-group label{display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
 .f-group select{width:100%;padding:.62rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;appearance:none;transition:border-color .2s;cursor:pointer}
-.f-group select:focus{border-color:#1a5c2a;box-shadow:0 0 0 3px rgba(26,92,42,.08)}
+.f-group select:focus{border-color:#6A5AE0;box-shadow:0 0 0 3px rgba(106,90,224,.1)}
 
 /* Already enrolled badge */
 .section-enrolled-banner{display:flex;align-items:center;gap:.85rem;padding:1rem 1.25rem}
 .sec-pill{display:inline-block;padding:.35rem 1rem;border-radius:20px;font-size:.85rem;font-weight:700}
-.sec-lock-icon{width:40px;height:40px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;color:#1a5c2a;font-size:1rem;flex-shrink:0}
+.sec-lock-icon{width:40px;height:40px;border-radius:50%;background:#F3F0FF;display:flex;align-items:center;justify-content:center;color:#6A5AE0;font-size:1rem;flex-shrink:0}
 
 /* Courses grid */
 .courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;padding:1.25rem}
-.course-card{border:1.5px solid #f3f4f6;border-radius:13px;overflow:hidden;transition:all .25s;background:#fff}
-.course-card:hover{border-color:#1a5c2a;box-shadow:0 8px 24px rgba(26,92,42,.12);transform:translateY(-3px)}
+.course-card{border:1.5px solid #E6E9FF;border-radius:13px;overflow:hidden;transition:all .25s;background:#fff}
+.course-card:hover{border-color:#7B61FF;box-shadow:0 8px 24px rgba(106,90,224,.15);transform:translateY(-3px)}
 .cc-top{height:85px;display:flex;align-items:center;justify-content:center;font-size:2rem}
 .cc-body{padding:1rem}
-.cc-name{font-size:.9rem;font-weight:700;color:#1a1a2e;margin-bottom:.3rem;line-height:1.3}
+.cc-name{font-size:.9rem;font-weight:700;color:#14172B;margin-bottom:.3rem;line-height:1.3}
 .cc-code{font-size:.72rem;color:#9ca3af;margin-bottom:.85rem}
 .cc-code span{background:#f3f4f6;border-radius:6px;padding:.15rem .5rem}
-.btn-enter{width:100%;padding:.55rem;border:none;border-radius:8px;background:#f0fdf4;color:#1a5c2a;font-size:.82rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;display:block;text-align:center}
-.btn-enter:hover{background:#1a5c2a;color:#fff}
+.btn-enter{width:100%;padding:.55rem;border:none;border-radius:8px;background:#F3F0FF;color:#6A5AE0;font-size:.82rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;text-decoration:none;display:block;text-align:center}
+.btn-enter:hover{background:#6A5AE0;color:#fff}
 </style>
 </head><body>
 <div class="main">
@@ -148,7 +148,7 @@ $secColors = ['Luna'=>'#dbeafe|#1d4ed8','Rizal'=>'#fef9c3|#92400e','Palma'=>'#fc
     <div class="panel">
       <div class="panel-header">
         <h3><i class="fas fa-layer-group"></i> Section</h3>
-        <span style="background:#dcfce7;color:#166534;font-size:.72rem;font-weight:700;padding:.2rem .7rem;border-radius:20px"><?= $courseCount ?> Courses</span>
+        <span style="background:#F3F0FF;color:#6A5AE0;font-size:.72rem;font-weight:700;padding:.2rem .7rem;border-radius:20px"><?= $courseCount ?> Courses</span>
       </div>
       <?php if ($courseCount > 0): $gi = 0; ?>
       <div class="courses-grid">

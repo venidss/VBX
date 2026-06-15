@@ -23,12 +23,12 @@ $myAchievements  = getUserAchievements($conn, $student_id);
 <?php include __DIR__.'/includes/sidebar.php'; ?>
 <style>
 .badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;padding:1.25rem}
-.badge-card{border:1.5px solid #f3f4f6;border-radius:13px;padding:1.2rem 1rem;text-align:center;transition:all .25s;background:#fff}
-.badge-card:hover{border-color:#1a5c2a;box-shadow:0 6px 18px rgba(26,92,42,.1);transform:translateY(-3px)}
-.badge-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.2rem;color:#1a5c2a}
-.badge-title{font-size:.85rem;font-weight:700;color:#1a1a2e;margin-bottom:.3rem}
+.badge-card{border:1.5px solid #E6E9FF;border-radius:13px;padding:1.2rem 1rem;text-align:center;transition:all .25s;background:#fff}
+.badge-card:hover{border-color:#7B61FF;box-shadow:0 6px 18px rgba(106,90,224,.15);transform:translateY(-3px)}
+.badge-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#F3F0FF,#E6E9FF);display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.2rem;color:#6A5AE0}
+.badge-title{font-size:.85rem;font-weight:700;color:#14172B;margin-bottom:.3rem}
 .badge-desc{font-size:.72rem;color:#9ca3af;margin-bottom:.6rem;line-height:1.4}
-.badge-xp{display:inline-block;background:#f0fdf4;color:#1a5c2a;font-size:.72rem;font-weight:700;border-radius:20px;padding:.15rem .65rem}
+.badge-xp{display:inline-block;background:#F3F0FF;color:#6A5AE0;font-size:.72rem;font-weight:700;border-radius:20px;padding:.15rem .65rem}
 .new-alert{background:linear-gradient(135deg,#fef9c3,#fef3c7);border:1px solid #fde68a;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;font-size:.85rem;color:#92400e;font-weight:500}
 </style>
 </head><body>
