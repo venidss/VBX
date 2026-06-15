@@ -78,7 +78,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
         /* Course breadcrumb banner */
         .ch-banner {
-            background: linear-gradient(135deg, #1a5c2a, #2d8a40);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border-radius: 13px;
             padding: 1.25rem 1.5rem;
             margin-bottom: 1.25rem;
@@ -127,9 +127,9 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
             background: #fff;
             border-radius: 13px;
             margin-bottom: 1rem;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+            box-shadow: 0 2px 10px rgba(106, 90, 224, .08);
             overflow: hidden;
-            border: 1.5px solid #f3f4f6
+            border: 1.5px solid #E6E9FF
         }
 
         .chapter-header {
@@ -140,17 +140,17 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 1.5px solid #f3f4f6;
+            border-bottom: 1.5px solid #E6E9FF;
             user-select: none
         }
 
         .chapter-header:hover {
-            background: #f9fafb
+            background: #FAFAFF
         }
 
         .chapter-header.open {
-            background: #f0fdf4;
-            border-bottom-color: #bbf7d0
+            background: #F3F0FF;
+            border-bottom-color: #E6E9FF
         }
 
         .ch-left {
@@ -163,7 +163,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            background: linear-gradient(135deg, #1a5c2a, #4ade80);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -176,12 +176,12 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         .ch-title {
             font-size: .92rem;
             font-weight: 700;
-            color: #1a1a2e
+            color: #14172B
         }
 
         .ch-chevron {
             font-size: .75rem;
-            color: #9ca3af;
+            color: #5A5980;
             transition: transform .3s
         }
 
@@ -192,8 +192,8 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         .ch-badge {
             font-size: .7rem;
             font-weight: 700;
-            background: #dcfce7;
-            color: #1a5c2a;
+            background: #F3F0FF;
+            color: #6A5AE0;
             padding: .2rem .6rem;
             border-radius: 20px
         }
@@ -207,7 +207,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
         .topic-item {
             padding: .8rem 1.25rem;
-            border-bottom: 1px solid #f9f9f9;
+            border-bottom: 1px solid #FAFAFF;
             display: flex;
             align-items: flex-start;
             gap: .75rem;
@@ -219,7 +219,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         }
 
         .topic-item:hover {
-            background: #fafafa
+            background: #FAFAFF
         }
 
         .topic-icon {
@@ -235,8 +235,8 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         }
 
         .ti-lesson {
-            background: #dbeafe;
-            color: #2563eb
+            background: #F3F0FF;
+            color: #6A5AE0
         }
 
         .ti-sub {
@@ -252,13 +252,13 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         .topic-title {
             font-size: .84rem;
             font-weight: 600;
-            color: #1a1a2e;
+            color: #14172B;
             line-height: 1.4
         }
 
         .topic-description {
             font-size: .75rem;
-            color: #9ca3af;
+            color: #5A5980;
             margin-top: .15rem;
             line-height: 1.4
         }
@@ -269,7 +269,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         }
 
         .topic-item a:hover .topic-title {
-            color: #1a5c2a
+            color: #7B61FF
         }
 
         /* PDF Modal */
@@ -300,7 +300,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
         .pdf-header {
             padding: .85rem 1.25rem;
-            background: #1a5c2a;
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             color: #fff;
             display: flex;
             align-items: center;
@@ -366,8 +366,8 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         .pdf-spinner {
             width: 36px;
             height: 36px;
-            border: 3px solid #e5e7eb;
-            border-top-color: #1a5c2a;
+            border: 3px solid #E6E9FF;
+            border-top-color: #6A5AE0;
             border-radius: 50%;
             animation: spin .7s linear infinite
         }
@@ -442,7 +442,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <a href="/capstone/pages/student/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
-                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                     <i class="fas fa-layer-group"></i>
                                 </div>
                             </a>
@@ -451,7 +451,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022
                                         <span
-                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                            style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                     </div>
                                 </a>
                                 <div class="topic-description">Step-by-step guide with section quizzes — you must pass
@@ -1005,7 +1005,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                     <strong>Cannot preview this file</strong>
                     <p>This file type cannot be previewed in the browser on localhost.</p>
                     <a id="pdfDownload" href="#"
-                        style="display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-top:.5rem">
+                        style="display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-top:.5rem">
                         <i class="fas fa-download"></i> Download Instead
                     </a>
                 </div>

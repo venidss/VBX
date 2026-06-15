@@ -53,18 +53,18 @@ html,body{height:100%}
 .content{flex:1;padding:1.25rem 1.75rem;overflow-y:auto}
 
 /* Banner */
-.lec-banner{background:linear-gradient(135deg,#1a5c2a,#2d8a40);border-radius:13px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.lec-banner{background:linear-gradient(135deg,#6A5AE0,#4F8CFF);border-radius:13px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
 .lec-banner h1{font-size:1.15rem;font-weight:700;margin:0}
 .lec-banner p{font-size:.8rem;opacity:.8;margin:.2rem 0 0}
 .lec-back{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:.4rem .9rem;border-radius:8px;transition:background .2s}
 .lec-back:hover{background:rgba(255,255,255,.3);color:#fff}
 
 /* Lecture cards */
-.lecture-card{background:#fff;border-radius:13px;border:1.5px solid #f3f4f6;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:1rem;overflow:hidden;transition:all .25s}
-.lecture-card:hover{border-color:#1a5c2a;box-shadow:0 8px 24px rgba(26,92,42,.1);transform:translateY(-2px)}
+.lecture-card{background:#fff;border-radius:13px;border:1.5px solid #E6E9FF;box-shadow:0 2px 10px rgba(106,90,224,.06);margin-bottom:1rem;overflow:hidden;transition:all .25s}
+.lecture-card:hover{border-color:#7B61FF;box-shadow:0 8px 24px rgba(106,90,224,.15);transform:translateY(-2px)}
 .lc-header{padding:1rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:.85rem}
 .lc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
-.lc-title{font-size:.92rem;font-weight:700;color:#1a1a2e;line-height:1.3}
+.lc-title{font-size:.92rem;font-weight:700;color:#14172B;line-height:1.3}
 .lc-body{padding:1rem 1.25rem}
 
 /* File type badges */
@@ -73,27 +73,27 @@ html,body{height:100%}
 
 /* Action buttons */
 .lc-actions{display:flex;gap:.6rem;flex-wrap:wrap}
-.btn-open{display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;transition:background .2s;border:none;cursor:pointer}
-.btn-open:hover{background:#14471f;color:#fff}
-.btn-dl{display:inline-flex;align-items:center;gap:.4rem;background:#f0fdf4;color:#1a5c2a;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1.5px solid #bbf7d0;transition:all .2s}
-.btn-dl:hover{background:#dcfce7;color:#1a5c2a}
+.btn-open{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;transition:opacity .2s;border:none;cursor:pointer}
+.btn-open:hover{opacity:.88;color:#fff}
+.btn-dl{display:inline-flex;align-items:center;gap:.4rem;background:#F3F0FF;color:#6A5AE0;text-decoration:none;font-size:.82rem;font-weight:600;padding:.5rem 1rem;border-radius:8px;border:1.5px solid #E6E9FF;transition:all .2s}
+.btn-dl:hover{background:#E6E9FF;color:#6A5AE0}
 
 /* Text lecture preview */
-.lec-preview{background:#f9fafb;border:1px solid #f3f4f6;border-radius:9px;padding:.9rem 1rem;font-size:.82rem;color:#6b7280;max-height:100px;overflow:hidden;margin-bottom:.85rem;line-height:1.5}
+.lec-preview{background:#FAFAFF;border:1px solid #E6E9FF;border-radius:9px;padding:.9rem 1rem;font-size:.82rem;color:#5A5980;max-height:100px;overflow:hidden;margin-bottom:.85rem;line-height:1.5}
 
 /* Feedback */
-.feedback-section{padding:.9rem 1.25rem;border-top:1px solid #f3f4f6;background:#fafafa}
-.fb-label{font-size:.78rem;font-weight:700;color:#374151;margin-bottom:.5rem;display:flex;align-items:center;gap:.35rem}
+.feedback-section{padding:.9rem 1.25rem;border-top:1px solid #E6E9FF;background:#FAFAFF}
+.fb-label{font-size:.78rem;font-weight:700;color:#14172B;margin-bottom:.5rem;display:flex;align-items:center;gap:.35rem}
 .star-row{display:flex;align-items:center;gap:.25rem;margin-bottom:.55rem}
 .star-btn{background:none;border:none;cursor:pointer;font-size:1.25rem;color:#d1d5db;transition:color .15s;padding:0}
 .star-btn:hover,.star-btn.active{color:#f59e0b}
 .rating-display{font-size:.78rem;color:#6b7280;margin-left:.5rem}
 .fb-textarea{width:100%;padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.82rem;font-family:'Inter',sans-serif;resize:vertical;outline:none;transition:border-color .2s;background:#fff}
-.fb-textarea:focus{border-color:#1a5c2a}
-.btn-fb{display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;border:none;border-radius:8px;padding:.45rem .9rem;font-size:.8rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;margin-top:.5rem;transition:background .2s}
-.btn-fb:hover{background:#14471f}
+.fb-textarea:focus{border-color:#6A5AE0}
+.btn-fb{display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;border:none;border-radius:8px;padding:.45rem .9rem;font-size:.8rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;margin-top:.5rem;transition:opacity .2s}
+.btn-fb:hover{opacity:.88}
 .fb-msg{font-size:.78rem;margin-top:.35rem}
-.fb-msg.ok{color:#166534} .fb-msg.err{color:#b91c1c}
+.fb-msg.ok{color:#6A5AE0} .fb-msg.err{color:#b91c1c}
 
 .empty-state{text-align:center;padding:3rem;color:#9ca3af}
 .empty-state i{font-size:2.5rem;margin-bottom:.75rem;display:block;opacity:.3}
@@ -200,7 +200,7 @@ html,body{height:100%}
             <?php if (!empty($myComment)): ?>
             <div style="font-size:.78rem;color:#6b7280;font-style:italic">"<?= htmlspecialchars($myComment) ?>"</div>
             <?php endif; ?>
-            <div style="font-size:.74rem;color:#1a5c2a;font-weight:600"><i class="fas fa-check-circle"></i> You have already rated this lecture.</div>
+            <div style="font-size:.74rem;color:#6A5AE0;font-weight:600"><i class="fas fa-check-circle"></i> You have already rated this lecture.</div>
           </div>
         <?php else: ?>
           <!-- Interactive rating form -->
@@ -251,7 +251,7 @@ document.querySelectorAll('.feedback-form').forEach(function(form) {
         var html = '<div style="display:flex;flex-direction:column;gap:.35rem">';
         html    += '<div class="star-row" style="pointer-events:none">'+stars+'<span style="font-size:.78rem;color:#6b7280;margin-left:.5rem">'+rating+'/5</span></div>';
         if (comment) html += '<div style="font-size:.78rem;color:#6b7280;font-style:italic">"'+comment+'"</div>';
-        html    += '<div style="font-size:.74rem;color:#1a5c2a;font-weight:600"><i class="fas fa-check-circle"></i> You have already rated this lecture.</div>';
+        html    += '<div style="font-size:.74rem;color:#6A5AE0;font-weight:600"><i class="fas fa-check-circle"></i> You have already rated this lecture.</div>';
         html    += '</div>';
         form.outerHTML = html;
     }

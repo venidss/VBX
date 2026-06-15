@@ -58,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f1 40%, #f5f5f0 100%);
+            background: linear-gradient(135deg, #EEEAFF 0%, #F3F0FF 40%, #FAFAFF 100%);
             padding: 2.5rem 1rem;
         }
 
@@ -71,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .vb-badge {
             width: 64px;
             height: 64px;
-            background: #1e6b2e;
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border-radius: 16px;
             display: inline-flex;
             align-items: center;
@@ -81,13 +81,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: #fff;
             letter-spacing: -1px;
             margin-bottom: 0.75rem;
-            box-shadow: 0 4px 16px rgba(30,107,46,0.25);
+            box-shadow: 0 4px 16px rgba(106,90,224,0.35);
         }
 
         .brand-header h2 {
             font-size: 1.9rem;
             font-weight: 700;
-            color: #1e6b2e;
+            color: #6A5AE0;
             line-height: 1;
             margin-bottom: 0.3rem;
         }
@@ -121,7 +121,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .auth-card .card-title i {
-            color: #1e6b2e;
+            color: #6A5AE0;
             font-size: 1.2rem;
         }
 
@@ -137,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .alert-msg.error   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
-        .alert-msg.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .alert-msg.success { background: #F3F0FF; border: 1px solid #E6E9FF; color: #6A5AE0; }
         .alert-msg a       { color: inherit; font-weight: 600; }
 
         /* ── Field ── */
@@ -183,9 +183,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         .input-wrap input:focus,
         .input-wrap select:focus {
-            border-color: #1e6b2e;
+            border-color: #6A5AE0;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(30,107,46,0.1);
+            box-shadow: 0 0 0 3px rgba(106,90,224,0.12);
         }
 
         /* select arrow */
@@ -228,7 +228,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .btn-register {
             width: 100%;
             padding: 0.85rem;
-            background: #1e6b2e;
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             color: #fff;
             border: none;
             border-radius: 10px;
@@ -241,10 +241,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             justify-content: center;
             gap: 0.5rem;
             margin-top: 0.5rem;
-            transition: background 0.2s, transform 0.15s;
+            transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-register:hover  { background: #185826; }
+        .btn-register:hover  { opacity: 0.88; }
         .btn-register:active { transform: scale(0.98); }
 
         /* ── Login link ── */
@@ -256,7 +256,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .login-row a {
-            color: #1e6b2e;
+            color: #6A5AE0;
             font-weight: 600;
             text-decoration: none;
         }
