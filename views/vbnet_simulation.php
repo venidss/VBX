@@ -1615,7 +1615,7 @@ function safe_eval($code) {
         
         html, body { height: 100%; margin: 0; }
         .main { height: 100vh; display: flex; flex-direction: column; }
-        .topbar { flex-shrink: 0; background: #1a5c2a; }
+        .topbar { flex-shrink: 0; background: linear-gradient(135deg,#6A5AE0,#4F8CFF); }
         .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0; }
         
         /* Simulator Specifics overrides */
@@ -1680,8 +1680,8 @@ function safe_eval($code) {
         }
         
         .topic-btn.active {
-            background: #1a5c2a;
-            border-color: #2d8a40;
+            background: rgba(106, 90, 224, 0.2);
+            border-color: #6A5AE0;
             color: white;
         }
         
@@ -1694,7 +1694,7 @@ function safe_eval($code) {
         
         /* Timer Badge */
         .timer-badge {
-            background: #1a5c2a;
+            background: linear-gradient(135deg,#6A5AE0,#4F8CFF);
             color: white;
             padding: 5px 12px;
             border-radius: 4px;
@@ -1769,7 +1769,7 @@ function safe_eval($code) {
         }
         
         .success-modal button {
-            background: #1a5c2a;
+            background: linear-gradient(135deg,#6A5AE0,#4F8CFF);
             color: white;
             border: none;
             padding: 10px 30px;
@@ -1781,7 +1781,7 @@ function safe_eval($code) {
         }
         
         .success-modal button:hover {
-            background: #2d8a40;
+            opacity: 0.88;
         }
         
         /* Main Content */
@@ -2073,7 +2073,7 @@ function safe_eval($code) {
             background: rgba(0,0,0,0.2);
             padding: 15px;
             border-radius: 6px;
-            border-left: 3px solid #1a5c2a;
+            border-left: 3px solid #6A5AE0;
             margin-bottom: 25px;
             text-align: left;
             font-family: monospace;
@@ -2081,7 +2081,7 @@ function safe_eval($code) {
         }
         
         .btn-start-coding {
-            background: #1a5c2a;
+            background: linear-gradient(135deg,#6A5AE0,#4F8CFF);
             color: white;
             border: none;
             padding: 12px 24px;
@@ -2096,7 +2096,7 @@ function safe_eval($code) {
         }
         
         .btn-start-coding:hover {
-            background: #2d8a40;
+            opacity: 0.88;
             transform: translateY(-2px);
         }
         
@@ -2185,12 +2185,12 @@ function safe_eval($code) {
         }
         
         .btn-validate {
-            background: #1a5c2a;
+            background: linear-gradient(135deg,#6A5AE0,#4F8CFF);
             color: white;
         }
         
         .btn-validate:hover {
-            background: #2d8a40;
+            opacity: 0.88;
         }
         
         .btn-hint {
@@ -2210,6 +2210,137 @@ function safe_eval($code) {
             border-radius: 4px;
             font-size: 12px;
             color: var(--warning);
+        }
+
+        /* ── Comic Hint Popup ── */
+        .hint-comic-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: flex;
+            align-items: flex-end; /* Ground the character */
+            justify-content: center;
+            padding: 0 40px 40px 40px; /* Added bottom padding to prevent cutting off the name tag */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .hint-comic-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .hint-comic-scene {
+            display: flex;
+            align-items: flex-end; /* Ground both items so they align properly */
+            flex-direction: row-reverse; /* Character left, Bubble right */
+            gap: 15px;
+            transform: translateY(60px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 100%;
+            max-width: 1000px;
+            justify-content: center;
+        }
+        .hint-comic-overlay.active .hint-comic-scene {
+            transform: translateY(0);
+        }
+        .hint-character {
+            width: 450px; /* Made even taller as requested */
+            flex-shrink: 0;
+            filter: drop-shadow(0 15px 35px rgba(0,0,0,0.5));
+            animation: charBounce 0.6s ease forwards;
+        }
+        @keyframes charBounce {
+            0% { transform: translateY(20px) scale(0.9); opacity:0; }
+            60% { transform: translateY(-8px) scale(1.04); opacity:1; }
+            100% { transform: translateY(0) scale(1); opacity:1; }
+        }
+        .hint-bubble-wrap {
+            position: relative;
+            margin-bottom: 240px; /* Adjusted to match taller character head height */
+            z-index: 10;
+            flex: 1; /* Allow bubble to take up remaining space */
+            max-width: 550px;
+        }
+        /* Comic tail pointing left toward character */
+        .hint-bubble-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: 40px; /* Tail at the bottom section of the bubble */
+            left: -18px;
+            width: 0;
+            height: 0;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            border-right: 18px solid rgba(255,255,255,0.25);
+            filter: drop-shadow(-2px 2px 3px rgba(0,0,0,0.15));
+        }
+        .hint-bubble {
+            background: rgba(255,255,255,0.13);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255,255,255,0.25);
+            border-radius: 22px;
+            padding: 30px 35px;
+            max-width: 100%;
+            min-width: 300px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+            position: relative;
+        }
+        .hint-bubble-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #fbbf24;
+            margin-bottom: 10px;
+        }
+        .hint-bubble-label span {
+            font-size: 15px;
+        }
+        .hint-bubble-text {
+            font-size: 16px;
+            color: #fff;
+            line-height: 1.6;
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .hint-bubble-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: #fff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .hint-bubble-close:hover { background: rgba(255,255,255,0.3); }
+        .hint-name-tag {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg,#6A5AE0,#4F8CFF);
+            padding: 6px 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: -30px;
+            letter-spacing: 0.05em;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 20;
         }
         
         .solution-box {
@@ -2255,7 +2386,7 @@ function safe_eval($code) {
   <!-- Sticky Green Topbar -->
   <div class="topbar" style="padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.2);z-index:100;">
     <div style="display:flex;align-items:center;gap:0.75rem;">
-      <div style="background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#1a5c2a;flex-shrink:0;">VB</div>
+      <div style="background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#6A5AE0;flex-shrink:0;">VB</div>
       <div>
         <div style="font-size:0.92rem;font-weight:700;color:#fff;">VB.NET Simulator</div>
         <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.05rem;"><i class="fas fa-graduation-cap" style="font-size:0.65rem"></i> <?= htmlspecialchars($course['course_name'] ?? 'Simulation') ?></div>
@@ -2345,7 +2476,6 @@ function safe_eval($code) {
                                 <button class="btn-sm btn-run" onclick="runCode()">▶ Run</button>
                                 <button class="btn-sm btn-validate" onclick="validateCode()">✓ Validate</button>
                                 <button class="btn-sm btn-hint" onclick="toggleHint()">💡 Hint</button>
-                                <button class="btn-sm btn-hint" onclick="showSolution()">👁️ Solution</button>
                             </div>
                         </div>
                     </div>
@@ -2356,9 +2486,32 @@ function safe_eval($code) {
   </div>
 </div>
     
-    <!-- Hint and Solution Display -->
-    <div id="hintBox" class="hint-box" style="position:fixed; bottom:20px; right:20px; max-width:300px; display:none;"></div>
-    <div id="solutionBox" class="solution-box" style="position:fixed; bottom:20px; right:20px; max-width:300px; display:none;"></div>
+
+    <!-- Comic Hint Popup -->
+    <div class="hint-comic-overlay" id="hintComicOverlay" onclick="closeHintComic(event)">
+        <div class="hint-comic-scene">
+            <!-- Speech Bubble -->
+            <div class="hint-bubble-wrap">
+                <div class="hint-bubble">
+                    <button class="hint-bubble-close" onclick="hideHintComic()" title="Close">✕</button>
+                    <div class="hint-bubble-label">
+                        <span>💡</span> Hint from Prof. Vicente
+                    </div>
+                    <div class="hint-bubble-text" id="hintComicText">
+                        <!-- hint text injected here -->
+                    </div>
+                </div>
+            </div>
+            <!-- Character Image -->
+            <div style="display:flex;flex-direction:column;align-items:center;">
+                <img src="/capstone/assets/characters/char_thinking.png"
+                     class="hint-character"
+                     id="hintCharImg"
+                     alt="Prof. Vicente thinking">
+                <div class="hint-name-tag">Prof. Vicente</div>
+            </div>
+        </div>
+    </div>
     
     <!-- Success Modal -->
     <div class="modal-overlay" id="successModal">
@@ -2368,6 +2521,16 @@ function safe_eval($code) {
             <p>Great job! You successfully solved the problem.</p>
             <p>Time Taken: <span class="time-taken" id="modalTimeText">00:00</span></p>
             <button onclick="closeSuccessModal()">Awesome!</button>
+        </div>
+    </div>
+    
+    <!-- Custom Alert Modal -->
+    <div class="modal-overlay" id="customAlertOverlay" style="z-index: 3000;">
+        <div class="success-modal" style="max-width: 400px;">
+            <i class="fas fa-exclamation-circle" style="color: #fbbf24;"></i>
+            <h3 style="margin-top: 10px;">Notice</h3>
+            <p id="customAlertText" style="margin-top: 10px; margin-bottom: 20px; color: #5A5980; font-size: 14px; line-height: 1.5;"></p>
+            <button onclick="closeCustomAlert()" style="background: linear-gradient(135deg, #6A5AE0, #4F8CFF); color: white; border: none; padding: 10px 30px; border-radius: 6px; cursor: pointer; font-weight: 600;">Got it</button>
         </div>
     </div>
     
@@ -2384,6 +2547,15 @@ function safe_eval($code) {
         let codingTimerInterval = null;
         let codingSeconds = 0;
         let isCodingLocked = false;
+        
+        // Custom Alert Functions
+        function showCustomAlert(msg) {
+            document.getElementById('customAlertText').textContent = msg;
+            document.getElementById('customAlertOverlay').classList.add('active');
+        }
+        function closeCustomAlert() {
+            document.getElementById('customAlertOverlay').classList.remove('active');
+        }
         
         // Initialize CodeMirror
         editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
@@ -2500,7 +2672,7 @@ function safe_eval($code) {
                 } else {
                     item.className += ' locked-item';
                     item.innerHTML = `<i class="fas fa-lock" style="margin-right:5px; font-size:10px;"></i> ${problem.title}`;
-                    item.onclick = () => alert('Please complete the previous problem first!');
+                    item.onclick = () => showCustomAlert('Please complete the previous problem first!');
                 }
                 
                 problemsList.appendChild(item);
@@ -2548,7 +2720,7 @@ function safe_eval($code) {
                 document.getElementById('problemBrief').style.display = 'flex';
                 
                 btnStart.innerHTML = '<i class="fas fa-play"></i> Start Solving';
-                btnStart.style.background = '#1a5c2a';
+                btnStart.style.background = 'linear-gradient(135deg,#6A5AE0,#4F8CFF)';
                 btnStart.style.color = 'white';
                 editor.setValue(problem.starter_code);
             }
@@ -2586,7 +2758,7 @@ function safe_eval($code) {
         }
         
         // Start Coding transition
-        function startCoding() {
+        function startCoding(isRestoring = false) {
             document.getElementById('problemBrief').style.display = 'none';
             
             if (completedProblems[currentProblem.id]) {
@@ -2626,12 +2798,24 @@ function safe_eval($code) {
             // Show Timer
             document.getElementById('codingTimer').style.display = 'inline-flex';
             
+            // Save state to sessionStorage to prevent reload escapes
+            sessionStorage.setItem('sim_activeProblem', currentProblem.id);
+            sessionStorage.setItem('sim_activeTopic', currentTopic);
+            
             // Reset and start timer
-            codingSeconds = 0;
-            document.getElementById('timerText').textContent = '00:00';
+            if (!isRestoring) {
+                codingSeconds = 0;
+                sessionStorage.setItem('sim_activeTimer', 0);
+            }
+            
+            const initMins = Math.floor(codingSeconds / 60).toString().padStart(2, '0');
+            const initSecs = (codingSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerText').textContent = `${initMins}:${initSecs}`;
+            
             clearInterval(codingTimerInterval);
             codingTimerInterval = setInterval(() => {
                 codingSeconds++;
+                sessionStorage.setItem('sim_activeTimer', codingSeconds);
                 const mins = Math.floor(codingSeconds / 60).toString().padStart(2, '0');
                 const secs = (codingSeconds % 60).toString().padStart(2, '0');
                 document.getElementById('timerText').textContent = `${mins}:${secs}`;
@@ -2665,6 +2849,11 @@ function safe_eval($code) {
             // Keep timer visible so they can see their time, but change color
             document.getElementById('codingTimer').style.background = 'var(--success)';
             document.getElementById('codingTimer').style.color = '#000';
+            
+            // Clear session storage lock
+            sessionStorage.removeItem('sim_activeProblem');
+            sessionStorage.removeItem('sim_activeTopic');
+            sessionStorage.removeItem('sim_activeTimer');
         }
         
         // Warn before leaving page if locked
@@ -2673,6 +2862,22 @@ function safe_eval($code) {
                 // Cancel the event and show generic browser warning
                 e.preventDefault();
                 e.returnValue = '';
+            }
+        });
+        
+        // Prevent keyboard shortcuts for reload during active simulation
+        window.addEventListener('keydown', function (e) {
+            if (isCodingLocked) {
+                // Prevent F5
+                if (e.key === 'F5') {
+                    e.preventDefault();
+                    showCustomAlert('Reloading is disabled while you are solving a problem! Please finish or validate your code.');
+                }
+                // Prevent Ctrl+R or Cmd+R
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
+                    e.preventDefault();
+                    showCustomAlert('Reloading is disabled while you are solving a problem! Please finish or validate your code.');
+                }
             }
         });
         
@@ -2941,32 +3146,78 @@ function safe_eval($code) {
             document.getElementById('outputContent').innerHTML = 'Ready to execute...';
         }
         
-        // Toggle hint
+        // Toggle comic hint popup
         function toggleHint() {
-            const hint = document.getElementById('hintBox');
-            if (currentProblem) {
-                if (hint.style.display === 'none') {
-                    hint.innerHTML = `<strong>💡 Hint</strong><br>${currentProblem.hints}`;
-                    hint.style.display = 'block';
-                } else {
-                    hint.style.display = 'none';
-                }
+            if (!currentProblem) return;
+            const overlay = document.getElementById('hintComicOverlay');
+            if (overlay.classList.contains('active')) {
+                hideHintComic();
+            } else {
+                showHintComic();
             }
         }
-        
-        // Show solution
-        function showSolution() {
-            const solution = document.getElementById('solutionBox');
-            if (currentProblem) {
-                if (solution.style.display === 'none') {
-                    solution.innerHTML = `<strong>Solution:</strong><pre>${escapeHtml(currentProblem.solution_code)}</pre>`;
-                    solution.style.display = 'block';
-                } else {
-                    solution.style.display = 'none';
-                }
+
+        function showHintComic() {
+            if (!currentProblem) return;
+            const overlay  = document.getElementById('hintComicOverlay');
+            const textEl   = document.getElementById('hintComicText');
+            const charImg  = document.getElementById('hintCharImg');
+
+            // Build a scenario-style hint message (not raw code)
+            const hintScenario = buildHintScenario(currentProblem);
+            textEl.innerHTML = hintScenario;
+
+            // Reset character animation
+            charImg.style.animation = 'none';
+            charImg.offsetHeight; // reflow
+            charImg.style.animation = '';
+
+            overlay.classList.add('active');
+        }
+
+        function hideHintComic() {
+            document.getElementById('hintComicOverlay').classList.remove('active');
+        }
+
+        function closeHintComic(e) {
+            // Close only when clicking the backdrop, not the scene
+            if (e.target === document.getElementById('hintComicOverlay')) {
+                hideHintComic();
             }
         }
+
+        // Converts the raw hint text into a friendly scenario-style paragraph
+        function buildHintScenario(problem) {
+            const rawHint = problem.hints || '';
+            // Map each hint to a friendly scenario explanation
+            const hintMap = {
+                'var1':  'Imagine you have a box and you want to label it. In VB.NET, you first need to <em>declare</em> the box using <strong>Dim</strong>, then tell the computer what kind of thing goes inside it using <strong>As String</strong>. Without declaring first, VB.NET doesn\'t know the box exists!',
+                'var2':  'Think of a variable as a container. If you want to store someone\'s age (a whole number), you need to say it\'s an <strong>Integer</strong> container — just like labeling a jar before putting something inside.',
+                'var3':  'Imagine trying to put a word into a box labeled \'Numbers Only\'. VB.NET won\'t allow it! You need to store numbers in Integer variables and text in String variables — they must match!',
+                'if1':   'Think of an If statement like a gate with a guard. The guard checks a condition — <em>\'Is the person older than 18?\'</em>. If yes, they go one way. If no, they go another. Don\'t forget the magic word <strong>Then</strong> — it tells the guard to open the gate!',
+                'if2':   'Imagine a report card checker: first check for an A, then a B, then a C, and finally anything lower is an F. Each step uses <strong>ElseIf</strong> to check the next condition only if the previous one was false.',
+                'loop1': 'Picture a machine that repeats a task. A <strong>For</strong> loop says: \'Start at 1, keep going until you reach 5, then stop.\' The word <strong>Next</strong> at the end tells the machine to go back and try again.',
+                'loop2': 'Imagine a cashier adding up items one by one. Each time around the loop, you <em>add the current number</em> to a running total. The variable <strong>sum</strong> grows bigger with each step!',
+                'str1':  'In VB.NET, strings are joined using the <strong>&</strong> symbol — think of it like glue between two pieces of paper. While + works for numbers, <strong>&</strong> is the proper way to stick strings together.',
+                'str2':  'When you mix text and numbers, think of <strong>&</strong> as a universal connector. VB.NET is smart enough to convert numbers into text automatically when you join them with &.',
+                'gui1':  'Think of a Sub as a recipe that runs when a button is clicked. Inside the recipe, you write what should happen — like telling a label to show a new message. The label needs its <strong>.Text</strong> property set!',
+                'gui2':  'Imagine copying a name from a sticky note (TextBox) and writing it on a whiteboard (Label). You access what\'s written using <strong>.Text</strong> — both reading from the TextBox and writing to the Label.',
+                'gui3':  'TextBoxes store text (strings), but to do math you need numbers! Use <strong>CInt()</strong> to convert text into a number, do your calculation, then use <strong>CStr()</strong> to convert the result back to text for the Label.',
+                'gui4':  'A CheckBox is like a light switch — it\'s either ON (Checked = True) or OFF (Checked = False). Check its <strong>.Checked</strong> property inside your If statement to know which state it\'s in!',
+                'gui5':  'Radio buttons are like multiple choice — only one can be selected at a time. Check each button\'s <strong>.Checked</strong> property to find out which option the user picked.',
+                'gui6':  'A ListBox holds multiple items like a shopping list. When a user picks one, access it using <strong>.SelectedItem</strong> — it gives you exactly what the user highlighted.'
+            };
+
+            // Try to find a scenario match by problem ID
+            if (problem.id && hintMap[problem.id]) {
+                return hintMap[problem.id];
+            }
+
+            // Fallback: wrap raw hint in a friendly sentence
+            return `Here\'s a clue: <em>${rawHint}</em>. Think about what the problem is asking you to fix — look at the blanks or errors and match them with the rule!`;
+        }
         
+
         function escapeHtml(text) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
             return text.replace(/[&<>"']/g, m => map[m]);
@@ -3006,6 +3257,35 @@ function safe_eval($code) {
         
         // Initialize on load
         initializeUI();
+        
+        // Check for active session upon reload (Anti-escape feature)
+        setTimeout(() => {
+            const activeProblemId = sessionStorage.getItem('sim_activeProblem');
+            const activeTopicKey = sessionStorage.getItem('sim_activeTopic');
+            
+            if (activeProblemId && activeTopicKey) {
+                // If the problem was already completed in another tab or earlier, unlock it
+                if (completedProblems[activeProblemId]) {
+                    sessionStorage.removeItem('sim_activeProblem');
+                    sessionStorage.removeItem('sim_activeTopic');
+                    sessionStorage.removeItem('sim_activeTimer');
+                    return;
+                }
+                
+                // Restore timer
+                codingSeconds = parseInt(sessionStorage.getItem('sim_activeTimer')) || 0;
+                
+                // Select topic and problem to recreate the state
+                selectTopic(activeTopicKey);
+                selectProblem(activeTopicKey, activeProblemId);
+                
+                // Alert the user that they can't escape
+                showCustomAlert('You reloaded the page during an active simulation. You have been placed back into the problem where you left off.');
+                
+                // Auto start coding in restore mode
+                startCoding(true);
+            }
+        }, 300); // Slight delay to ensure UI is ready
     </script>
 </body>
 </html>
