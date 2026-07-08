@@ -64,6 +64,7 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
 }
 
 // Define interactive topics with problems
+// Define interactive topics with problems
 $topics = [
     'variables' => [
         'title' => 'Variables & Data Types',
@@ -122,6 +123,44 @@ number = 123',
                     'required_variables' => ['number'],
                     'required_types' => ['number' => 'integer'],
                     'required_output' => '123'
+                ]
+            ],
+            [
+                'id' => 'var4',
+                'title' => 'Declare Double Variable',
+                'description' => 'Create a program that declares a double variable called "price" and assigns it 19.99.',
+                'starter_code' => 'Dim price As ___
+\' Assign 19.99 to price and print it
+price = ___
+Console.WriteLine(price)',
+                'expected_output' => '19.99',
+                'solution_code' => 'Dim price As Double
+price = 19.99
+Console.WriteLine(price)',
+                'hints' => 'Use As Double for decimal numbers',
+                'validation_rules' => [
+                    'required_variables' => ['price'],
+                    'required_types' => ['price' => 'double'],
+                    'required_output' => '19.99'
+                ]
+            ],
+            [
+                'id' => 'var5',
+                'title' => 'Declare Boolean Variable',
+                'description' => 'Create a boolean variable called "isReady" and assign it True.',
+                'starter_code' => 'Dim isReady As ___
+\' Assign True to isReady and print it
+isReady = ___
+Console.WriteLine(isReady)',
+                'expected_output' => 'True',
+                'solution_code' => 'Dim isReady As Boolean
+isReady = True
+Console.WriteLine(isReady)',
+                'hints' => 'Use As Boolean and the keyword True',
+                'validation_rules' => [
+                    'required_variables' => ['isReady'],
+                    'required_types' => ['isReady' => 'boolean'],
+                    'required_output' => 'True'
                 ]
             ]
         ]
@@ -192,6 +231,76 @@ End If',
                     'required_conditions' => ['score >= 90', 'score >= 80', 'score >= 70'],
                     'required_output' => 'B'
                 ]
+            ],
+            [
+                'id' => 'if3',
+                'title' => 'Logical AND Operator',
+                'description' => 'Print "Valid" if a number is greater than 0 AND less than 100.',
+                'starter_code' => 'Dim num As Integer
+num = 50
+\' Fill in the missing logical operator
+If num > 0 ___ num < 100 Then
+    Console.WriteLine("Valid")
+End If',
+                'expected_output' => 'Valid',
+                'solution_code' => 'Dim num As Integer
+num = 50
+If num > 0 And num < 100 Then
+    Console.WriteLine("Valid")
+End If',
+                'hints' => 'Use the And operator',
+                'validation_rules' => [
+                    'required_keywords' => ['If', 'Then', 'And', 'End If'],
+                    'required_output' => 'Valid'
+                ]
+            ],
+            [
+                'id' => 'if4',
+                'title' => 'Logical OR Operator',
+                'description' => 'Print "Weekend" if the day is "Saturday" OR "Sunday".',
+                'starter_code' => 'Dim day As String
+day = "Saturday"
+\' Fill in the missing logical operator
+If day = "Saturday" ___ day = "Sunday" Then
+    Console.WriteLine("Weekend")
+End If',
+                'expected_output' => 'Weekend',
+                'solution_code' => 'Dim day As String
+day = "Saturday"
+If day = "Saturday" Or day = "Sunday" Then
+    Console.WriteLine("Weekend")
+End If',
+                'hints' => 'Use the Or operator',
+                'validation_rules' => [
+                    'required_keywords' => ['If', 'Then', 'Or', 'End If'],
+                    'required_output' => 'Weekend'
+                ]
+            ],
+            [
+                'id' => 'if5',
+                'title' => 'Nested If Statements',
+                'description' => 'Check if a user is logged in. If true, then check if they are "Admin" and print "Welcome Admin".',
+                'starter_code' => 'Dim loggedIn As Boolean = True
+Dim role As String = "Admin"
+\' Complete the nested if statement
+If loggedIn = True Then
+    If ___ = "Admin" Then
+        Console.WriteLine("Welcome Admin")
+    End If
+End If',
+                'expected_output' => 'Welcome Admin',
+                'solution_code' => 'Dim loggedIn As Boolean = True
+Dim role As String = "Admin"
+If loggedIn = True Then
+    If role = "Admin" Then
+        Console.WriteLine("Welcome Admin")
+    End If
+End If',
+                'hints' => 'Place an If statement inside another If statement',
+                'validation_rules' => [
+                    'required_keywords' => ['If', 'Then', 'End If'],
+                    'required_output' => 'Welcome Admin'
+                ]
             ]
         ]
     ],
@@ -241,6 +350,68 @@ Console.WriteLine(sum)',
                     'required_variables' => ['sum'],
                     'required_output' => '55'
                 ]
+            ],
+            [
+                'id' => 'loop3',
+                'title' => 'While Loop',
+                'description' => 'Use a While loop to print numbers from 3 down to 1.',
+                'starter_code' => 'Dim count As Integer = 3
+\' Fill in the missing condition
+While count ___ 0
+    Console.WriteLine(count)
+    count = count - 1
+End While',
+                'expected_output' => "3\n2\n1",
+                'solution_code' => 'Dim count As Integer = 3
+While count > 0
+    Console.WriteLine(count)
+    count = count - 1
+End While',
+                'hints' => 'Loop while count is greater than 0',
+                'validation_rules' => [
+                    'required_keywords' => ['While', 'End While'],
+                    'required_output' => "3\n2\n1"
+                ]
+            ],
+            [
+                'id' => 'loop4',
+                'title' => 'For Loop with Step',
+                'description' => 'Print even numbers from 2 to 6 using Step 2.',
+                'starter_code' => '\' Add the Step keyword to increment by 2
+For i As Integer = 2 To 6 ___ 2
+    Console.WriteLine(i)
+Next',
+                'expected_output' => "2\n4\n6",
+                'solution_code' => 'For i As Integer = 2 To 6 Step 2
+    Console.WriteLine(i)
+Next',
+                'hints' => 'Use the Step keyword after To',
+                'validation_rules' => [
+                    'required_keywords' => ['For', 'To', 'Step', 'Next'],
+                    'required_output' => "2\n4\n6"
+                ]
+            ],
+            [
+                'id' => 'loop5',
+                'title' => 'Do While Loop',
+                'description' => 'Use a Do...Loop While structure to print 10 at least once.',
+                'starter_code' => 'Dim x As Integer = 10
+Do
+    Console.WriteLine(x)
+    x = x + 1
+\' Fill in the loop condition
+Loop ___ x < 10',
+                'expected_output' => "10",
+                'solution_code' => 'Dim x As Integer = 10
+Do
+    Console.WriteLine(x)
+    x = x + 1
+Loop While x < 10',
+                'hints' => 'Use Loop While at the end',
+                'validation_rules' => [
+                    'required_keywords' => ['Do', 'Loop', 'While'],
+                    'required_output' => "10"
+                ]
             ]
         ]
     ],
@@ -288,11 +459,65 @@ Dim age As Integer
 name = "John"
 age = 25
 Console.WriteLine("Name: " & name & ", Age: " & age)',
-                'hints' => 'Use & to concatenate strings with numbers - VB.NET will convert numbers to strings automatically',
+                'hints' => 'Use & to concatenate strings with numbers',
                 'validation_rules' => [
                     'required_variables' => ['name', 'age'],
                     'required_types' => ['name' => 'string', 'age' => 'integer'],
                     'required_output' => 'Name: John, Age: 25'
+                ]
+            ],
+            [
+                'id' => 'str3',
+                'title' => 'String Length',
+                'description' => 'Print the number of characters in the word "Apple".',
+                'starter_code' => 'Dim word As String = "Apple"
+\' Use the Length property
+Dim len As Integer = word.___
+Console.WriteLine(len)',
+                'expected_output' => '5',
+                'solution_code' => 'Dim word As String = "Apple"
+Dim len As Integer = word.Length
+Console.WriteLine(len)',
+                'hints' => 'Use .Length property',
+                'validation_rules' => [
+                    'required_keywords' => ['Length'],
+                    'required_output' => '5'
+                ]
+            ],
+            [
+                'id' => 'str4',
+                'title' => 'Substring',
+                'description' => 'Extract the first 3 letters of "Programming".',
+                'starter_code' => 'Dim text As String = "Programming"
+\' Use Substring(startIndex, length)
+Dim part As String = text.Substring(0, ___)
+Console.WriteLine(part)',
+                'expected_output' => 'Pro',
+                'solution_code' => 'Dim text As String = "Programming"
+Dim part As String = text.Substring(0, 3)
+Console.WriteLine(part)',
+                'hints' => 'Substring(0, 3) gets the first 3 characters',
+                'validation_rules' => [
+                    'required_keywords' => ['Substring'],
+                    'required_output' => 'Pro'
+                ]
+            ],
+            [
+                'id' => 'str5',
+                'title' => 'String ToUpper',
+                'description' => 'Convert "hello" to uppercase.',
+                'starter_code' => 'Dim word As String = "hello"
+\' Use ToUpper() method
+Dim upperWord As String = word.___
+Console.WriteLine(upperWord)',
+                'expected_output' => 'HELLO',
+                'solution_code' => 'Dim word As String = "hello"
+Dim upperWord As String = word.ToUpper()
+Console.WriteLine(upperWord)',
+                'hints' => 'Use .ToUpper() method',
+                'validation_rules' => [
+                    'required_keywords' => ['ToUpper'],
+                    'required_output' => 'HELLO'
                 ]
             ]
         ]
@@ -341,8 +566,8 @@ btnSubmit_Click()',
                 ],
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Form1</div>
-                    <button class="gui-button" id="preview-btn">Click Me</button>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                    <button class="gui-button" id="preview-btn-1" onclick="document.getElementById(\'preview-lbl-1\').innerText = \'Button Clicked!\'">Click Me</button>
+                    <div class="gui-label" id="preview-lbl-1" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
                     <small style="color: #666; display: block; margin-top: 10px;">↑ lblMessage (Label)</small>
                 </div>'
             ],
@@ -388,10 +613,10 @@ btnCopy_Click()',
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Form1</div>
                     <label style="color: #000; font-size: 11px;">txtName (TextBox):</label>
-                    <input type="text" class="gui-textbox" id="preview-txt" value="John Doe" readonly>
-                    <button class="gui-button" id="preview-btn" style="margin-top: 10px;">Copy Text</button>
+                    <input type="text" class="gui-textbox" id="preview-txt-2" value="John Doe">
+                    <button class="gui-button" id="preview-btn-2" style="margin-top: 10px;" onclick="document.getElementById(\'preview-lbl-2\').innerText = document.getElementById(\'preview-txt-2\').value">Copy Text</button>
                     <label style="color: #000; font-size: 11px; margin-top: 10px;">lblDisplay (Label):</label>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                    <div class="gui-label" id="preview-lbl-2" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
                 </div>'
             ],
             [
@@ -457,12 +682,12 @@ btnAdd_Click()',
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Simple Calculator</div>
                     <label style="color: #000; font-size: 11px;">Number 1:</label>
-                    <input type="text" class="gui-textbox" value="10" readonly style="width: 100px;">
+                    <input type="number" class="gui-textbox" id="preview-txt-3a" value="10" style="width: 100px;">
                     <label style="color: #000; font-size: 11px; margin-top: 5px;">Number 2:</label>
-                    <input type="text" class="gui-textbox" value="20" readonly style="width: 100px;">
-                    <button class="gui-button" style="margin-top: 10px;">Add</button>
+                    <input type="number" class="gui-textbox" id="preview-txt-3b" value="20" style="width: 100px;">
+                    <button class="gui-button" style="margin-top: 10px;" onclick="document.getElementById(\'preview-lbl-3\').innerText = parseInt(document.getElementById(\'preview-txt-3a\').value || 0) + parseInt(document.getElementById(\'preview-txt-3b\').value || 0)">Add</button>
                     <label style="color: #000; font-size: 11px; margin-top: 10px;">Result:</label>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px; width: 100px;"></div>
+                    <div class="gui-label" id="preview-lbl-3" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px; width: 100px;"></div>
                 </div>'
             ],
             [
@@ -517,11 +742,11 @@ chkAgree_CheckedChanged()',
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Form1</div>
                     <div class="gui-checkbox">
-                        <input type="checkbox" id="preview-chk" checked>
+                        <input type="checkbox" id="preview-chk-4" onclick="document.getElementById(\'preview-lbl-4\').innerText = this.checked ? \'Checked\' : \'Unchecked\'">
                         <label>I Agree</label>
                     </div>
                     <label style="color: #000; font-size: 11px; margin-top: 10px;">Status:</label>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;">Checked</div>
+                    <div class="gui-label" id="preview-lbl-4" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;">Unchecked</div>
                 </div>'
             ],
             [
@@ -582,16 +807,16 @@ btnSubmit_Click()',
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Gender Selection</div>
                     <div class="gui-radio">
-                        <input type="radio" name="gender" checked>
+                        <input type="radio" name="gender5" id="rdoMale5" checked>
                         <label>Male</label>
                     </div>
                     <div class="gui-radio">
-                        <input type="radio" name="gender">
+                        <input type="radio" name="gender5" id="rdoFemale5">
                         <label>Female</label>
                     </div>
-                    <button class="gui-button" style="margin-top: 10px;">Submit</button>
+                    <button class="gui-button" style="margin-top: 10px;" onclick="document.getElementById(\'preview-lbl-5\').innerText = document.getElementById(\'rdoMale5\').checked ? \'Male\' : \'Female\'">Submit</button>
                     <label style="color: #000; font-size: 11px; margin-top: 10px;">Selected:</label>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                    <div class="gui-label" id="preview-lbl-5" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
                 </div>'
             ],
             [
@@ -638,14 +863,249 @@ btnShow_Click()',
                 'gui_preview' => '<div class="gui-form">
                     <div class="gui-form-title">Fruit Selector</div>
                     <label style="color: #000; font-size: 11px;">lstFruits (ListBox):</label>
-                    <div class="gui-listbox">
-                        <div class="gui-listbox-item">Apple</div>
-                        <div class="gui-listbox-item selected">Banana</div>
-                        <div class="gui-listbox-item">Orange</div>
-                    </div>
-                    <button class="gui-button" style="margin-top: 10px;">Show Selected</button>
+                    <select id="preview-lst-6" style="width: 100px; padding: 5px; border: 1px solid #ccc;">
+                        <option value="Apple">Apple</option>
+                        <option value="Banana" selected>Banana</option>
+                        <option value="Orange">Orange</option>
+                    </select>
+                    <button class="gui-button" style="margin-top: 10px;" onclick="var e = document.getElementById(\'preview-lst-6\'); document.getElementById(\'preview-lbl-6\').innerText = e.options[e.selectedIndex].text;">Show Selected</button>
                     <label style="color: #000; font-size: 11px; margin-top: 10px;">Selected Fruit:</label>
-                    <div class="gui-label" id="preview-lbl" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                    <div class="gui-label" id="preview-lbl-6" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => 'gui7',
+                'title' => 'ComboBox Selection',
+                'description' => 'Read the selected item from a ComboBox and output it to a Label.',
+                'starter_code' => 'Dim cmbColors As ComboBox
+Dim lblChoice As Label
+Dim btnSelect As Button
+
+cmbColors.Items = "Red,Green,Blue"
+cmbColors.SelectedItem = "Blue"
+lblChoice.Text = ""
+
+\' Button Click Event
+Sub btnSelect_Click()
+    \' Get the SelectedItem
+    lblChoice.Text = cmbColors.___
+End Sub
+
+\' Simulate button click
+btnSelect_Click()',
+                'expected_output' => 'Label: Blue',
+                'solution_code' => 'Dim cmbColors As ComboBox
+Dim lblChoice As Label
+Dim btnSelect As Button
+
+cmbColors.Items = "Red,Green,Blue"
+cmbColors.SelectedItem = "Blue"
+lblChoice.Text = ""
+
+\' Button Click Event
+Sub btnSelect_Click()
+    lblChoice.Text = cmbColors.SelectedItem
+End Sub
+
+\' Simulate button click
+btnSelect_Click()',
+                'hints' => 'Use .SelectedItem property',
+                'validation_rules' => [
+                    'required_keywords' => ['SelectedItem'],
+                    'required_output' => 'Label: Blue'
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Color Picker</div>
+                    <select id="preview-cmb-7" style="width: 100%; padding: 5px; margin-bottom: 10px;">
+                        <option>Red</option>
+                        <option>Green</option>
+                        <option selected>Blue</option>
+                    </select>
+                    <button class="gui-button" onclick="var e = document.getElementById(\'preview-cmb-7\'); document.getElementById(\'preview-lbl-7\').innerText = e.options[e.selectedIndex].text;">Select</button>
+                    <div class="gui-label" id="preview-lbl-7" style="margin-top:10px; min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => 'gui8',
+                'title' => 'Multiple CheckBoxes (Add-ons)',
+                'description' => 'Calculate total price. Base price is 100. If Extra Cheese (20) and Bacon (30) are checked, add them to total.',
+                'starter_code' => 'Dim chkCheese As CheckBox
+Dim chkBacon As CheckBox
+Dim lblTotal As Label
+Dim btnCalc As Button
+
+chkCheese.Checked = True
+chkBacon.Checked = True
+
+\' Button Click Event
+Sub btnCalc_Click()
+    Dim total As Integer = 100
+    If chkCheese.Checked = True Then
+        total = total + 20
+    End If
+    \' Add condition for Bacon (+30)
+    If ___ Then
+        total = total + 30
+    End If
+    lblTotal.Text = CStr(total)
+End Sub
+
+btnCalc_Click()',
+                'expected_output' => 'Label: 150',
+                'solution_code' => 'Dim chkCheese As CheckBox
+Dim chkBacon As CheckBox
+Dim lblTotal As Label
+Dim btnCalc As Button
+
+chkCheese.Checked = True
+chkBacon.Checked = True
+
+\' Button Click Event
+Sub btnCalc_Click()
+    Dim total As Integer = 100
+    If chkCheese.Checked = True Then
+        total = total + 20
+    End If
+    If chkBacon.Checked = True Then
+        total = total + 30
+    End If
+    lblTotal.Text = CStr(total)
+End Sub
+
+btnCalc_Click()',
+                'hints' => 'Check if chkBacon.Checked = True',
+                'validation_rules' => [
+                    'required_keywords' => ['chkBacon.Checked', 'If'],
+                    'required_output' => 'Label: 150'
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Burger Order</div>
+                    <p style="margin: 0 0 5px 0; font-size: 12px;">Base Burger: 0</p>
+                    <div class="gui-checkbox"><input type="checkbox" id="chkCheese8" checked> <label>Extra Cheese ()</label></div>
+                    <div class="gui-checkbox"><input type="checkbox" id="chkBacon8" checked> <label>Bacon ()</label></div>
+                    <button class="gui-button" style="margin-top: 10px;" onclick="var t=100; if(document.getElementById(\'chkCheese8\').checked) t+=20; if(document.getElementById(\'chkBacon8\').checked) t+=30; document.getElementById(\'preview-lbl-8\').innerText = t;">Calculate Total</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">Total:</label>
+                    <div class="gui-label" id="preview-lbl-8" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => 'gui9',
+                'title' => 'Text Box Math',
+                'description' => 'Two text boxes for Quantity and Price; clicking a button calculates Total = Quantity * Price.',
+                'starter_code' => 'Dim txtQty As TextBox
+Dim txtPrice As TextBox
+Dim lblTotal As Label
+Dim btnCalculate As Button
+
+txtQty.Text = "5"
+txtPrice.Text = "10"
+
+\' Button Click Event
+Sub btnCalculate_Click()
+    Dim qty As Integer
+    Dim price As Integer
+    Dim total As Integer
+    
+    qty = CInt(txtQty.Text)
+    price = CInt(txtPrice.Text)
+    
+    \' Fix the math operation
+    total = ___
+    
+    lblTotal.Text = CStr(total)
+End Sub
+
+btnCalculate_Click()',
+                'expected_output' => 'Label: 50',
+                'solution_code' => 'Dim txtQty As TextBox
+Dim txtPrice As TextBox
+Dim lblTotal As Label
+Dim btnCalculate As Button
+
+txtQty.Text = "5"
+txtPrice.Text = "10"
+
+\' Button Click Event
+Sub btnCalculate_Click()
+    Dim qty As Integer
+    Dim price As Integer
+    Dim total As Integer
+    
+    qty = CInt(txtQty.Text)
+    price = CInt(txtPrice.Text)
+    
+    total = qty * price
+    
+    lblTotal.Text = CStr(total)
+End Sub
+
+btnCalculate_Click()',
+                'hints' => 'Multiply qty by price using the * operator',
+                'validation_rules' => [
+                    'required_keywords' => ['*'],
+                    'required_output' => 'Label: 50'
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Order Total</div>
+                    <label style="font-size: 11px;">Quantity:</label>
+                    <input type="number" id="txtQty9" value="5" class="gui-textbox" style="margin-bottom: 5px; width: 60px;">
+                    <label style="font-size: 11px;">Price:</label>
+                    <input type="number" id="txtPrice9" value="10" class="gui-textbox" style="margin-bottom: 5px; width: 60px;">
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-9\').innerText = parseInt(document.getElementById(\'txtQty9\').value||0) * parseInt(document.getElementById(\'txtPrice9\').value||0)">Calculate</button>
+                    <div class="gui-label" id="preview-lbl-9" style="margin-top:10px; min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => 'gui10',
+                'title' => 'Login Simulator',
+                'description' => 'A login form where Username must be "admin" and Password must be "1234". Show "Success" or "Failed" in a Label.',
+                'starter_code' => 'Dim txtUser As TextBox
+Dim txtPass As TextBox
+Dim lblMsg As Label
+Dim btnLogin As Button
+
+txtUser.Text = "admin"
+txtPass.Text = "1234"
+
+Sub btnLogin_Click()
+    \' Check both username and password
+    If txtUser.Text = "admin" And ___ = "1234" Then
+        lblMsg.Text = "Success"
+    Else
+        lblMsg.Text = "Failed"
+    End If
+End Sub
+
+btnLogin_Click()',
+                'expected_output' => 'Label: Success',
+                'solution_code' => 'Dim txtUser As TextBox
+Dim txtPass As TextBox
+Dim lblMsg As Label
+Dim btnLogin As Button
+
+txtUser.Text = "admin"
+txtPass.Text = "1234"
+
+Sub btnLogin_Click()
+    If txtUser.Text = "admin" And txtPass.Text = "1234" Then
+        lblMsg.Text = "Success"
+    Else
+        lblMsg.Text = "Failed"
+    End If
+End Sub
+
+btnLogin_Click()',
+                'hints' => 'Check if txtPass.Text equals "1234"',
+                'validation_rules' => [
+                    'required_keywords' => ['txtPass.Text', 'And'],
+                    'required_output' => 'Label: Success'
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Login</div>
+                    <input type="text" id="txtUser10" value="admin" class="gui-textbox" placeholder="Username" style="margin-bottom: 5px;">
+                    <input type="password" id="txtPass10" value="1234" class="gui-textbox" placeholder="Password" style="margin-bottom: 5px;">
+                    <button class="gui-button" onclick="var u=document.getElementById(\'txtUser10\').value, p=document.getElementById(\'txtPass10\').value; document.getElementById(\'preview-lbl-10\').innerText = (u===\'admin\' && p===\'1234\') ? \'Success\' : \'Failed\';">Login</button>
+                    <div class="gui-label" id="preview-lbl-10" style="margin-top:10px; min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
                 </div>'
             ]
         ]
@@ -930,282 +1390,20 @@ function normalizeOutput($output) {
 /**
  * Simple VB.NET simulation engine with strict type checking
  */
+/**
+ * Simple VB.NET simulation engine with strict type checking and block validation
+ */
 function executeSimulation($code) {
     $output = [];
     $variables = [];
     $variableTypes = [];
     $guiComponents = []; // Store GUI components
-    $lineNumber = 0;
     
-    $lines = explode("\n", $code);
-    
-    for ($i = 0; $i < count($lines); $i++) {
-        $lineNumber = $i + 1;
-        $line = trim($lines[$i]);
-        $trimmed = $line;
-        
-        if (empty($line) || substr(trim($line), 0, 1) === "'") {
-            continue; // Skip empty lines and comments
-        }
-        
-        // GUI Component declarations
-        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(Button|Label|TextBox|CheckBox|RadioButton|ListBox)/i', $line, $matches)) {
-            $varName = $matches[1];
-            $varType = $matches[2];
-            $variables[$varName] = createGUIComponent($varType);
-            $variableTypes[$varName] = strtolower($varType);
-            $guiComponents[$varName] = $varType;
-            continue;
-        }
-        
-        // GUI property assignments (e.g., btnSubmit.Text = "Click")
-        if (preg_match('/^\s*(\w+)\.(Text|Checked|Items|SelectedItem)\s*=\s*(.+)/i', $line, $matches)) {
-            $componentName = $matches[1];
-            $property = $matches[2];
-            $value = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
-            
-            if (isset($guiComponents[$componentName])) {
-                $variables[$componentName][$property] = $value;
-            }
-            continue;
-        }
-        
-        // Sub procedure declarations (for event handlers)
-        if (preg_match('/^\s*Sub\s+(\w+)\s*\(\s*\)/i', $line, $matches)) {
-            $subName = $matches[1];
-            $i++;
-            $subBody = [];
-            
-            while ($i < count($lines)) {
-                $subLine = trim($lines[$i]);
-                if (preg_match('/^\s*End\s+Sub/i', $subLine)) {
-                    break;
-                }
-                $subBody[] = $subLine;
-                $i++;
-            }
-            
-            // Store the subroutine
-            $variables[$subName] = [
-                'type' => 'subroutine',
-                'body' => $subBody
-            ];
-            continue;
-        }
-        
-        // Subroutine calls (e.g., btnSubmit_Click())
-        if (preg_match('/^\s*(\w+)\s*\(\s*\)/i', $line, $matches)) {
-            $subName = $matches[1];
-            if (isset($variables[$subName]) && is_array($variables[$subName]) && 
-                isset($variables[$subName]['type']) && $variables[$subName]['type'] === 'subroutine') {
-                
-                executeSubroutine($variables[$subName]['body'], $variables, $variableTypes, $guiComponents, $output, $lineNumber);
-            }
-            continue;
-        }
-        
-        // Variable declaration: Dim name As Type [= value]
-        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(\w+)(?:\s*=\s*(.+))?/i', $line, $matches)) {
-            $varName = $matches[1];
-            $varType = strtolower(trim($matches[2]));
-            $varValue = isset($matches[3]) ? evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber) : getDefaultValue($varType);
-            
-            // Validate type assignment
-            if (isset($matches[3])) {
-                $assignedValue = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
-                $assignedType = getValueType($assignedValue);
-                
-                if (!isTypeCompatible($varType, $assignedType, $assignedValue)) {
-                    throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$varName' of type '$varType'");
-                }
-            }
-            
-            $variables[$varName] = $varValue;
-            $variableTypes[$varName] = $varType;
-            continue;
-        }
-        
-        // Variable assignment: name = value
-        if (preg_match('/^\s*(\w+)\s*=\s*(.+)/i', $line, $matches)) {
-            $varName = $matches[1];
-            $varValue = evaluateSimulation($matches[2], $variables, $variableTypes, $lineNumber);
-            
-            // Check if variable exists and validate type
-            if (!isset($variableTypes[$varName])) {
-                throw new Exception("Line $lineNumber: Variable '$varName' is not declared. Use 'Dim $varName As [Type]' first.");
-            }
-            
-            $expectedType = $variableTypes[$varName];
-            $assignedType = getValueType($varValue);
-            
-            if (!isTypeCompatible($expectedType, $assignedType, $varValue)) {
-                throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$varName' of type '$expectedType'");
-            }
-            
-            $variables[$varName] = $varValue;
-            continue;
-        }
-        
-        // Console.WriteLine
-        if (preg_match('/Console\.WriteLine\s*\((.*)\)/i', $line, $matches)) {
-            $expr = trim($matches[1]);
-            $result = evaluateSimulation($expr, $variables, $variableTypes, $lineNumber);
-            $output[] = $result;
-            continue;
-        }
-        
-        // For loops
-        if (preg_match('/For\s+(\w+)\s+As\s+Integer\s*=\s*(\d+)\s+To\s+(\d+)/i', $line, $matches)) {
-            $loopVar = $matches[1];
-            $start = intval($matches[2]);
-            $end = intval($matches[3]);
-            
-            // Store original variable if it exists
-            $originalValue = isset($variables[$loopVar]) ? $variables[$loopVar] : null;
-            $originalType = isset($variableTypes[$loopVar]) ? $variableTypes[$loopVar] : null;
-            
-            $variables[$loopVar] = $start;
-            $variableTypes[$loopVar] = 'integer';
-            
-            $i++;
-            $loopBody = [];
-            while ($i < count($lines)) {
-                $loopLine = trim($lines[$i]);
-                if (preg_match('/^Next/i', $loopLine)) {
-                    break;
-                }
-                $loopBody[] = $loopLine;
-                $i++;
-            }
-            
-            for ($j = $start; $j <= $end; $j++) {
-                $variables[$loopVar] = $j;
-                foreach ($loopBody as $bodyLine) {
-                    if (preg_match('/Console\.WriteLine\s*\((.*)\)/i', $bodyLine, $m)) {
-                        $expr = trim($m[1]);
-                        $result = evaluateSimulation($expr, $variables, $variableTypes, $lineNumber);
-                        $output[] = $result;
-                    } elseif (preg_match('/^\s*(\w+)\s*=\s*(.+)/i', $bodyLine, $m)) {
-                        $var = $m[1];
-                        $val = evaluateSimulation($m[2], $variables, $variableTypes, $lineNumber);
-                        
-                        if (!isset($variableTypes[$var])) {
-                            throw new Exception("Line $lineNumber: Variable '$var' is not declared.");
-                        }
-                        
-                        $expectedType = $variableTypes[$var];
-                        $assignedType = getValueType($val);
-                        
-                        if (!isTypeCompatible($expectedType, $assignedType, $val)) {
-                            throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$var' of type '$expectedType'");
-                        }
-                        
-                        $variables[$var] = $val;
-                    }
-                }
-            }
-            
-            // Restore original variable if it existed
-            if ($originalValue !== null) {
-                $variables[$loopVar] = $originalValue;
-                $variableTypes[$loopVar] = $originalType;
-            } else {
-                unset($variables[$loopVar]);
-                unset($variableTypes[$loopVar]);
-            }
-            continue;
-        }
-        
-        // If statements
-        if (preg_match('/If\s+(.+?)\s+Then/i', $line, $matches)) {
-            $condition = trim($matches[1]);
-            $condResult = evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber);
-            
-            $i++;
-            $ifBody = [];
-            $elseBody = [];
-            $inElse = false;
-            $inElseIf = false;
-            
-            while ($i < count($lines)) {
-                $ifLine = trim($lines[$i]);
-                if (preg_match('/^End\s+If/i', $ifLine)) {
-                    break;
-                }
-                if (preg_match('/^ElseIf\s+(.+?)\s+Then/i', $ifLine, $elseIfMatches)) {
-                    if (!$condResult && !$inElse) {
-                        $elseIfCondition = trim($elseIfMatches[1]);
-                        $condResult = evaluateConditionSimulation($elseIfCondition, $variables, $variableTypes, $lineNumber);
-                        $inElseIf = true;
-                    }
-                    $i++;
-                    continue;
-                }
-                if (preg_match('/^Else/i', $ifLine)) {
-                    $inElse = true;
-                    $i++;
-                    continue;
-                }
-                if ($condResult && !$inElse && !$inElseIf) {
-                    $ifBody[] = $ifLine;
-                } elseif ($inElse && !$condResult) {
-                    $elseBody[] = $ifLine;
-                } elseif ($inElseIf && $condResult) {
-                    $ifBody[] = $ifLine;
-                }
-                $i++;
-            }
-            
-            $bodyToExecute = $condResult ? $ifBody : $elseBody;
-            foreach ($bodyToExecute as $bodyLine) {
-                if (preg_match('/Console\.WriteLine\s*\((.*)\)/i', $bodyLine, $m)) {
-                    $expr = trim($m[1]);
-                    $result = evaluateSimulation($expr, $variables, $variableTypes, $lineNumber);
-                    $output[] = $result;
-                } elseif (preg_match('/^\s*(\w+)\s*=\s*(.+)/i', $bodyLine, $m)) {
-                    $var = $m[1];
-                    $val = evaluateSimulation($m[2], $variables, $variableTypes, $lineNumber);
-                    
-                    if (!isset($variableTypes[$var])) {
-                        throw new Exception("Line $lineNumber: Variable '$var' is not declared.");
-                    }
-                    
-                    $expectedType = $variableTypes[$var];
-                    $assignedType = getValueType($val);
-                    
-                    if (!isTypeCompatible($expectedType, $assignedType, $val)) {
-                        throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$var' of type '$expectedType'");
-                    }
-                    
-                    $variables[$var] = $val;
-                } elseif (preg_match('/^\s*(\w+)\.(Text|Checked|SelectedItem)\s*=\s*(.+)/i', $bodyLine, $m)) {
-                    $componentName = $m[1];
-                    $property = $m[2];
-                    $val = evaluateSimulation($m[3], $variables, $variableTypes, $lineNumber);
-                    
-                    if (isset($guiComponents[$componentName])) {
-                        $variables[$componentName][$property] = $val;
-                    }
-                }
-            }
-            continue;
-        }
-        
-        // Skip Else, ElseIf, End If, End Sub - these are handled within blocks above
-        if (preg_match('/^(else|elseif|end\s+if|end\s+sub)\b/i', $trimmed)) {
-            continue;
-        }
-        
-        // Skip For loop closing (Next) - handled within For blocks above
-        if (preg_match('/^next\b/i', $trimmed)) {
-            continue;
-        }
-        
-        // If we reach here, the line is not recognized as valid VB.NET syntax
-        // Throw error only for unrecognized lines that aren't empty or comments
-        if (!empty($line) && substr($trimmed, 0, 1) !== "'") {
-            throw new Exception("Line $lineNumber: Unrecognized statement - '$line'");
-        }
+    // We wrap the code parsing into a recursive function to properly handle all nesting and blocks
+    try {
+        parseBlock(explode("\n", $code), 0, count(explode("\n", $code)), $variables, $variableTypes, $guiComponents, $output, 1);
+    } catch (Exception $e) {
+        throw $e;
     }
     
     // Output GUI component states at the end
@@ -1213,32 +1411,388 @@ function executeSimulation($code) {
     foreach ($guiComponents as $name => $type) {
         $componentState = [];
         $componentState['type'] = $type;
-        
         if (isset($variables[$name]['Text'])) {
             $componentState['Text'] = $variables[$name]['Text'];
         }
         if (isset($variables[$name]['Checked'])) {
             $componentState['Checked'] = $variables[$name]['Checked'];
         }
-        
         if (!empty($componentState) && count($componentState) > 1) {
             $guiOutput[$name] = $componentState;
         }
     }
-    
-    // Add GUI state to output if there are GUI components
     if (!empty($guiOutput)) {
         $output[] = "GUI_STATE:" . json_encode($guiOutput);
     }
-    
-    // For backward compatibility, also output label text
     foreach ($guiComponents as $name => $type) {
         if (isset($variables[$name]['Text']) && in_array($type, ['Label', 'label'])) {
             $output[] = "Label: " . $variables[$name]['Text'];
         }
     }
-    
     return implode("\n", $output);
+}
+
+/**
+ * Parses and executes a block of code lines
+ */
+function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes, &$guiComponents, &$output, $startLineNumber, $isExecuting = true) {
+    $i = $startIndex;
+    
+    while ($i < $endIndex) {
+        $lineNumber = $startLineNumber + $i;
+        $line = rtrim($lines[$i]);
+        $trimmed = trim($line);
+        
+        if (empty($trimmed) || substr($trimmed, 0, 1) === "'") {
+            $i++;
+            continue; // Skip empty lines and comments
+        }
+        
+        // GUI Component declarations
+        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(Button|Label|TextBox|CheckBox|RadioButton|ComboBox|ListBox)/i', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1];
+                $varType = $matches[2];
+                $variables[$varName] = createGUIComponent($varType);
+                $variableTypes[$varName] = strtolower($varType);
+                $guiComponents[$varName] = $varType;
+            }
+            $i++;
+            continue;
+        }
+        
+        // GUI property assignments
+        if (preg_match('/^\s*(\w+)\.(Text|Checked|Items|SelectedItem)\s*=\s*(.+)/i', $line, $matches)) {
+            if ($isExecuting) {
+                $componentName = $matches[1];
+                $property = $matches[2];
+                $value = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
+                if (isset($guiComponents[$componentName])) {
+                    $variables[$componentName][$property] = $value;
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // Sub procedure declarations
+        if (preg_match('/^\s*Sub\s+(\w+)\s*\(\s*\)/i', $line, $matches)) {
+            $subStartLine = $lineNumber;
+            $subName = $matches[1];
+            $i++;
+            $subBodyEnd = -1;
+            $depth = 1;
+            
+            while ($i < $endIndex) {
+                $subLine = trim($lines[$i]);
+                if (preg_match('/^\s*Sub\s+/i', $subLine)) {
+                    $depth++;
+                } elseif (preg_match('/^\s*End\s+Sub\b/i', $subLine)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $subBodyEnd = $i;
+                        break;
+                    }
+                }
+                $i++;
+            }
+            
+            if ($subBodyEnd === -1) {
+                throw new Exception("Syntax Error: Missing 'End Sub' for 'Sub' starting at line $subStartLine");
+            }
+            
+            if ($isExecuting) {
+                $variables[$subName] = [
+                    'type' => 'subroutine',
+                    'startIndex' => $subStartLine - $startLineNumber,
+                    'endIndex' => $subBodyEnd
+                ];
+            }
+            $i++;
+            continue;
+        }
+        
+        // Subroutine calls
+        if (preg_match('/^\s*(\w+)\s*\(\s*\)/i', $line, $matches)) {
+            if ($isExecuting) {
+                $subName = $matches[1];
+                if (isset($variables[$subName]) && is_array($variables[$subName]) && $variables[$subName]['type'] === 'subroutine') {
+                    parseBlock($lines, $variables[$subName]['startIndex'] + 1, $variables[$subName]['endIndex'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // Variable declaration
+        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(\w+)(?:\s*=\s*(.+))?/i', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1];
+                $varType = strtolower(trim($matches[2]));
+                $varValue = isset($matches[3]) ? evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber) : getDefaultValue($varType);
+                
+                if (isset($matches[3])) {
+                    $assignedValue = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
+                    $assignedType = getValueType($assignedValue);
+                    if (!isTypeCompatible($varType, $assignedType, $assignedValue)) {
+                        throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$varName' of type '$varType'");
+                    }
+                    $varValue = $assignedValue;
+                }
+                $variables[$varName] = $varValue;
+                $variableTypes[$varName] = $varType;
+            }
+            $i++;
+            continue;
+        }
+        
+        // Variable assignment
+        if (preg_match('/^\s*(\w+)\s*=\s*(.+)/i', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1];
+                $varValue = evaluateSimulation($matches[2], $variables, $variableTypes, $lineNumber);
+                
+                if (!isset($variableTypes[$varName])) {
+                    throw new Exception("Line $lineNumber: Variable '$varName' is not declared. Use 'Dim $varName As [Type]' first.");
+                }
+                $expectedType = $variableTypes[$varName];
+                $assignedType = getValueType($varValue);
+                if (!isTypeCompatible($expectedType, $assignedType, $varValue)) {
+                    throw new Exception("Line $lineNumber: Type mismatch! Cannot assign " . getTypeDescription($assignedType) . " to variable '$varName' of type '$expectedType'");
+                }
+                $variables[$varName] = $varValue;
+            }
+            $i++;
+            continue;
+        }
+        
+        // Console.WriteLine
+        if (preg_match('/Console\.WriteLine\s*\((.*)\)/i', $line, $matches)) {
+            if ($isExecuting) {
+                $expr = trim($matches[1]);
+                $result = evaluateSimulation($expr, $variables, $variableTypes, $lineNumber);
+                $output[] = $result;
+            }
+            $i++;
+            continue;
+        }
+        
+        // For loops (with optional Step)
+        if (preg_match('/For\s+(\w+)\s+As\s+Integer\s*=\s*(\d+)\s+To\s+(\d+)(?:\s+Step\s+(\d+))?/i', $line, $matches)) {
+            $forStartLine = $lineNumber;
+            $loopVar = $matches[1];
+            $start = intval($matches[2]);
+            $end = intval($matches[3]);
+            $step = isset($matches[4]) ? intval($matches[4]) : 1;
+            
+            $i++;
+            $loopBodyEnd = -1;
+            $depth = 1;
+            $bodyStartIndex = $i;
+            
+            while ($i < $endIndex) {
+                $loopLine = trim($lines[$i]);
+                if (preg_match('/^\s*For\s+/i', $loopLine)) {
+                    $depth++;
+                } elseif (preg_match('/^\s*Next\b/i', $loopLine)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $loopBodyEnd = $i;
+                        break;
+                    }
+                }
+                $i++;
+            }
+            
+            if ($loopBodyEnd === -1) {
+                throw new Exception("Syntax Error: Missing 'Next' for 'For' loop starting at line $forStartLine");
+            }
+            
+            if ($isExecuting) {
+                $originalValue = isset($variables[$loopVar]) ? $variables[$loopVar] : null;
+                $originalType = isset($variableTypes[$loopVar]) ? $variableTypes[$loopVar] : null;
+                $variableTypes[$loopVar] = 'integer';
+                
+                for ($j = $start; $j <= $end; $j += $step) {
+                    $variables[$loopVar] = $j;
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                }
+                
+                if ($originalValue !== null) {
+                    $variables[$loopVar] = $originalValue;
+                    $variableTypes[$loopVar] = $originalType;
+                } else {
+                    unset($variables[$loopVar]);
+                    unset($variableTypes[$loopVar]);
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // While loop
+        if (preg_match('/^While\s+(.+)/i', $line, $matches)) {
+            $whileStartLine = $lineNumber;
+            $condition = trim($matches[1]);
+            
+            $i++;
+            $loopBodyEnd = -1;
+            $depth = 1;
+            $bodyStartIndex = $i;
+            
+            while ($i < $endIndex) {
+                $loopLine = trim($lines[$i]);
+                if (preg_match('/^\s*While\s+/i', $loopLine)) {
+                    $depth++;
+                } elseif (preg_match('/^\s*End\s+While\b/i', $loopLine)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $loopBodyEnd = $i;
+                        break;
+                    }
+                }
+                $i++;
+            }
+            
+            if ($loopBodyEnd === -1) {
+                throw new Exception("Syntax Error: Missing 'End While' for 'While' loop starting at line $whileStartLine");
+            }
+            
+            if ($isExecuting) {
+                $loopCount = 0;
+                while (evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber)) {
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    $loopCount++;
+                    if ($loopCount > 1000) {
+                        throw new Exception("Infinite loop detected.");
+                    }
+                }
+            }
+            $i++;
+            continue;
+        }
+
+        // Do Loop
+        if (preg_match('/^\s*Do\b/i', $line)) {
+            $doStartLine = $lineNumber;
+            $i++;
+            $loopBodyEnd = -1;
+            $depth = 1;
+            $condition = "";
+            $bodyStartIndex = $i;
+            
+            while ($i < $endIndex) {
+                $loopLine = trim($lines[$i]);
+                if (preg_match('/^\s*Do\b/i', $loopLine)) {
+                    $depth++;
+                } elseif (preg_match('/^Loop\s+While\s+(.+)/i', $loopLine, $m)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $loopBodyEnd = $i;
+                        $condition = trim($m[1]);
+                        break;
+                    }
+                }
+                $i++;
+            }
+            
+            if ($loopBodyEnd === -1) {
+                throw new Exception("Syntax Error: Missing 'Loop While' for 'Do' block starting at line $doStartLine");
+            }
+            
+            if ($isExecuting) {
+                $loopCount = 0;
+                do {
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    $loopCount++;
+                    if ($loopCount > 1000) {
+                        throw new Exception("Infinite loop detected.");
+                    }
+                } while (evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber));
+            }
+            $i++;
+            continue;
+        }
+        
+        // If statements
+        if (preg_match('/^\s*If\s+(.+?)\s+Then/i', $line, $matches)) {
+            $ifStartLine = $lineNumber;
+            $initialCondition = trim($matches[1]);
+            
+            $i++;
+            $depth = 1;
+            $blocks = []; // [ ['cond' => result, 'start' => x, 'end' => y], ... ]
+            $currentBlockStart = $i;
+            
+            $condResult = false;
+            if ($isExecuting) {
+                $condResult = evaluateConditionSimulation($initialCondition, $variables, $variableTypes, $lineNumber);
+            }
+            
+            $currentCond = $condResult;
+            $foundEnd = false;
+            
+            while ($i < $endIndex) {
+                $ifLine = trim($lines[$i]);
+                if (preg_match('/^\s*If\s+(.+?)\s+Then/i', $ifLine)) {
+                    $depth++;
+                } elseif (preg_match('/^\s*End\s+If/i', $ifLine)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $blocks[] = ['exec' => $currentCond, 'start' => $currentBlockStart, 'end' => $i];
+                        $foundEnd = true;
+                        break;
+                    }
+                } elseif ($depth === 1) {
+                    if (preg_match('/^\s*ElseIf\s+(.+?)\s+Then/i', $ifLine, $elseIfMatches)) {
+                        $blocks[] = ['exec' => $currentCond, 'start' => $currentBlockStart, 'end' => $i];
+                        $currentBlockStart = $i + 1;
+                        if ($isExecuting) {
+                            // Only true if no previous block was true, and this one is true
+                            $hasPreviousTrue = false;
+                            foreach ($blocks as $b) { if ($b['exec']) $hasPreviousTrue = true; }
+                            if (!$hasPreviousTrue) {
+                                $currentCond = evaluateConditionSimulation(trim($elseIfMatches[1]), $variables, $variableTypes, $lineNumber);
+                            } else {
+                                $currentCond = false;
+                            }
+                        }
+                    } elseif (preg_match('/^\s*Else\b/i', $ifLine)) {
+                        $blocks[] = ['exec' => $currentCond, 'start' => $currentBlockStart, 'end' => $i];
+                        $currentBlockStart = $i + 1;
+                        if ($isExecuting) {
+                            $hasPreviousTrue = false;
+                            foreach ($blocks as $b) { if ($b['exec']) $hasPreviousTrue = true; }
+                            $currentCond = !$hasPreviousTrue;
+                        }
+                    }
+                }
+                $i++;
+            }
+            
+            if (!$foundEnd) {
+                throw new Exception("Syntax Error: Missing 'End If' for 'If' statement starting at line $ifStartLine");
+            }
+            
+            if ($isExecuting) {
+                foreach ($blocks as $block) {
+                    if ($block['exec']) {
+                        parseBlock($lines, $block['start'], $block['end'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                        break;
+                    }
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // Skip End If, End Sub, Next, etc if they somehow got here (e.g. dangling endings)
+        if (preg_match('/^(else|elseif|end\s+if|end\s+sub|next|end\s+while|loop\s+while)\b/i', $trimmed)) {
+            throw new Exception("Line $lineNumber: Unexpected '$trimmed' without a matching start statement.");
+        }
+        
+        throw new Exception("Line $lineNumber: Unrecognized statement or invalid placement - '$line'");
+    }
 }
 
 /**
@@ -1246,117 +1800,14 @@ function executeSimulation($code) {
  */
 function createGUIComponent($type) {
     switch ($type) {
-        case 'Button':
-            return ['Text' => '', 'Enabled' => true];
-        case 'Label':
-            return ['Text' => ''];
-        case 'TextBox':
-            return ['Text' => ''];
-        case 'CheckBox':
-            return ['Text' => '', 'Checked' => false];
-        case 'RadioButton':
-            return ['Text' => '', 'Checked' => false];
-        case 'ListBox':
-            return ['Items' => '', 'SelectedItem' => ''];
-        default:
-            return [];
-    }
-}
-
-/**
- * Execute a subroutine (event handler)
- */
-function executeSubroutine($body, &$variables, &$variableTypes, &$guiComponents, &$output, $lineNumber) {
-    foreach ($body as $bodyLine) {
-        if (empty($bodyLine) || substr(trim($bodyLine), 0, 1) === "'") {
-            continue;
-        }
-        
-        // Handle GUI property assignments
-        if (preg_match('/^\s*(\w+)\.(Text|Checked|SelectedItem)\s*=\s*(.+)/i', $bodyLine, $m)) {
-            $componentName = $m[1];
-            $property = $m[2];
-            $val = evaluateSimulation($m[3], $variables, $variableTypes, $lineNumber);
-            
-            if (isset($guiComponents[$componentName])) {
-                $variables[$componentName][$property] = $val;
-            }
-            continue;
-        }
-        
-        // Handle variable declarations
-        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(\w+)(?:\s*=\s*(.+))?/i', $bodyLine, $m)) {
-            $varName = $m[1];
-            $varType = strtolower(trim($m[2]));
-            $varValue = isset($m[3]) ? evaluateSimulation($m[3], $variables, $variableTypes, $lineNumber) : getDefaultValue($varType);
-            
-            $variables[$varName] = $varValue;
-            $variableTypes[$varName] = $varType;
-            continue;
-        }
-        
-        // Handle variable assignments
-        if (preg_match('/^\s*(\w+)\s*=\s*(.+)/i', $bodyLine, $m)) {
-            $varName = $m[1];
-            $varValue = evaluateSimulation($m[2], $variables, $variableTypes, $lineNumber);
-            
-            if (!isset($variableTypes[$varName])) {
-                throw new Exception("Line $lineNumber: Variable '$varName' is not declared in subroutine.");
-            }
-            
-            $expectedType = $variableTypes[$varName];
-            $assignedType = getValueType($varValue);
-            
-            if (!isTypeCompatible($expectedType, $assignedType, $varValue)) {
-                throw new Exception("Line $lineNumber: Type mismatch in subroutine!");
-            }
-            
-            $variables[$varName] = $varValue;
-            continue;
-        }
-        
-        // Handle if statements in subroutine
-        if (preg_match('/If\s+(.+?)\s+Then/i', $bodyLine, $m)) {
-            $condition = trim($m[1]);
-            $condResult = evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber);
-            
-            // Simple inline if-then (single line)
-            if (preg_match('/If\s+.+?\s+Then\s+(.+)/i', $bodyLine, $thenMatch)) {
-                if ($condResult) {
-                    $thenStatement = trim($thenMatch[1]);
-                    if (preg_match('/^\s*(\w+)\.(Text|Checked|SelectedItem)\s*=\s*(.+)/i', $thenStatement, $propMatch)) {
-                        $componentName = $propMatch[1];
-                        $property = $propMatch[2];
-                        $val = evaluateSimulation($propMatch[3], $variables, $variableTypes, $lineNumber);
-                        
-                        if (isset($guiComponents[$componentName])) {
-                            $variables[$componentName][$property] = $val;
-                        }
-                    }
-                }
-            }
-            continue;
-        }
-        
-        // Handle ElseIf
-        if (preg_match('/ElseIf\s+(.+?)\s+Then\s+(.+)/i', $bodyLine, $m)) {
-            $condition = trim($m[1]);
-            $condResult = evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber);
-            
-            if ($condResult) {
-                $thenStatement = trim($m[2]);
-                if (preg_match('/^\s*(\w+)\.(Text|Checked|SelectedItem)\s*=\s*(.+)/i', $thenStatement, $propMatch)) {
-                    $componentName = $propMatch[1];
-                    $property = $propMatch[2];
-                    $val = evaluateSimulation($propMatch[3], $variables, $variableTypes, $lineNumber);
-                    
-                    if (isset($guiComponents[$componentName])) {
-                        $variables[$componentName][$property] = $val;
-                    }
-                }
-            }
-            continue;
-        }
+        case 'Button': return ['Text' => '', 'Enabled' => true];
+        case 'Label': return ['Text' => ''];
+        case 'TextBox': return ['Text' => ''];
+        case 'CheckBox': return ['Text' => '', 'Checked' => false];
+        case 'RadioButton': return ['Text' => '', 'Checked' => false];
+        case 'ComboBox': return ['Items' => '', 'SelectedItem' => ''];
+        case 'ListBox': return ['Items' => '', 'SelectedItem' => ''];
+        default: return [];
     }
 }
 
@@ -1450,13 +1901,22 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
     if (strtolower($expr) === 'true') return true;
     if (strtolower($expr) === 'false') return false;
     
-    // Handle GUI component property access (e.g., txtName.Text)
-    if (preg_match('/^(\w+)\.(Text|Checked|SelectedItem)$/i', $expr, $matches)) {
+    // Handle GUI component property access (e.g., txtName.Text or lstFruits.SelectedItem.ToString())
+    if (preg_match('/^(\w+)\.(Text|Checked|SelectedItem|Items)(?:\.ToString\(\))?$/i', $expr, $matches)) {
         $componentName = $matches[1];
         $property = $matches[2];
         
         if (isset($variables[$componentName]) && is_array($variables[$componentName])) {
-            return $variables[$componentName][$property] ?? '';
+            $val = $variables[$componentName][$property] ?? '';
+            return strval($val);
+        }
+    }
+    
+    // Handle variable.ToString()
+    if (preg_match('/^(\w+)\.ToString\(\)$/i', $expr, $matches)) {
+        $varName = $matches[1];
+        if (isset($variables[$varName]) && !is_array($variables[$varName])) {
+            return strval($variables[$varName]);
         }
     }
     
@@ -1483,7 +1943,7 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
     
     // Handle arithmetic - only for numeric types
     if (preg_match('/[\+\-\*\/]/', $expr)) {
-        $expr = preg_replace_callback('/\b(\w+)\b/', function($m) use ($variables, $variableTypes, $lineNumber) {
+        $expr = preg_replace_callback('/\b([a-zA-Z_]\w*)\b/', function($m) use ($variables, $variableTypes, $lineNumber) {
             if (isset($variables[$m[1]])) {
                 $value = $variables[$m[1]];
                 $type = $variableTypes[$m[1]] ?? 'string';
@@ -1536,7 +1996,7 @@ function evaluateConditionSimulation($condition, $variables, $variableTypes, $li
     }, $condition);
     
     // Replace variables with values
-    $condition = preg_replace_callback('/\b(\w+)\b/', function($m) use ($variables, $variableTypes, $lineNumber) {
+    $condition = preg_replace_callback('/\b([a-zA-Z_]\w*)\b/', function($m) use ($variables, $variableTypes, $lineNumber) {
         if (isset($variables[$m[1]])) {
             $val = $variables[$m[1]];
             
@@ -2997,7 +3457,9 @@ function safe_eval($code) {
                     }
                 }
                 outputContent.innerHTML = html;
-                saveCode();
+                if (data.success) {
+                    saveCode();
+                }
             })
             .catch(err => {
                 outputContent.innerHTML = `<div class="validation-result validation-error">Error: ${escapeHtml(err.message || String(err))}</div>`;
