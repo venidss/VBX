@@ -8,6 +8,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
 }
 
 $teacher_id = $_SESSION['user_id'];
+$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+$uStmt->bind_param("i", $teacher_id);
+$uStmt->execute();
+$teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
+
 $course_id = $_GET['course_id'] ?? null;
 $feedback_type = $_GET['type'] ?? 'lectures'; // 'lectures' or 'activities'
 
@@ -44,7 +49,6 @@ if ($feedback_type === 'lectures') {
             WHERE l.course_id = ?
             GROUP BY l.id, l.title
             ORDER BY l.id ASC";
-    
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $course_id);
     $stmt->execute();
@@ -65,7 +69,6 @@ if ($feedback_type === 'lectures') {
             WHERE a.course_id = ?
             GROUP BY a.id, a.title
             ORDER BY a.id ASC";
-    
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $course_id);
     $stmt->execute();
@@ -74,31 +77,19 @@ if ($feedback_type === 'lectures') {
 
 // Fetch detailed comments
 if ($feedback_type === 'lectures') {
-    $detail_sql = "SELECT 
-                    u.fullname,
-                    l.title,
-                    lf.rating,
-                    lf.comment,
-                    lf.created_at
-                FROM lecture_feedback lf
-                JOIN lectures l ON lf.lecture_id = l.id
-                JOIN users u ON lf.student_id = u.id
-                WHERE l.course_id = ? AND lf.comment IS NOT NULL
-                ORDER BY lf.created_at DESC
-                LIMIT 20";
+    $detail_sql = "SELECT u.fullname, l.title, lf.rating, lf.comment, lf.created_at
+                   FROM lecture_feedback lf
+                   JOIN lectures l ON lf.lecture_id = l.id
+                   JOIN users u ON lf.student_id = u.id
+                   WHERE l.course_id = ? AND lf.comment IS NOT NULL
+                   ORDER BY lf.created_at DESC LIMIT 20";
 } else {
-    $detail_sql = "SELECT 
-                    u.fullname,
-                    a.title,
-                    af.rating,
-                    af.comment,
-                    af.created_at
-                FROM activity_feedback af
-                JOIN activities a ON af.activity_id = a.id
-                JOIN users u ON af.student_id = u.id
-                WHERE a.course_id = ? AND af.comment IS NOT NULL
-                ORDER BY af.created_at DESC
-                LIMIT 20";
+    $detail_sql = "SELECT u.fullname, a.title, af.rating, af.comment, af.created_at
+                   FROM activity_feedback af
+                   JOIN activities a ON af.activity_id = a.id
+                   JOIN users u ON af.student_id = u.id
+                   WHERE a.course_id = ? AND af.comment IS NOT NULL
+                   ORDER BY af.created_at DESC LIMIT 20";
 }
 
 $detail_stmt = $conn->prepare($detail_sql);
@@ -106,329 +97,374 @@ $detail_stmt->bind_param("i", $course_id);
 $detail_stmt->execute();
 $comments = $detail_stmt->get_result();
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feedback Analytics - <?= htmlspecialchars($course['course_name']) ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Feedback Analytics – <?= htmlspecialchars($course['course_name']) ?></title>
+    <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        :root {
-            --primary: #1a73e8;
-            --success: #34a853;
-            --danger: #ea4335;
-            --warning: #fbbc04;
-            --light-bg: #f8f9fa;
-        }
+        html,
         body {
-            background-color: var(--light-bg);
-            padding-top: 60px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100%
         }
-        .navbar {
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
-            background: white;
-            border-bottom: 3px solid var(--primary);
+
+        .main {
+            height: 100vh;
+            display: flex;
+            flex-direction: column
         }
-        .navbar-brand {
-            color: var(--primary) !important;
-            font-weight: 700;
-            font-size: 1.3rem;
+
+        .topbar {
+            flex-shrink: 0
         }
-        .btn-light {
-            background: transparent;
-            color: #6b7280;
-            border: none;
-            padding: 0.65rem 1rem;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-            font-weight: 600;
+
+        .content {
+            flex: 1;
+            padding: 1.25rem 1.75rem;
+            overflow-y: auto
         }
-        .btn-light:hover {
-            color: var(--primary);
-        }
-        .page-header {
-            background: white;
-            padding: 1.5rem 2rem;
-            margin-bottom: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,.08);
-            border-left: 5px solid var(--primary);
-        }
-        .page-header h1 {
-            color: #1f2937;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-            font-size: 1.8rem;
-        }
-        .feedback-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,.08);
-            border: 1px solid #e5e7eb;
-        }
-        .feedback-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 1rem;
-        }
-        .rating-display {
+
+        .fb-banner {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border-radius: 13px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            color: #fff;
             display: flex;
             align-items: center;
-            gap: 1rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem
         }
+
+        .fb-banner h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0
+        }
+
+        .fb-banner p {
+            font-size: .78rem;
+            opacity: .8;
+            margin: .2rem 0 0
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(255, 255, 255, .18);
+            border: 1px solid rgba(255, 255, 255, .25);
+            color: #fff;
+            text-decoration: none;
+            font-size: .8rem;
+            font-weight: 600;
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            transition: background .2s
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, .3);
+            color: #fff
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 1.25rem;
+            border-bottom: 1.5px solid #E6E9FF;
+            padding-bottom: .5rem
+        }
+
+        .tab-item {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .5rem 1.1rem;
+            font-size: .85rem;
+            font-weight: 600;
+            color: #5A5980;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all .2s
+        }
+
+        .tab-item.active {
+            background: #F3F0FF;
+            color: #6A5AE0
+        }
+
+        .tab-item:hover:not(.active) {
+            background: #FAFAFF;
+            color: #14172B
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.25rem
+        }
+
+        @media (max-width:900px) {
+            .grid-2col {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .feedback-card {
+            background: #fff;
+            border-radius: 12px;
+            border: 1.5px solid #E6E9FF;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(106, 90, 224, .05)
+        }
+
+        .feedback-title {
+            font-size: .92rem;
+            font-weight: 700;
+            color: #14172B;
+            margin-bottom: .85rem
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: .85rem;
+            margin-bottom: .85rem
+        }
+
         .rating-stars {
-            font-size: 1.5rem;
-            color: #fbbc04;
+            font-size: 1.3rem;
+            color: #f59e0b
         }
-        .rating-count {
-            color: #6b7280;
-            font-size: 0.9rem;
-        }
+
         .star-bar {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
+            gap: .5rem;
+            margin-bottom: .35rem
         }
+
         .star-label {
-            width: 60px;
-            font-size: 0.85rem;
-            color: #6b7280;
+            width: 45px;
+            font-size: .78rem;
+            color: #5A5980
         }
-        .bar-container {
+
+        .bar-bg {
             flex: 1;
             height: 8px;
             background: #e5e7eb;
             border-radius: 4px;
-            overflow: hidden;
+            overflow: hidden
         }
+
         .bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, #fbbc04, #f5a600);
+            background: linear-gradient(90deg, #f59e0b, #fbbf24)
         }
+
         .comment-card {
-            background: #f9fafb;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            border-left: 4px solid var(--primary);
+            background: #FAFAFF;
+            border-radius: 9px;
+            border: 1px solid #E6E9FF;
+            padding: .85rem;
+            margin-bottom: .65rem
         }
+
         .comment-author {
-            font-weight: 600;
-            color: #1f2937;
-            font-size: 0.95rem;
+            font-weight: 700;
+            font-size: .83rem;
+            color: #14172B;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
         }
-        .comment-date {
-            color: #6b7280;
-            font-size: 0.85rem;
-        }
+
         .comment-text {
-            color: #374151;
-            margin-top: 0.5rem;
-            font-size: 0.95rem;
-            line-height: 1.5;
+            font-size: .82rem;
+            color: #5A5980;
+            margin-top: .35rem;
+            line-height: 1.4
         }
-        .nav-tabs {
-            border-bottom: 2px solid #e5e7eb;
-        }
-        .nav-link {
-            color: #6b7280;
-            border: none;
-            border-bottom: 3px solid transparent;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        .nav-link:hover {
-            color: var(--primary);
-        }
-        .nav-link.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-            background: none;
+
+        .comment-date {
+            font-size: .72rem;
+            color: #9ca3af;
+            margin-top: .25rem
         }
     </style>
 </head>
+
 <body>
-    <nav class="navbar navbar-expand-lg fixed-top">
-        <div class="container">
-            <a class="navbar-brand" href="/capstone/pages/teacher/dashboard.php">
-                <i class="fas fa-chalkboard-user"></i> Teacher Portal
-            </a>
-            <div class="ms-auto d-flex gap-2">
-                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="btn btn-light">
-                    <i class="fas fa-arrow-left"></i> Back to Course
-                </a>
-                <a href="/capstone/pages/auth/logout.php" class="btn btn-light">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Feedback Analytics</h1>
+                <p><?= htmlspecialchars($course['course_name']) ?></p>
             </div>
+            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-    </nav>
+        <div class="content">
 
-    <div class="container py-4">
-        <div class="page-header">
-            <h1><i class="fas fa-chart-line"></i> Feedback Analytics</h1>
-            <p><?= htmlspecialchars($course['course_name']) ?></p>
-        </div>
+            <div class="fb-banner">
+                <div>
+                    <h1><i class="fas fa-star" style="margin-right:.4rem;color:#f59e0b"></i>Student Feedback Analytics
+                    </h1>
+                    <p><?= htmlspecialchars($course['course_name']) ?></p>
+                </div>
+                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to Course</a>
+            </div>
 
-        <ul class="nav nav-tabs mb-4">
-            <li class="nav-item">
-                <a class="nav-link <?= $feedback_type === 'lectures' ? 'active' : '' ?>" href="?course_id=<?= $course_id ?>&type=lectures">
+            <!-- Tabs -->
+            <div class="tab-bar">
+                <a href="?course_id=<?= $course_id ?>&type=lectures"
+                    class="tab-item <?= $feedback_type === 'lectures' ? 'active' : '' ?>">
                     <i class="fas fa-book"></i> Lectures
                 </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link <?= $feedback_type === 'activities' ? 'active' : '' ?>" href="?course_id=<?= $course_id ?>&type=activities">
+                <a href="?course_id=<?= $course_id ?>&type=activities"
+                    class="tab-item <?= $feedback_type === 'activities' ? 'active' : '' ?>">
                     <i class="fas fa-tasks"></i> Activities
                 </a>
-            </li>
-        </ul>
+            </div>
 
-        <div class="row">
-            <div class="col-lg-8">
-                <?php if ($feedback->num_rows > 0): ?>
-                    <?php while ($item = $feedback->fetch_assoc()): ?>
-                        <div class="feedback-card">
-                            <div class="feedback-title">
-                                <?= htmlspecialchars($item['title']) ?>
-                            </div>
-                            
-                            <?php if ($item['total_feedback'] > 0): ?>
-                                <div class="rating-display mb-3">
-                                    <div class="rating-stars">
-                                        <?php 
-                                        $avg = round($item['avg_rating'], 1);
-                                        for ($i = 0; $i < 5; $i++) {
-                                            if ($i < floor($avg)) {
-                                                echo '<i class="fas fa-star"></i>';
-                                            } elseif ($i < $avg) {
-                                                echo '<i class="fas fa-star-half-alt"></i>';
-                                            } else {
-                                                echo '<i class="far fa-star"></i>';
-                                            }
-                                        }
-                                        ?>
+            <div class="grid-2col">
+                <!-- Left: list by item -->
+                <div>
+                    <?php if ($feedback->num_rows > 0): ?>
+                        <?php while ($item = $feedback->fetch_assoc()): ?>
+                            <div class="feedback-card">
+                                <div class="feedback-title"><?= htmlspecialchars($item['title']) ?></div>
+                                <?php if ($item['total_feedback'] > 0):
+                                    $avg = round($item['avg_rating'], 1);
+                                    ?>
+                                    <div class="rating-row">
+                                        <div class="rating-stars">
+                                            <?php for ($i = 0; $i < 5; $i++):
+                                                if ($i < floor($avg))
+                                                    echo '<i class="fas fa-star"></i>';
+                                                elseif ($i < $avg)
+                                                    echo '<i class="fas fa-star-half-alt"></i>';
+                                                else
+                                                    echo '<i class="far fa-star"></i>';
+                                            endfor; ?>
+                                        </div>
+                                        <div>
+                                            <strong
+                                                style="font-size:1.1rem;color:#14172B"><?= number_format($avg, 1) ?></strong>/5.0
+                                            <span
+                                                style="font-size:.75rem;color:#9ca3af;margin-left:.3rem">(<?= $item['total_feedback'] ?>
+                                                ratings)</span>
+                                        </div>
                                     </div>
                                     <div>
-                                        <strong><?= number_format($avg, 1) ?>/5.0</strong>
-                                        <div class="rating-count"><?= $item['total_feedback'] ?> feedback</div>
-                                    </div>
-                                </div>
-
-                                <div class="mb-3">
-                                    <?php 
-                                    $stars = [
-                                        5 => $item['five_star'],
-                                        4 => $item['four_star'],
-                                        3 => $item['three_star'],
-                                        2 => $item['two_star'],
-                                        1 => $item['one_star']
-                                    ];
-                                    
-                                    foreach ($stars as $star => $count) {
-                                        $percent = ($count / $item['total_feedback']) * 100;
-                                    ?>
-                                        <div class="star-bar">
-                                            <div class="star-label"><?= $star ?> <i class="fas fa-star" style="color: #fbbc04;"></i></div>
-                                            <div class="bar-container">
-                                                <div class="bar-fill" style="width: <?= $percent ?>%"></div>
+                                        <?php
+                                        $stars = [5 => $item['five_star'], 4 => $item['four_star'], 3 => $item['three_star'], 2 => $item['two_star'], 1 => $item['one_star']];
+                                        foreach ($stars as $star => $count):
+                                            $percent = ($count / $item['total_feedback']) * 100;
+                                            ?>
+                                            <div class="star-bar">
+                                                <div class="star-label"><?= $star ?> <i class="fas fa-star"
+                                                        style="color:#f59e0b;font-size:.7rem"></i></div>
+                                                <div class="bar-bg">
+                                                    <div class="bar-fill" style="width:<?= $percent ?>%"></div>
+                                                </div>
+                                                <div style="width:30px;text-align:right;font-size:.75rem;color:#9ca3af"><?= $count ?>
+                                                </div>
                                             </div>
-                                            <div style="width: 40px; text-align: right; color: #6b7280; font-size: 0.85rem;"><?= $count ?></div>
-                                        </div>
-                                    <?php } ?>
-                                </div>
-                            <?php else: ?>
-                                <div class="alert alert-info mb-0">
-                                        <i class="fas fa-info-circle"></i> No feedback received yet
-                                </div>
-                            <?php endif; ?>
-                            
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="flash info" style="margin:0"><i class="fas fa-info-circle"></i> No feedback ratings
+                                        yet</div>
+                                <?php endif; ?>
+
                                 <?php
-                                // Fetch recent comments for this specific lecture/activity item (per-item comments)
                                 if ($feedback_type === 'lectures') {
                                     $comment_stmt = $conn->prepare("SELECT u.fullname, lf.rating, lf.comment, lf.created_at FROM lecture_feedback lf JOIN users u ON lf.student_id = u.id WHERE lf.lecture_id = ? AND lf.comment IS NOT NULL ORDER BY lf.created_at DESC LIMIT 5");
                                 } else {
                                     $comment_stmt = $conn->prepare("SELECT u.fullname, af.rating, af.comment, af.created_at FROM activity_feedback af JOIN users u ON af.student_id = u.id WHERE af.activity_id = ? AND af.comment IS NOT NULL ORDER BY af.created_at DESC LIMIT 5");
                                 }
-
                                 if ($comment_stmt) {
                                     $comment_stmt->bind_param("i", $item['id']);
                                     $comment_stmt->execute();
-                                    $lecture_comments = $comment_stmt->get_result();
+                                    $item_comments = $comment_stmt->get_result();
                                 } else {
-                                    $lecture_comments = null;
+                                    $item_comments = null;
                                 }
                                 ?>
-
-                                <?php if ($lecture_comments && $lecture_comments->num_rows > 0): ?>
-                                    <div class="mt-3">
-                                        <div style="font-weight:700; margin-bottom:0.75rem;">Recent Comments for this item</div>
-                                        <?php while ($lc = $lecture_comments->fetch_assoc()): ?>
-                                            <div class="comment-card" style="margin-top:0.75rem;">
+                                <?php if ($item_comments && $item_comments->num_rows > 0): ?>
+                                    <div style="margin-top:1rem;border-top:1px solid #E6E9FF;padding-top:.75rem">
+                                        <div style="font-size:.78rem;font-weight:700;color:#14172B;margin-bottom:.5rem">Recent
+                                            Comments</div>
+                                        <?php while ($lc = $item_comments->fetch_assoc()): ?>
+                                            <div class="comment-card">
                                                 <div class="comment-author">
                                                     <?= htmlspecialchars($lc['fullname']) ?>
-                                                    <?php for ($i = 0; $i < $lc['rating']; $i++): ?>
-                                                        <i class="fas fa-star" style="color: #fbbc04; font-size: 0.8rem;"></i>
-                                                    <?php endfor; ?>
+                                                    <span>
+                                                        <?php for ($i = 0; $i < $lc['rating']; $i++): ?>
+                                                            <i class="fas fa-star" style="color:#f59e0b;font-size:.72rem"></i>
+                                                        <?php endfor; ?>
+                                                    </span>
                                                 </div>
-                                                <div class="comment-date" style="font-size:0.9rem; color:#6b7280; margin-top:0.25rem;">
-                                                    <?= date('M d, Y', strtotime($lc['created_at'])) ?>
-                                                </div>
-                                                <div class="comment-text" style="margin-top:0.5rem;">
-                                                    <?= htmlspecialchars($lc['comment']) ?>
-                                                </div>
+                                                <div class="comment-text">"<?= htmlspecialchars($lc['comment']) ?>"</div>
+                                                <div class="comment-date"><?= date('M d, Y', strtotime($lc['created_at'])) ?></div>
                                             </div>
                                         <?php endwhile; ?>
                                     </div>
                                 <?php endif; ?>
-                        </div>
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i> No <?= $feedback_type ?> with feedback data available.
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="feedback-card">
-                    <div class="feedback-title">
-                        <i class="fas fa-comments"></i> Recent Comments
-                    </div>
-                    
-                    <?php if ($comments->num_rows > 0): ?>
-                        <?php while ($comment = $comments->fetch_assoc()): ?>
-                            <div class="comment-card">
-                                <div class="comment-author">
-                                    <?= htmlspecialchars($comment['fullname']) ?>
-                                    <?php for ($i = 0; $i < $comment['rating']; $i++): ?>
-                                        <i class="fas fa-star" style="color: #fbbc04; font-size: 0.8rem;"></i>
-                                    <?php endfor; ?>
-                                </div>
-                                <div class="comment-date"><?= htmlspecialchars($comment['title']) ?></div>
-                                <div class="comment-text">
-                                    <?= htmlspecialchars($comment['comment']) ?>
-                                </div>
-                                <small class="comment-date"><?= date('M d, Y', strtotime($comment['created_at'])) ?></small>
                             </div>
                         <?php endwhile; ?>
                     <?php else: ?>
-                        <div class="alert alert-info mb-0">
-                            <i class="fas fa-info-circle"></i> No comments yet
+                        <div class="empty-state panel">
+                            <i class="fas fa-comments"></i>
+                            <p>No <?= $feedback_type ?> feedback available.</p>
                         </div>
                     <?php endif; ?>
                 </div>
+
+                <!-- Right: recent comments overview -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-comments"></i> All Recent Comments</h3>
+                        </div>
+                        <div class="panel-body">
+                            <?php if ($comments->num_rows > 0): ?>
+                                <?php while ($comment = $comments->fetch_assoc()): ?>
+                                    <div class="comment-card">
+                                        <div class="comment-author">
+                                            <?= htmlspecialchars($comment['fullname']) ?>
+                                            <span>
+                                                <?php for ($i = 0; $i < $comment['rating']; $i++): ?>
+                                                    <i class="fas fa-star" style="color:#f59e0b;font-size:.72rem"></i>
+                                                <?php endfor; ?>
+                                            </span>
+                                        </div>
+                                        <div style="font-size:.75rem;font-weight:600;color:#6A5AE0;margin-top:.2rem">
+                                            <?= htmlspecialchars($comment['title']) ?></div>
+                                        <div class="comment-text">"<?= htmlspecialchars($comment['comment']) ?>"</div>
+                                        <div class="comment-date"><?= date('M d, Y', strtotime($comment['created_at'])) ?></div>
+                                    </div>
+                                <?php endwhile; ?>
+                            <?php else: ?>
+                                <div class="empty-state"><i class="fas fa-comment-slash"></i>
+                                    <p>No comments received yet.</p>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
             </div>
+
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
