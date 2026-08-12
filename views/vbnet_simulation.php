@@ -4,13 +4,16 @@
 
 session_start();
 
-// Restrict access: only logged-in students can view this page
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
+// Restrict access: allow logged-in students, teachers, and admins
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['student', 'teacher', 'admin'])) {
     header('Location: /capstone/pages/auth/login.php');
     exit;
 }
 
-$student_id = $_SESSION['user_id'];
+$user_id    = $_SESSION['user_id'];
+$user_role  = $_SESSION['role'];
+$is_teacher = ($user_role === 'teacher' || $user_role === 'admin');
+$student_id = $user_id;
 $course_id  = $_GET['course_id'] ?? null;
 
 // Include DB connection if available
@@ -4067,12 +4070,18 @@ function safe_eval($code) {
     <div style="display:flex;align-items:center;gap:0.75rem;">
       <div style="background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#6A5AE0;flex-shrink:0;">VB</div>
       <div>
-        <div style="font-size:0.92rem;font-weight:700;color:#fff;">VB.NET Simulator</div>
+        <div style="font-size:0.92rem;font-weight:700;color:#fff;">
+          VB.NET Simulator <?= $is_teacher ? '<span style="background:#22c55e; color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:12px; margin-left:6px;"><i class="fas fa-key"></i> Teacher Answer Key Mode</span>' : '' ?>
+        </div>
         <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.05rem;"><i class="fas fa-graduation-cap" style="font-size:0.65rem"></i> <?= htmlspecialchars($course['course_name'] ?? 'Simulation') ?></div>
       </div>
     </div>
     <div id="topbarLinks" style="display:flex;gap:0.5rem">
-      <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-arrow-left"></i> Back to Course</a>
+      <?php if ($is_teacher): ?>
+        <a href="<?= $course_id ? '/capstone/pages/teacher/course.php?id=' . $course_id : '/capstone/pages/teacher/dashboard.php' ?>" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-arrow-left"></i> Back to Teacher Portal</a>
+      <?php else: ?>
+        <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-arrow-left"></i> Back to Course</a>
+      <?php endif; ?>
       <a href="/capstone/pages/auth/logout.php" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
   </div>
@@ -4111,8 +4120,23 @@ function safe_eval($code) {
                     <div class="problem-description" id="problemDesc" style="display:none;"></div>
                     
                     <!-- Machine Problem Brief View -->
-                    <div class="problem-brief-container" id="problemBrief" style="display:none;">
-                        <div class="problem-brief-card">
+                    <div class="problem-brief-container" id="problemBrief" style="display:none; flex-direction:column; gap:15px; width:100%;">
+                        <?php if ($is_teacher): ?>
+                        <!-- Teacher Solution Box -->
+                        <div class="teacher-answer-box" style="background:#0f172a; border:2px solid #22c55e; border-radius:14px; padding:1.25rem; width:100%; box-shadow: 0 8px 24px rgba(34,197,94,0.15);">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+                                <div style="font-weight:700; color:#4ade80; font-size:0.95rem; display:flex; align-items:center; gap:0.5rem;">
+                                    <i class="fas fa-key"></i> RIGHT ANSWER SOLUTION (TEACHER KEY)
+                                </div>
+                                <button class="btn-sm" onclick="loadSolutionIntoEditor()" style="background:#22c55e; color:white; border:none; padding:0.4rem 0.9rem; border-radius:8px; font-weight:700; cursor:pointer;">
+                                    <i class="fas fa-code"></i> Load Solution into Editor
+                                </button>
+                            </div>
+                            <pre id="teacherBriefSolutionText" style="background:#1e293b; color:#a5d6ff; padding:1rem; border-radius:8px; font-family:Consolas, monospace; font-size:0.9rem; margin:0; overflow-x:auto; white-space:pre-wrap; border:1px solid rgba(255,255,255,0.1);"></pre>
+                        </div>
+                        <?php endif; ?>
+
+                        <div class="problem-brief-card" style="width:100%;">
                             <i class="fas fa-laptop-code" style="font-size: 3rem; color: #1a5c2a; margin-bottom: 15px;"></i>
                             <h2 class="problem-brief-title" id="briefTitle">Problem Title</h2>
                             <p class="problem-brief-desc" id="briefDesc">Problem Description</p>
@@ -4121,7 +4145,7 @@ function safe_eval($code) {
                                 <span id="briefExpected"></span>
                             </div>
                             <button class="btn-start-coding" onclick="startCoding()">
-                                <i class="fas fa-play"></i> Start Solving
+                                <i class="fas fa-play"></i> <?= $is_teacher ? 'Open Editor & Test Code' : 'Start Solving' ?>
                             </button>
                         </div>
                     </div>
@@ -4161,6 +4185,9 @@ function safe_eval($code) {
                             <div class="button-group">
                                 <button class="btn-sm" onclick="toggleDevMode()" id="devModeBtn" style="display:none; background:#5A5980; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🛠️ Dev Mode: OFF</button>
                                 <button class="btn-sm" onclick="resetCode()" id="resetBtn" style="display:none; background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🔄 Reset</button>
+                                <?php if ($is_teacher): ?>
+                                <button class="btn-sm" onclick="loadSolutionIntoEditor()" style="background:#22c55e; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;" title="Load the official correct answer"><i class="fas fa-key"></i> Right Answer</button>
+                                <?php endif; ?>
                                 <button class="btn-sm btn-run" onclick="runCode()">▶ Run</button>
                                 <button class="btn-sm btn-validate" onclick="validateCode()">✓ Validate</button>
                                 <button class="btn-sm btn-hint" onclick="toggleHint()">💡 Hint</button>
@@ -4230,6 +4257,7 @@ function safe_eval($code) {
     <script>
         const topics = <?php echo json_encode($topics); ?>;
         const completedProblems = <?php echo json_encode($completedProblems ?? []); ?>;
+        const isTeacher = <?php echo $is_teacher ? 'true' : 'false'; ?>;
         let editor;
         let currentTopic = null;
         let currentProblem = null;
@@ -4240,6 +4268,22 @@ function safe_eval($code) {
         let isCodingLocked = false;
         window.devMode = false;
         
+        // Load solution into editor for teachers
+        function loadSolutionIntoEditor() {
+            if (!currentProblem || !currentProblem.solution_code) {
+                showCustomAlert('No solution code available for this problem.');
+                return;
+            }
+            // Switch to editor view if in brief view
+            document.getElementById('problemBrief').style.display = 'none';
+            document.getElementById('editorWrapper').style.display = 'flex';
+            document.getElementById('problemDesc').style.display = 'block';
+            
+            editor.setValue(currentProblem.solution_code);
+            setTimeout(() => { editor.refresh(); }, 100);
+            showCustomAlert('Loaded official Right Answer Solution into the editor!');
+        }
+
         // Custom Alert Functions
         function showCustomAlert(msg) {
             document.getElementById('customAlertText').textContent = msg;
@@ -4261,9 +4305,9 @@ function safe_eval($code) {
             autoCloseBrackets: true
         });
         
-        // Prevent copying and pasting
+        // Prevent copying and pasting for students (allow for teachers)
         editor.on('beforeChange', function(cm, change) {
-            if (change.origin === 'paste' && !window.devMode) {
+            if (change.origin === 'paste' && !window.devMode && !isTeacher) {
                 change.cancel();
                 alert('Pasting is disabled. Please type the code manually to practice!');
             }
@@ -4271,16 +4315,17 @@ function safe_eval($code) {
         
         // Prevent copy/cut from the editor DOM element
         editor.getWrapperElement().addEventListener('copy', function(e) {
-            if (!window.devMode) { e.preventDefault();
+            if (!window.devMode && !isTeacher) { e.preventDefault();
             alert('Copying is disabled.'); } 
         });
         editor.getWrapperElement().addEventListener('cut', function(e) {
-            if (!window.devMode) { e.preventDefault();
+            if (!window.devMode && !isTeacher) { e.preventDefault();
             alert('Cutting is disabled.'); } 
         });
         
         // Progression Lock Helpers
         function isTopicUnlocked(topicKey) {
+            if (isTeacher) return true; // Teachers can access all topics
             const keys = Object.keys(topics);
             const idx = keys.indexOf(topicKey);
             if (idx === 0) return true;
@@ -4292,6 +4337,7 @@ function safe_eval($code) {
         }
         
         function isProblemUnlocked(topicKey, problemId) {
+            if (isTeacher) return true; // Teachers can access all problems
             if (!isTopicUnlocked(topicKey)) return false;
             
             const topic = topics[topicKey];
@@ -4388,6 +4434,14 @@ function safe_eval($code) {
             if (!problem) return;
             
             currentProblem = problem;
+            
+            // Populate teacher solution text if in teacher mode
+            if (isTeacher) {
+                const teacherSolText = document.getElementById('teacherBriefSolutionText');
+                if (teacherSolText) {
+                    teacherSolText.textContent = problem.solution_code || '\' No solution code specified';
+                }
+            }
             
             // Set up Problem Brief view
             document.getElementById('briefTitle').textContent = problem.title;

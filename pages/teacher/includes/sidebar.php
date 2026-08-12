@@ -551,6 +551,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <a href="/capstone/pages/teacher/lesson_sections.php"
             class="nav-item <?= $current_page === 'lesson_sections.php' ? 'active' : '' ?>"><i
                 class="fas fa-layer-group"></i> <span>Lesson Sections</span></a>
+        <a href="/capstone/pages/teacher/simulation_answers.php"
+            class="nav-item <?= $current_page === 'simulation_answers.php' ? 'active' : '' ?>"><i
+                class="fas fa-key"></i> <span>Simulation Answers</span></a>
         <a href="/capstone/views/section_quiz_scores.php"
             class="nav-item <?= $current_page === 'section_quiz_scores.php' ? 'active' : '' ?>"><i
                 class="fas fa-chart-bar"></i> <span>All Scores</span></a>

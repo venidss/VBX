@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 session_start();
 include __DIR__ . '/../../config/db.php';
 
@@ -225,11 +225,20 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
 
-            <?php if ($message): ?>
-                <div
-                    class="flash <?= str_contains($message, 'Error') || str_contains($message, 'Failed') ? 'error' : 'success' ?>">
-                    <?= htmlspecialchars($message) ?></div>
-            <?php endif; ?>
+            <!-- Simulation Answer Keys Link for Teacher -->
+            <div class="panel" style="margin-bottom: 1.25rem; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; border: 2px solid #6A5AE0; border-radius:14px; box-shadow:0 8px 24px rgba(106,90,224,0.15);">
+                <div class="panel-body" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.25rem 1.5rem;">
+                    <div>
+                        <h4 style="font-size:1.05rem; font-weight:700; margin:0 0 0.3rem; color:#a5b4fc; display:flex; align-items:center; gap:0.5rem;">
+                            <i class="fas fa-key" style="color:#22c55e"></i> Simulation Solution & Answer Keys
+                        </h4>
+                        <p style="font-size:0.85rem; opacity:0.85; margin:0;">Access all VB.NET interactive simulation problems with the right answer keys and working solution code.</p>
+                    </div>
+                    <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary" style="background:#22c55e; color:white; border:none; text-decoration:none; padding:0.6rem 1.25rem; border-radius:8px; font-weight:700; display:inline-flex; align-items:center; gap:0.5rem; transition:transform 0.2s;">
+                        <i class="fas fa-key"></i> View Simulation Answer Keys ➔
+                    </a>
+                </div>
+            </div>
 
             <!-- Add lecture form -->
             <div id="add-lecture" class="panel" style="margin-bottom:1.25rem">

@@ -431,6 +431,13 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
                             </div>
 
                             <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-key" style="background:#DCFCE7; color:#16a34a;"></i> VB.NET Simulation Right Answer Keys</div>
+                                <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary-custom" style="background: #22c55e;">
+                                    <i class="fas fa-key"></i> View Answer Keys
+                                </a>
+                            </div>
+
+                            <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson Sections</div>
                                 <a href="/capstone/pages/teacher/lesson_sections.php" class="btn-primary-custom">
                                     <i class="fas fa-arrow-right"></i> Manage Sections
