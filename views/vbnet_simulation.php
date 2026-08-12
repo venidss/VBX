@@ -4208,7 +4208,10 @@ function safe_eval($code) {
             <h3>Code Completed!</h3>
             <p>Great job! You successfully solved the problem.</p>
             <p>Time Taken: <span class="time-taken" id="modalTimeText">00:00</span></p>
-            <button onclick="closeSuccessModal()">Awesome!</button>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+                <button onclick="closeSuccessModal()" style="background:#5A5980; padding:10px 20px;">Review Code</button>
+                <button onclick="goToNextProblem()" style="background: linear-gradient(135deg,#6A5AE0,#4F8CFF); padding:10px 20px;">Next Problem ➔</button>
+            </div>
         </div>
     </div>
     
@@ -4572,32 +4575,32 @@ function safe_eval($code) {
         
         // Setup GUI preview interactivity
         function setupGUIInteractivity(problemId) {
-            const previewBtn = document.getElementById('preview-btn');
-            const previewLbl = document.getElementById('preview-lbl');
-            const previewTxt = document.getElementById('preview-txt');
-            const previewChk = document.getElementById('preview-chk');
+            const container = document.getElementById('guiPreviewContent');
+            if (!container) return;
             
-            // Store last execution state
-            window.lastGUIState = window.lastGUIState || {};
-            
-            // Button click handler - trigger code execution
-            if (previewBtn) {
-                previewBtn.onclick = () => {
-                    // Run the code when button is clicked
+            // Buttons inside preview
+            const buttons = container.querySelectorAll('button, .gui-button');
+            buttons.forEach(btn => {
+                const origOnClick = btn.onclick;
+                btn.onclick = (e) => {
+                    if (origOnClick) {
+                        try { origOnClick.call(btn, e); } catch (err) {}
+                    }
+                    // Run student code execution to validate & update UI state
                     runCode();
                 };
-            }
+            });
             
-            // Checkbox handler
-            if (previewChk && previewLbl && problemId === 'gui4') {
-                previewChk.onchange = () => {
-                    // Run the code when checkbox changes
+            // Checkboxes inside preview
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(chk => {
+                chk.onchange = () => {
                     runCode();
                 };
-            }
+            });
             
             // ListBox item selection
-            const listItems = document.querySelectorAll('.gui-listbox-item');
+            const listItems = container.querySelectorAll('.gui-listbox-item');
             listItems.forEach(item => {
                 item.onclick = () => {
                     listItems.forEach(i => i.classList.remove('selected'));
@@ -4605,11 +4608,11 @@ function safe_eval($code) {
                 };
             });
             
-            // Radio button interaction
-            const radios = document.querySelectorAll('input[type="radio"]');
-            radios.forEach(radio => {
-                radio.onclick = () => {
-                    // Just ensure only one is selected (browser handles this)
+            // Text inputs
+            const textInputs = container.querySelectorAll('input[type="text"]');
+            textInputs.forEach(input => {
+                input.oninput = () => {
+                    input.setAttribute('value', input.value);
                 };
             });
         }
@@ -4652,16 +4655,20 @@ function safe_eval($code) {
                 }
                 
                 if (data.success) {
+                    const isAlreadyCompleted = !!(completedProblems[currentProblem.id]);
                     const timeTaken = document.getElementById('timerText').textContent;
-                    html += `<div class="validation-result validation-success">${data.message} <br><strong>Time taken: ${timeTaken}</strong></div>`;
+                    
+                    html += `<div class="validation-result validation-success">${data.message} ${!isAlreadyCompleted ? `<br><strong>Time taken: ${timeTaken}</strong>` : ''}</div>`;
                     html += `<div style="margin-top: 10px; color: #fff;">Output:</div>`;
                     html += `<pre class="output-success">${escapeHtml(cleanOutput(data.output))}</pre>`;
                     
-                    unlockCoding(); // Stop timer and unlock UI on success
-                    
-                    // Show Success Modal
-                    document.getElementById('modalTimeText').textContent = timeTaken;
-                    document.getElementById('successModal').classList.add('active');
+                    if (!isAlreadyCompleted) {
+                        unlockCoding(); // Stop timer and unlock UI on initial success
+                        
+                        // Show Success Modal on first completion
+                        document.getElementById('modalTimeText').textContent = timeTaken;
+                        document.getElementById('successModal').classList.add('active');
+                    }
                     
                     // Enable demo button on success
                     if (demoBtn) {
@@ -4686,7 +4693,7 @@ function safe_eval($code) {
                     }
                 }
                 outputContent.innerHTML = html;
-                if (data.success) {
+                if (data.success && !completedProblems[currentProblem.id]) {
                     saveCode();
                 }
             })
@@ -4718,14 +4725,16 @@ function safe_eval($code) {
             try {
                 const guiStateJson = guiStateLine.substring('GUI_STATE:'.length);
                 const guiState = JSON.parse(guiStateJson);
+                const container = document.getElementById('guiPreviewContent');
                 
-                                // Update all GUI components based on their state
+                // Update all GUI components based on their state
                 for (const [name, state] of Object.entries(guiState)) {
-                    // Try dynamic ID first, fallback to hardcoded preview IDs
                     const dynEl = document.getElementById('dyn-' + name);
                     
                     if (state.type === 'Label' && state.Text !== undefined) {
-                        const previewLabel = dynEl || document.getElementById('preview-lbl');
+                        const previewLabel = dynEl 
+                            || (container ? container.querySelector('[id^="preview-lbl"]') : null)
+                            || document.getElementById('preview-lbl');
                         if (previewLabel) {
                             previewLabel.textContent = state.Text;
                             previewLabel.style.background = state.Text ? '#fff' : '#f0f0f0';
@@ -4733,27 +4742,46 @@ function safe_eval($code) {
                     }
                     
                     if (state.type === 'TextBox' && state.Text !== undefined) {
-                        const previewTxt = dynEl || document.getElementById('preview-txt');
+                        const previewTxt = dynEl 
+                            || (container ? container.querySelector('[id^="preview-txt"]') : null)
+                            || document.getElementById('preview-txt');
                         if (previewTxt) {
                             previewTxt.value = state.Text;
                         }
                     }
                     
                     if (state.type === 'CheckBox' && state.Checked !== undefined) {
-                        const previewChk = dynEl || document.getElementById('preview-chk');
+                        const previewChk = dynEl 
+                            || (container ? container.querySelector('[id^="preview-chk"]') : null)
+                            || document.getElementById('preview-chk');
                         if (previewChk) {
                             previewChk.checked = state.Checked;
                         }
                     }
                     
                     if (state.type === 'Button' && state.Text !== undefined) {
-                        const previewBtn = dynEl || document.getElementById('preview-btn');
+                        const previewBtn = dynEl 
+                            || (container ? container.querySelector('[id^="preview-btn"]') : null)
+                            || document.getElementById('preview-btn');
                         if (previewBtn) {
                             previewBtn.textContent = state.Text;
                         }
                     }
+                    
+                    if (state.type === 'ListBox' && Array.isArray(state.Items)) {
+                        const previewLst = dynEl 
+                            || (container ? container.querySelector('[id^="preview-lst"], select') : null);
+                        if (previewLst) {
+                            previewLst.innerHTML = '';
+                            state.Items.forEach(item => {
+                                const opt = document.createElement('option');
+                                opt.value = item;
+                                opt.textContent = item;
+                                previewLst.appendChild(opt);
+                            });
+                        }
+                    }
                 }
-                
             } catch (e) {
                 console.error('Failed to parse GUI state:', e);
             }
@@ -4775,7 +4803,7 @@ function safe_eval($code) {
                 function renderLivePreview() {
             if (!currentTopic || !currentProblem) return;
             // Only do live preview for GUI topics
-            if (!currentTopic.title.toLowerCase().includes('gui')) return;
+            const topicObj = topics[currentTopic]; if (!topicObj || !topicObj.title || !topicObj.title.toLowerCase().includes('gui')) return;
             
             let code = editor.getValue();
             let regex = /Dim\s+(\w+)\s+As\s+(Button|Label|TextBox|CheckBox|RadioButton|ComboBox|ListBox)/gi;
@@ -4906,6 +4934,29 @@ function safe_eval($code) {
         // Modal helpers
         function closeSuccessModal() {
             document.getElementById('successModal').classList.remove('active');
+        }
+        
+        function goToNextProblem() {
+            closeSuccessModal();
+            if (!currentTopic || !currentProblem) return;
+            const topic = topics[currentTopic];
+            if (!topic || !topic.problems) return;
+            
+            const currentIndex = topic.problems.findIndex(p => p.id === currentProblem.id);
+            if (currentIndex !== -1 && currentIndex + 1 < topic.problems.length) {
+                const nextProb = topic.problems[currentIndex + 1];
+                selectProblem(currentTopic, nextProb.id);
+            } else {
+                // Find next topic if available
+                const topicKeys = Object.keys(topics);
+                const currentTopicIdx = topicKeys.indexOf(currentTopic);
+                if (currentTopicIdx !== -1 && currentTopicIdx + 1 < topicKeys.length) {
+                    const nextTopicKey = topicKeys[currentTopicIdx + 1];
+                    selectTopic(nextTopicKey);
+                } else {
+                    showCustomAlert('🎉 Congratulations! You have completed all problems in this curriculum!');
+                }
+            }
         }
         
         // ── Clear Output ──
