@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 session_start();
 include __DIR__ . '/../../config/db.php';
 
@@ -34,14 +34,17 @@ $lectureCount = $conn->prepare("SELECT COUNT(*) c FROM lectures WHERE course_id=
 $lectureCount->bind_param("i", $course_id);
 $lectureCount->execute();
 $lectureCount = $lectureCount->get_result()->fetch_assoc()['c'];
+
 $activityCount = $conn->prepare("SELECT COUNT(*) c FROM activities WHERE course_id=?");
 $activityCount->bind_param("i", $course_id);
 $activityCount->execute();
 $activityCount = $activityCount->get_result()->fetch_assoc()['c'];
+
 $quizCount = $conn->prepare("SELECT COUNT(*) c FROM quizzes WHERE course_id=?");
 $quizCount->bind_param("i", $course_id);
 $quizCount->execute();
 $quizCount = $quizCount->get_result()->fetch_assoc()['c'];
+
 $studentCount = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE course_id=?");
 $studentCount->bind_param("i", $course_id);
 $studentCount->execute();
@@ -53,190 +56,276 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Course – <?= htmlspecialchars($course['course_name'] ?? 'Course') ?></title>
+    <title><?= htmlspecialchars($course['course_name'] ?? 'Course') ?> | VB EXPLORER</title>
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        html,
-        body {
-            height: 100%
+        html, body {
+            height: 100%;
         }
 
         .main {
             height: 100vh;
             display: flex;
-            flex-direction: column
+            flex-direction: column;
+            background: #FAFAFF;
         }
 
         .topbar {
-            flex-shrink: 0
+            flex-shrink: 0;
         }
 
-        .content {
+        .content-scroll {
             flex: 1;
-            padding: 1.25rem 1.75rem;
-            overflow-y: auto
+            overflow-y: auto;
+            padding-bottom: 3rem;
         }
 
-        /* Banner */
+        /* Course Banner */
         .course-banner {
-            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
-            border-radius: 13px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 50%, #4F8CFF 100%);
+            border-radius: 20px;
+            padding: 2.25rem;
+            margin-bottom: 1.75rem;
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: .75rem
+            gap: 1.25rem;
+            box-shadow: 0 10px 30px rgba(106, 90, 224, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
+            opacity: 0.4;
         }
 
         .course-banner h1 {
-            font-size: 1.1rem;
+            font-size: 1.75rem;
             font-weight: 700;
-            margin: 0
+            margin: 0 0 0.5rem 0;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
         }
 
         .course-banner p {
-            font-size: .78rem;
-            opacity: .8;
-            margin: .2rem 0 0
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+            position: relative;
+            z-index: 1;
         }
 
         .banner-code {
             display: inline-block;
-            background: rgba(255, 255, 255, .2);
-            border-radius: 6px;
-            padding: .25rem .65rem;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(5px);
+            border-radius: 30px;
+            padding: 0.35rem 0.9rem;
             font-family: monospace;
-            font-size: .82rem;
-            font-weight: 700
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
         }
 
         .back-link {
             display: inline-flex;
             align-items: center;
-            gap: .4rem;
-            background: rgba(255, 255, 255, .18);
-            border: 1px solid rgba(255, 255, 255, .25);
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             color: #fff;
             text-decoration: none;
-            font-size: .8rem;
+            font-size: 0.88rem;
             font-weight: 600;
-            padding: .4rem .9rem;
-            border-radius: 8px;
-            transition: background .2s
+            padding: 0.6rem 1.25rem;
+            border-radius: 50px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
         }
 
         .back-link:hover {
-            background: rgba(255, 255, 255, .3);
-            color: #fff
+            background: rgba(255, 255, 255, 0.35);
+            color: #fff;
+            transform: translateX(-3px);
         }
 
-        /* Stats grid */
+        /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
         }
 
         .stat-card {
             background: #fff;
-            border-radius: 13px;
+            border-radius: 18px;
             border: 1.5px solid #E6E9FF;
-            box-shadow: 0 2px 10px rgba(106, 90, 224, .06);
-            padding: 1.2rem 1.25rem;
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
+            padding: 1.5rem;
             text-align: center;
             text-decoration: none;
             color: inherit;
-            transition: all .25s;
+            transition: all 0.3s ease;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: .5rem
+            gap: 0.6rem;
         }
 
         .stat-card:hover {
-            border-color: #7B61FF;
-            box-shadow: 0 8px 24px rgba(106, 90, 224, .15);
-            transform: translateY(-2px)
+            border-color: #6A5AE0;
+            box-shadow: 0 12px 30px rgba(106, 90, 224, 0.15);
+            transform: translateY(-4px);
         }
 
         .stat-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem
+            font-size: 1.5rem;
         }
 
         .stat-val {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 700;
             color: #14172B;
-            line-height: 1
+            line-height: 1;
         }
 
         .stat-label {
-            font-size: .75rem;
+            font-size: 0.8rem;
             color: #5A5980;
-            font-weight: 500;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: .04em
+            letter-spacing: 0.05em;
         }
 
         .stat-action {
-            font-size: .75rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
             color: #6A5AE0;
-            margin-top: .25rem
+            margin-top: 0.25rem;
         }
 
-        /* Quick actions */
+        /* Panels & Quick Actions */
+        .panel {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border: 1.5px solid #E6E9FF;
+        }
+
+        .panel-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1.5px solid #E6E9FF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FAFAFF;
+        }
+
+        .panel-header h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #14172B;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0;
+        }
+
+        .panel-header h3 i {
+            color: #6A5AE0;
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
         .qa-list {
             display: flex;
             flex-direction: column;
-            gap: .75rem
+            gap: 0.85rem;
         }
 
         .qa-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: .85rem 1.1rem;
+            padding: 1rem 1.25rem;
             background: #fff;
-            border-radius: 11px;
+            border-radius: 14px;
             border: 1.5px solid #E6E9FF;
-            transition: all .2s
+            transition: all 0.2s;
         }
 
         .qa-item:hover {
-            border-color: #7B61FF;
-            background: #FAFAFF
+            border-color: #6A5AE0;
+            background: #FAFAFF;
+            transform: translateX(3px);
         }
 
         .qa-label {
             display: flex;
             align-items: center;
-            gap: .75rem;
-            font-size: .88rem;
+            gap: 0.85rem;
+            font-size: 0.95rem;
             font-weight: 600;
-            color: #14172B
+            color: #14172B;
         }
 
         .qa-label i {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: .9rem;
+            font-size: 1rem;
             background: #F3F0FF;
-            color: #6A5AE0
+            color: #6A5AE0;
+        }
+
+        .container-padding {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.75rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.55rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary-custom:hover {
+            opacity: 0.92;
+            color: #fff;
+            transform: scale(1.02);
         }
     </style>
 </head>
@@ -246,100 +335,119 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
         <div class="topbar">
             <div class="topbar-left">
                 <h1><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></h1>
-                <p>Course Management</p>
+                <p>Course Management Hub</p>
             </div>
             <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-        <div class="content">
 
-            <!-- Banner -->
-            <div class="course-banner">
-                <div>
-                    <h1><i class="fas fa-book-open"
-                            style="margin-right:.4rem"></i><?= htmlspecialchars($course['course_name'] ?? 'Course') ?>
-                    </h1>
-                    <p>Enrollment Code: <span class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+        <div class="content-scroll">
+            <div class="container-padding">
+
+                <!-- Course Banner -->
+                <div class="course-banner">
+                    <div>
+                        <h1><i class="fas fa-book-open" style="margin-right:0.5rem"></i><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></h1>
+                        <p>Student Enrollment Code: <span class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+                    </div>
+                    <a href="/capstone/pages/teacher/dashboard.php" class="back-link">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
                 </div>
-                <a href="/capstone/pages/teacher/dashboard.php" class="back-link"><i class="fas fa-arrow-left"></i> Back
-                    to Dashboard</a>
-            </div>
 
-            <!-- Stats -->
-            <div class="stats-grid">
-                <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="stat-card">
-                    <div class="stat-icon" style="background:#EDE9FE"><i class="fas fa-book" style="color:#6A5AE0"></i>
-                    </div>
-                    <div class="stat-val"><?= $lectureCount ?></div>
-                    <div class="stat-label">Lectures</div>
-                    <div class="stat-action">Manage →</div>
-                </a>
-                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>" class="stat-card">
-                    <div class="stat-icon" style="background:#DCFCE7"><i class="fas fa-tasks" style="color:#16a34a"></i>
-                    </div>
-                    <div class="stat-val"><?= $activityCount ?></div>
-                    <div class="stat-label">Activities</div>
-                    <div class="stat-action">Manage →</div>
-                </a>
-                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
-                    <div class="stat-icon" style="background:#fef9c3"><i class="fas fa-question-circle"
-                            style="color:#ca8a04"></i></div>
-                    <div class="stat-val"><?= $quizCount ?></div>
-                    <div class="stat-label">Quizzes</div>
-                    <div class="stat-action">Manage →</div>
-                </a>
-                <a href="/capstone/pages/admin/enroll_student.php?course_id=<?= $course_id ?>" class="stat-card">
-                    <div class="stat-icon" style="background:#fee2e2"><i class="fas fa-users" style="color:#dc2626"></i>
-                    </div>
-                    <div class="stat-val"><?= $studentCount ?></div>
-                    <div class="stat-label">Students</div>
-                    <div class="stat-action">Manage →</div>
-                </a>
-                <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures"
-                    class="stat-card">
-                    <div class="stat-icon" style="background:#fef3c7"><i class="fas fa-star" style="color:#f59e0b"></i>
-                    </div>
-                    <div class="stat-val"><i class="fas fa-eye" style="font-size:1.5rem;color:#f59e0b"></i></div>
-                    <div class="stat-label">Feedback</div>
-                    <div class="stat-action">View →</div>
-                </a>
-            </div>
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="stat-card">
+                        <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-val"><?= $lectureCount ?></div>
+                        <div class="stat-label">Lectures</div>
+                        <div class="stat-action">Manage →</div>
+                    </a>
 
-            <!-- Quick Actions -->
-            <div class="panel">
-                <div class="panel-header">
-                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>" class="stat-card">
+                        <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-val"><?= $activityCount ?></div>
+                        <div class="stat-label">Activities</div>
+                        <div class="stat-action">Manage →</div>
+                    </a>
+
+                    <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
+                        <div class="stat-icon" style="background:#FEF9C3; color:#CA8A04;">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <div class="stat-val"><?= $quizCount ?></div>
+                        <div class="stat-label">Quizzes</div>
+                        <div class="stat-action">Manage →</div>
+                    </a>
+
+                    <a href="/capstone/pages/admin/enroll_student.php?course_id=<?= $course_id ?>" class="stat-card">
+                        <div class="stat-icon" style="background:#FEE2E2; color:#DC2626;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-val"><?= $studentCount ?></div>
+                        <div class="stat-label">Students</div>
+                        <div class="stat-action">Manage →</div>
+                    </a>
+
+                    <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures" class="stat-card">
+                        <div class="stat-icon" style="background:#FEF3C7; color:#F59E0B;">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-val"><i class="fas fa-eye" style="font-size:1.6rem;color:#f59e0b"></i></div>
+                        <div class="stat-label">Feedback</div>
+                        <div class="stat-action">View →</div>
+                    </a>
                 </div>
-                <div class="panel-body">
-                    <div class="qa-list">
-                        <div class="qa-item">
-                            <div class="qa-label"><i class="fas fa-file-pdf"></i> Add New Lecture</div>
-                            <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture"
-                                class="btn-primary btn-sm"><i class="fas fa-plus"></i> Add</a>
-                        </div>
-                        <div class="qa-item">
-                            <div class="qa-label"><i class="fas fa-tasks"></i> Create Activity</div>
-                            <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity"
-                                class="btn-primary btn-sm"><i class="fas fa-plus"></i> Create</a>
-                        </div>
-                        <div class="qa-item">
-                            <div class="qa-label"><i class="fas fa-question-circle"></i> Create Quiz</div>
-                            <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz"
-                                class="btn-primary btn-sm"><i class="fas fa-plus"></i> Create</a>
-                        </div>
-                        <div class="qa-item">
-                            <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Lesson Sections</div>
-                            <a href="/capstone/pages/teacher/lesson_sections.php" class="btn-primary btn-sm"><i
-                                    class="fas fa-arrow-right"></i> Manage</a>
-                        </div>
-                        <div class="qa-item">
-                            <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>
-                            <a href="/capstone/views/course_settings.php?course_id=<?= $course_id ?>"
-                                class="btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+
+                <!-- Quick Actions -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions & Curriculum Tools</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="qa-list">
+                            <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-file-pdf"></i> Add New Lecture Material</div>
+                                <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture" class="btn-primary-custom">
+                                    <i class="fas fa-plus"></i> Add Lecture
+                                </a>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-tasks"></i> Create Classroom Activity</div>
+                                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity" class="btn-primary-custom">
+                                    <i class="fas fa-plus"></i> Create Activity
+                                </a>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-question-circle"></i> Create Assessment Quiz</div>
+                                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz" class="btn-primary-custom">
+                                    <i class="fas fa-plus"></i> Create Quiz
+                                </a>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson Sections</div>
+                                <a href="/capstone/pages/teacher/lesson_sections.php" class="btn-primary-custom">
+                                    <i class="fas fa-arrow-right"></i> Manage Sections
+                                </a>
+                            </div>
+
+                            <div class="qa-item">
+                                <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>
+                                <a href="/capstone/views/course_settings.php?course_id=<?= $course_id ?>" class="btn-primary-custom" style="background: #F3F0FF; color: #6A5AE0; border: 1px solid #E6E9FF;">
+                                    <i class="fas fa-edit"></i> Edit Settings
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
+            </div>
         </div>
     </div>
 </body>

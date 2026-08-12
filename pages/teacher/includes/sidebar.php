@@ -2,7 +2,7 @@
 // Shared sidebar + style for teacher pages
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 <style>
     *,
@@ -14,7 +14,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     }
 
     body {
-        font-family: 'Inter', sans-serif;
+        font-family: 'Outfit', 'Inter', sans-serif;
         background: #FAFAFF;
         display: flex;
         min-height: 100vh;

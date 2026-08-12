@@ -2,7 +2,6 @@
 session_start();
 include 'db.php';
 
-// Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header("Location: login.php");
     exit();
@@ -16,71 +15,71 @@ if (!$course_id) {
     exit();
 }
 
+// Fetch teacher name
+$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+$uStmt->bind_param("i", $teacher_id);
+$uStmt->execute();
+$teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
+
 // Verify teacher owns the course
 $stmt = $conn->prepare("SELECT * FROM courses WHERE id = ? AND teacher_id = ?");
 $stmt->bind_param("ii", $course_id, $teacher_id);
 $stmt->execute();
 $course = $stmt->get_result()->fetch_assoc();
-
-if (!$course) {
+if (!$course)
     die("Course not found or access denied.");
-}
 
-// Get counts for each section
-$stmt = $conn->prepare("SELECT COUNT(*) as count FROM lectures WHERE course_id = ?");
-$stmt->bind_param("i", $course_id);
-$stmt->execute();
-$lectureCount = $stmt->get_result()->fetch_assoc()['count'];
+// Get counts
+$lectureCount = $conn->prepare("SELECT COUNT(*) c FROM lectures WHERE course_id=?");
+$lectureCount->bind_param("i", $course_id);
+$lectureCount->execute();
+$lectureCount = $lectureCount->get_result()->fetch_assoc()['c'];
 
-$stmt = $conn->prepare("SELECT COUNT(*) as count FROM activities WHERE course_id = ?");
-$stmt->bind_param("i", $course_id);
-$stmt->execute();
-$activityCount = $stmt->get_result()->fetch_assoc()['count'];
+$activityCount = $conn->prepare("SELECT COUNT(*) c FROM activities WHERE course_id=?");
+$activityCount->bind_param("i", $course_id);
+$activityCount->execute();
+$activityCount = $activityCount->get_result()->fetch_assoc()['c'];
 
-$stmt = $conn->prepare("SELECT COUNT(*) as count FROM quizzes WHERE course_id = ?");
-$stmt->bind_param("i", $course_id);
-$stmt->execute();
-$quizCount = $stmt->get_result()->fetch_assoc()['count'];
+$quizCount = $conn->prepare("SELECT COUNT(*) c FROM quizzes WHERE course_id=?");
+$quizCount->bind_param("i", $course_id);
+$quizCount->execute();
+$quizCount = $quizCount->get_result()->fetch_assoc()['c'];
 
-$stmt = $conn->prepare("SELECT COUNT(*) as count FROM enrollments WHERE course_id = ?");
-$stmt->bind_param("i", $course_id);
-$stmt->execute();
-$studentCount = $stmt->get_result()->fetch_assoc()['count'];
+$studentCount = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE course_id=?");
+$studentCount->bind_param("i", $course_id);
+$studentCount->execute();
+$studentCount = $studentCount->get_result()->fetch_assoc()['c'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course Management | VB EXPLORER</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><?= htmlspecialchars($course['course_name'] ?? 'Course') ?> | VB EXPLORER</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #4361ee;
-            --secondary-color: #3f37c9;
-            --accent-color: #4895ef;
-            --success-color: #4cc9f0;
-            --danger-color: #ef233c;
-            --warning-color: #ffb703;
-            --info-color: #4cc9f0;
-            --dark-bg: #f8f9fa;
-            --card-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            --hover-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            --primary-color: #6A5AE0;
+            --secondary-color: #4F8CFF;
+            --dark-bg: #FAFAFF;
+            --card-shadow: 0 10px 30px rgba(106, 90, 224, 0.08);
+            --hover-shadow: 0 15px 35px rgba(106, 90, 224, 0.15);
         }
-        
+
         body {
             background-color: var(--dark-bg);
-            font-family: 'Outfit', sans-serif;
-            color: #2b2d42;
+            font-family: 'Outfit', 'Inter', sans-serif;
+            color: #14172B;
         }
 
         /* Navbar Styling */
         .navbar {
             background: rgba(255, 255, 255, 0.95) !important;
             backdrop-filter: blur(10px);
-            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            box-shadow: 0 2px 15px rgba(106, 90, 224, 0.06);
             padding: 1rem 0;
         }
         
@@ -91,220 +90,372 @@ $studentCount = $stmt->get_result()->fetch_assoc()['count'];
             letter-spacing: -0.5px;
         }
 
-        /* Hero Section */
-        .course-header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 4rem 0 6rem;
-            border-radius: 0 0 50px 50px;
-            margin-bottom: -3rem;
+        /* Course Banner */
+        .course-banner {
+            background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 50%, #4F8CFF 100%);
+            border-radius: 20px;
+            padding: 2.25rem;
+            margin-bottom: 1.75rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            box-shadow: 0 10px 30px rgba(106, 90, 224, 0.15);
             position: relative;
             overflow: hidden;
-            text-align: center;
         }
-        
-        .course-header::before {
+
+        .course-banner::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
-            opacity: 0.3;
+            background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
+            opacity: 0.4;
         }
 
-        /* Cards */
-        .custom-card {
-            border: none;
-            border-radius: 20px;
-            background: white;
-            box-shadow: var(--card-shadow);
+        .course-banner h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-banner p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner-code {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(5px);
+            border-radius: 30px;
+            padding: 0.35rem 0.9rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.6rem 1.25rem;
+            border-radius: 50px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.35);
+            color: #fff;
+            transform: translateX(-3px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 18px;
+            border: 1.5px solid #E6E9FF;
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
+            padding: 1.5rem;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
             transition: all 0.3s ease;
-            overflow: hidden;
-            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
         }
-        
-        .custom-card:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--hover-shadow);
+
+        .stat-card:hover {
+            border-color: #6A5AE0;
+            box-shadow: 0 12px 30px rgba(106, 90, 224, 0.15);
+            transform: translateY(-4px);
         }
-        
-        .card-icon-wrapper {
-            width: 80px;
-            height: 80px;
+
+        .stat-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 50%;
-            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
         }
-        
-        .bg-primary-soft { background: rgba(67, 97, 238, 0.1); color: var(--primary-color); }
-        .bg-success-soft { background: rgba(76, 201, 240, 0.1); color: var(--success-color); }
-        .bg-warning-soft { background: rgba(255, 183, 3, 0.1); color: var(--warning-color); }
-        .bg-danger-soft { background: rgba(239, 35, 60, 0.1); color: var(--danger-color); }
-        
-        .btn-custom {
-            border-radius: 12px;
-            padding: 0.8rem 1.5rem;
+
+        .stat-val {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #14172B;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #5A5980;
             font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-action {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #6A5AE0;
+            margin-top: 0.25rem;
+        }
+
+        /* Panels & Quick Actions */
+        .panel {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border: 1.5px solid #E6E9FF;
+        }
+
+        .panel-header {
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1.5px solid #E6E9FF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FAFAFF;
+        }
+
+        .panel-header h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #14172B;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0;
+        }
+
+        .panel-header h3 i {
+            color: #6A5AE0;
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
+        .qa-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .qa-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: #fff;
+            border-radius: 14px;
+            border: 1.5px solid #E6E9FF;
             transition: all 0.2s;
         }
-        
-        .back-btn {
-            color: rgba(255,255,255,0.8);
-            text-decoration: none;
+
+        .qa-item:hover {
+            border-color: #6A5AE0;
+            background: #FAFAFF;
+            transform: translateX(3px);
+        }
+
+        .qa-label {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #14172B;
+        }
+
+        .qa-label i {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            background: #F3F0FF;
+            color: #6A5AE0;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.55rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            transition: color 0.2s;
-            position: absolute;
-            top: 2rem;
-            left: 2rem;
-            z-index: 10;
+            gap: 0.45rem;
+            transition: all 0.2s;
+            text-decoration: none;
         }
-        
-        .back-btn:hover {
-            color: white;
-        }
-        
-        .animate-fade-in {
-            animation: fadeIn 0.6s ease-out forwards;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .btn-primary-custom:hover {
+            opacity: 0.92;
+            color: #fff;
+            transform: scale(1.02);
         }
     </style>
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg sticky-top">
-        <div class="container">
-            <a class="navbar-brand" href="teacher_dashboard.php">
-                <i class="fas fa-chalkboard-teacher me-2"></i>VB EXPLORER
-            </a>
-            <div class="ms-auto">
-                <a href="teacher_dashboard.php" class="btn btn-outline-primary rounded-pill px-4 btn-sm me-2 d-none d-md-inline-block">
-                    <i class="fas fa-home me-2"></i>Dashboard
-                </a>
-                <a href="logout.php" class="btn btn-outline-danger rounded-pill px-4 btn-sm">
-                    <i class="fas fa-sign-out-alt me-2"></i>Logout
-                </a>
-            </div>
-        </div>
-    </nav>
 
-    <div class="course-header">
-        <a href="teacher_dashboard.php" class="back-btn d-none d-md-flex">
+<body>
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="teacher_dashboard.php">
+            <i class="fas fa-chalkboard-teacher me-2"></i>VB EXPLORER
+        </a>
+        <div class="ms-auto d-flex align-items-center">
+            <span class="me-3 text-muted fw-medium d-none d-md-inline">Welcome back, <?= htmlspecialchars($teacher_name) ?></span>
+            <a href="logout.php" class="btn btn-outline-danger rounded-pill px-4 btn-sm">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <!-- Course Banner -->
+    <div class="course-banner">
+        <div>
+            <h1><i class="fas fa-book-open" style="margin-right:0.5rem"></i><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></h1>
+            <p>Student Enrollment Code: <span class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+        </div>
+        <a href="teacher_dashboard.php" class="back-link">
             <i class="fas fa-arrow-left"></i> Back to Dashboard
         </a>
-        <div class="container position-relative" style="z-index: 5;">
-            <h1 class="display-4 fw-bold mb-3"><?php echo htmlspecialchars($course['course_name'] ?? 'Course'); ?></h1>
-            <p class="lead opacity-75 mx-auto" style="max-width: 600px;"><?php echo htmlspecialchars($course['description'] ?? ''); ?></p>
-        </div>
     </div>
 
-    <div class="container" style="margin-top: -3rem; position: relative; z-index: 10;">
-        <div class="row g-4 mb-5 animate-fade-in">
-            <!-- Lectures Card -->
-            <div class="col-md-6 col-lg-3">
-                <div class="custom-card p-4 text-center d-flex flex-column">
-                    <div class="card-icon-wrapper bg-primary-soft">
-                        <i class="fas fa-book fa-2x"></i>
-                    </div>
-                    <h2 class="fw-bold mb-1" style="color: var(--primary-color);"><?php echo $lectureCount; ?></h2>
-                    <h5 class="fw-bold mb-3">Lectures</h5>
-                    <div class="mt-auto">
-                        <a href="teacher_lectures.php?course_id=<?php echo $course_id; ?>" class="btn btn-custom btn-primary w-100">
-                            Manage <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <a href="teacher_lectures.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
+                <i class="fas fa-book"></i>
             </div>
+            <div class="stat-val"><?= $lectureCount ?></div>
+            <div class="stat-label">Lectures</div>
+            <div class="stat-action">Manage →</div>
+        </a>
 
-            <!-- Activities Card -->
-            <div class="col-md-6 col-lg-3">
-                <div class="custom-card p-4 text-center d-flex flex-column">
-                    <div class="card-icon-wrapper bg-success-soft">
-                        <i class="fas fa-tasks fa-2x"></i>
-                    </div>
-                    <h2 class="fw-bold mb-1" style="color: var(--success-color);"><?php echo $activityCount; ?></h2>
-                    <h5 class="fw-bold mb-3">Activities</h5>
-                    <div class="mt-auto">
-                        <a href="teacher_activities.php?course_id=<?php echo $course_id; ?>" class="btn btn-custom btn-info text-white w-100" style="background-color: var(--success-color); border-color: var(--success-color);">
-                            Manage <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
+        <a href="teacher_activities.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
+                <i class="fas fa-tasks"></i>
             </div>
+            <div class="stat-val"><?= $activityCount ?></div>
+            <div class="stat-label">Activities</div>
+            <div class="stat-action">Manage →</div>
+        </a>
 
-            <!-- Quizzes Card -->
-            <div class="col-md-6 col-lg-3">
-                <div class="custom-card p-4 text-center d-flex flex-column">
-                    <div class="card-icon-wrapper bg-warning-soft">
-                        <i class="fas fa-question-circle fa-2x"></i>
-                    </div>
-                    <h2 class="fw-bold mb-1" style="color: var(--warning-color);"><?php echo $quizCount; ?></h2>
-                    <h5 class="fw-bold mb-3">Quizzes</h5>
-                    <div class="mt-auto">
-                        <a href="teacher_quizzes.php?course_id=<?php echo $course_id; ?>" class="btn btn-custom btn-warning text-white w-100" style="background-color: var(--warning-color); border-color: var(--warning-color);">
-                            Manage <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
+        <a href="teacher_quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#FEF9C3; color:#CA8A04;">
+                <i class="fas fa-question-circle"></i>
             </div>
+            <div class="stat-val"><?= $quizCount ?></div>
+            <div class="stat-label">Quizzes</div>
+            <div class="stat-action">Manage →</div>
+        </a>
 
-            <!-- Students Card -->
-            <div class="col-md-6 col-lg-3">
-                <div class="custom-card p-4 text-center d-flex flex-column">
-                    <div class="card-icon-wrapper bg-danger-soft">
-                        <i class="fas fa-users fa-2x"></i>
-                    </div>
-                    <h2 class="fw-bold mb-1" style="color: var(--danger-color);"><?php echo $studentCount; ?></h2>
-                    <h5 class="fw-bold mb-3">Students</h5>
-                    <div class="mt-auto">
-                        <a href="enroll_student.php?course_id=<?php echo $course_id; ?>" class="btn btn-custom btn-danger w-100" style="background-color: var(--danger-color); border-color: var(--danger-color);">
-                            Manage <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
+        <a href="enroll_student.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#FEE2E2; color:#DC2626;">
+                <i class="fas fa-users"></i>
             </div>
+            <div class="stat-val"><?= $studentCount ?></div>
+            <div class="stat-label">Students</div>
+            <div class="stat-action">Manage →</div>
+        </a>
+
+        <a href="view_feedback.php?course_id=<?= $course_id ?>&type=lectures" class="stat-card">
+            <div class="stat-icon" style="background:#FEF3C7; color:#F59E0B;">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-val"><i class="fas fa-eye" style="font-size:1.6rem;color:#f59e0b"></i></div>
+            <div class="stat-label">Feedback</div>
+            <div class="stat-action">View →</div>
+        </a>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="panel">
+        <div class="panel-header">
+            <h3><i class="fas fa-bolt"></i> Quick Actions & Curriculum Tools</h3>
         </div>
-        
-        <!-- Quick Actions Section -->
-        <div class="animate-fade-in" style="animation-delay: 0.1s;">
-            <div class="custom-card p-4">
-                <h4 class="fw-bold mb-4"><i class="fas fa-bolt text-warning me-2"></i>Quick Actions</h4>
-                <div class="row g-3">
-                    <div class="col-md-6 col-lg-3">
-                        <a href="teacher_lectures.php?course_id=<?php echo $course_id; ?>#add-lecture" class="btn btn-outline-primary btn-custom w-100 d-flex flex-column align-items-center py-3 h-100 justify-content-center">
-                            <i class="fas fa-file-pdf fa-2x mb-2"></i>
-                            <span>Add Lecture</span>
-                        </a>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <a href="teacher_activities.php?course_id=<?php echo $course_id; ?>#add-activity" class="btn btn-outline-info btn-custom w-100 d-flex flex-column align-items-center py-3 h-100 justify-content-center" style="color: var(--success-color); border-color: var(--success-color);">
-                            <i class="fas fa-checkbox fa-2x mb-2"></i>
-                            <span>Create Activity</span>
-                        </a>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <a href="teacher_quizzes.php?course_id=<?php echo $course_id; ?>#add-quiz" class="btn btn-outline-warning btn-custom w-100 d-flex flex-column align-items-center py-3 h-100 justify-content-center" style="color: var(--warning-color); border-color: var(--warning-color);">
-                            <i class="fas fa-puzzle-piece fa-2x mb-2"></i>
-                            <span>Create Quiz</span>
-                        </a>
-                    </div>
-                    <div class="col-md-6 col-lg-3">
-                        <a href="view_feedback.php?course_id=<?php echo $course_id; ?>&type=lectures" class="btn btn-outline-secondary btn-custom w-100 d-flex flex-column align-items-center py-3 h-100 justify-content-center">
-                            <i class="fas fa-star fa-2x mb-2"></i>
-                            <span>View Feedback</span>
-                        </a>
-                    </div>
+        <div class="panel-body">
+            <div class="qa-list">
+                <div class="qa-item">
+                    <div class="qa-label"><i class="fas fa-file-pdf"></i> Add New Lecture Material</div>
+                    <a href="teacher_lectures.php?course_id=<?= $course_id ?>#add-lecture" class="btn-primary-custom">
+                        <i class="fas fa-plus"></i> Add Lecture
+                    </a>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-label"><i class="fas fa-tasks"></i> Create Classroom Activity</div>
+                    <a href="teacher_activities.php?course_id=<?= $course_id ?>#add-activity" class="btn-primary-custom">
+                        <i class="fas fa-plus"></i> Create Activity
+                    </a>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-label"><i class="fas fa-question-circle"></i> Create Assessment Quiz</div>
+                    <a href="teacher_quizzes.php?course_id=<?= $course_id ?>#add-quiz" class="btn-primary-custom">
+                        <i class="fas fa-plus"></i> Create Quiz
+                    </a>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson Sections</div>
+                    <a href="pages/teacher/lesson_sections.php" class="btn-primary-custom">
+                        <i class="fas fa-arrow-right"></i> Manage Sections
+                    </a>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>
+                    <a href="course_settings.php?course_id=<?= $course_id ?>" class="btn-primary-custom" style="background: #F3F0FF; color: #6A5AE0; border: 1px solid #E6E9FF;">
+                        <i class="fas fa-edit"></i> Edit Settings
+                    </a>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
