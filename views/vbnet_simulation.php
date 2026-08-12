@@ -82,7 +82,7 @@ Console.WriteLine(name)',
                 'solution_code' => 'Dim name As String
 name = "Your Name"
 Console.WriteLine(name)',
-                'hints' => 'Use Dim keyword to declare, As String to set type',
+                'hints' => '🎒 Imagine you\'re in class and the teacher asks you to label your notebook before writing in it. In VB.NET, you need to <strong>declare</strong> a variable before using it — think of <strong>Dim</strong> as labeling a new notebook, and <strong>As String</strong> as saying "this notebook is for text!" Try adding a declaration line before the assignment!',
                 'validation_rules' => [
                     'required_variables' => ['name'],
                     'required_types' => ['name' => 'string'],
@@ -101,7 +101,7 @@ Console.WriteLine(age)',
                 'solution_code' => 'Dim age As Integer
 age = 25
 Console.WriteLine(age)',
-                'hints' => 'Use As Integer for whole numbers',
+                'hints' => '🔢 Picture a birthday invitation where you write your age — you\'d never write "twenty-five," right? You\'d write <strong>25</strong>! In VB.NET, when a variable holds whole numbers like age, we use <strong>Integer</strong> as the data type. Replace the blank with the correct type that stores whole numbers!',
                 'validation_rules' => [
                     'required_variables' => ['age'],
                     'required_types' => ['age' => 'integer'],
@@ -118,7 +118,7 @@ number = "hello"',
                 'expected_output' => 'Type Mismatch Error',
                 'solution_code' => 'Dim number As Integer
 number = 123',
-                'hints' => 'Integer variables can only store numbers, not text',
+                'hints' => '🚫 Imagine trying to fit a basketball into a coffee cup — it just doesn\'t fit! That\'s what happens when you try to put text like <strong>"hello"</strong> into an <strong>Integer</strong> variable. Integers only hold numbers! Fix the value so it matches the variable\'s type.',
                 'validation_rules' => [
                     'required_variables' => ['number'],
                     'required_types' => ['number' => 'integer'],
@@ -137,7 +137,7 @@ Console.WriteLine(price)',
                 'solution_code' => 'Dim price As Double
 price = 19.99
 Console.WriteLine(price)',
-                'hints' => 'Use As Double for decimal numbers',
+                'hints' => '💰 You\'re building a price tag for an online store. The price is <strong>19.99</strong> — that\'s a number with a decimal point! In VB.NET, <strong>Double</strong> is the data type designed for numbers that have decimal places. Fill in both blanks: the type and the value!',
                 'validation_rules' => [
                     'required_variables' => ['price'],
                     'required_types' => ['price' => 'double'],
@@ -156,7 +156,7 @@ Console.WriteLine(isReady)',
                 'solution_code' => 'Dim isReady As Boolean
 isReady = True
 Console.WriteLine(isReady)',
-                'hints' => 'Use As Boolean and the keyword True',
+                'hints' => '✅ Think of a light switch — it\'s either <strong>ON</strong> or <strong>OFF</strong>, nothing in between! In VB.NET, a <strong>Boolean</strong> variable works the same way: it can only be <strong>True</strong> or <strong>False</strong>. Set the type to Boolean and the value to True!',
                 'validation_rules' => [
                     'required_variables' => ['isReady'],
                     'required_types' => ['isReady' => 'boolean'],
@@ -190,7 +190,7 @@ If age > 18 Then
 Else
     Console.WriteLine("Minor")
 End If',
-                'hints' => 'Use If ... Then ... Else ... End If structure',
+                'hints' => '🚦 Imagine a security guard at a club entrance — he checks your age and either lets you in or turns you away. In VB.NET, the <strong>If...Then</strong> structure works the same way! The guard is missing the word <strong>Then</strong> after the condition. Add it so the program knows what to do when the condition is true!',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'Then', 'Else', 'End If'],
                     'required_condition' => 'age > 18',
@@ -225,7 +225,7 @@ ElseIf score >= 70 Then
 Else
     Console.WriteLine("F")
 End If',
-                'hints' => 'Use ElseIf for multiple conditions',
+                'hints' => '🎯 Think of a grading system at school: the teacher checks your score against multiple thresholds, one by one. In VB.NET, when you need to check more than two possibilities, use <strong>ElseIf</strong> between If and Else. It\'s like the teacher saying "or else, if your score is at least 80..." Fill in the missing keyword!',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'ElseIf', 'Else', 'End If'],
                     'required_conditions' => ['score >= 90', 'score >= 80', 'score >= 70'],
@@ -248,7 +248,7 @@ num = 50
 If num > 0 And num < 100 Then
     Console.WriteLine("Valid")
 End If',
-                'hints' => 'Use the And operator',
+                'hints' => '🔗 Picture a movie theater that requires you to be at least 13 years old <strong>AND</strong> have a ticket. Both conditions must be true! In VB.NET, the <strong>And</strong> operator combines two conditions so that both must be met. Replace the blank with the logical operator!',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'Then', 'And', 'End If'],
                     'required_output' => 'Valid'
@@ -270,7 +270,7 @@ day = "Saturday"
 If day = "Saturday" Or day = "Sunday" Then
     Console.WriteLine("Weekend")
 End If',
-                'hints' => 'Use the Or operator',
+                'hints' => '🏖️ Imagine asking: "Is it Saturday <strong>OR</strong> Sunday?" — if either one is true, then it\'s the weekend! The <strong>Or</strong> operator lets you check if at least one of the conditions is true. Fill in the blank with the logical operator that means "either this or that."',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'Then', 'Or', 'End If'],
                     'required_output' => 'Weekend'
@@ -296,7 +296,7 @@ If loggedIn = True Then
         Console.WriteLine("Welcome Admin")
     End If
 End If',
-                'hints' => 'Place an If statement inside another If statement',
+                'hints' => '🏠 Think of it like entering a building: first, you need to get past the front door (are you logged in?), and <strong>then</strong> the security desk checks your ID badge (are you an Admin?). That\'s a nested If — an If statement <strong>inside</strong> another If statement! Fill in the blank with the variable that stores the user\'s role.',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'Then', 'End If'],
                     'required_output' => 'Welcome Admin'
@@ -321,7 +321,7 @@ ___',
                 'solution_code' => 'For i As Integer = 1 To 5
     Console.WriteLine(i)
 Next',
-                'hints' => 'For i As Integer = 1 To 5 ... Next',
+                'hints' => '🔁 Imagine a PE teacher counting push-ups: "1... 2... 3... 4... 5!" A <strong>For</strong> loop does exactly that — it repeats a block of code a set number of times. But every For loop needs a closing keyword to tell VB.NET where the loop ends. What keyword closes a For loop? Fill in the blank!',
                 'validation_rules' => [
                     'required_keywords' => ['For', 'To', 'Next'],
                     'required_loop' => 'For i As Integer = 1 To 5',
@@ -344,7 +344,7 @@ For i As Integer = 1 To 10
     sum = sum + i
 Next
 Console.WriteLine(sum)',
-                'hints' => 'Accumulate the sum in each iteration',
+                'hints' => '🧩 Imagine you\'re collecting coins from 10 treasure chests. Each time you open a chest, you add the coins to your bag. In programming, you <strong>accumulate</strong> a total by adding the current value to what you already have: <strong>sum = sum + i</strong>. Replace the blank with the expression that adds i to sum!',
                 'validation_rules' => [
                     'required_keywords' => ['For', 'To', 'Next'],
                     'required_variables' => ['sum'],
@@ -367,7 +367,7 @@ While count > 0
     Console.WriteLine(count)
     count = count - 1
 End While',
-                'hints' => 'Loop while count is greater than 0',
+                'hints' => '⏳ Think of a countdown at a rocket launch: "3... 2... 1... Liftoff!" A <strong>While</strong> loop keeps running as long as a condition is true. We want to count down while the number is still <strong>greater than 0</strong>. What comparison operator means "greater than"? Fill in the blank!',
                 'validation_rules' => [
                     'required_keywords' => ['While', 'End While'],
                     'required_output' => "3\n2\n1"
@@ -385,7 +385,7 @@ Next',
                 'solution_code' => 'For i As Integer = 2 To 6 Step 2
     Console.WriteLine(i)
 Next',
-                'hints' => 'Use the Step keyword after To',
+                'hints' => '👣 Imagine walking up stairs but skipping every other step — you go 2, 4, 6 instead of 1, 2, 3, 4, 5, 6. In VB.NET, the <strong>Step</strong> keyword tells the For loop how much to increment by each time. Add the keyword that sets the increment to 2!',
                 'validation_rules' => [
                     'required_keywords' => ['For', 'To', 'Step', 'Next'],
                     'required_output' => "2\n4\n6"
@@ -407,7 +407,7 @@ Do
     Console.WriteLine(x)
     x = x + 1
 Loop While x < 10',
-                'hints' => 'Use Loop While at the end',
+                'hints' => '🎲 Imagine a game where you must roll the dice at least once, and then check if you should keep playing. A <strong>Do...Loop While</strong> always runs the code <strong>at least once</strong> before checking the condition. The condition goes at the end with <strong>Loop While</strong>. Fill in the blank with the keyword that goes before the condition!',
                 'validation_rules' => [
                     'required_keywords' => ['Do', 'Loop', 'While'],
                     'required_output' => "10"
@@ -436,7 +436,7 @@ Dim lastName As String
 firstName = "John"
 lastName = "Doe"
 Console.WriteLine(firstName & " " & lastName)',
-                'hints' => 'Use & operator to concatenate strings in VB.NET',
+                'hints' => '🧳 Imagine you\'re making a name tag: you write your first name, add a space, then your last name. In VB.NET, the <strong>&</strong> operator is like the glue that sticks strings together! Instead of using +, try using <strong>&</strong> to combine firstName, a space, and lastName into one string.',
                 'validation_rules' => [
                     'required_variables' => ['firstName', 'lastName'],
                     'required_operation' => 'concatenation',
@@ -459,7 +459,7 @@ Dim age As Integer
 name = "John"
 age = 25
 Console.WriteLine("Name: " & name & ", Age: " & age)',
-                'hints' => 'Use & to concatenate strings with numbers',
+                'hints' => '📝 Imagine filling out a form that says: "Name: ____, Age: ____" — you\'re mixing text and numbers together! In VB.NET, the <strong>&</strong> operator can glue text and numbers seamlessly. Replace each blank with the <strong>&</strong> operator to connect all the pieces into one message!',
                 'validation_rules' => [
                     'required_variables' => ['name', 'age'],
                     'required_types' => ['name' => 'string', 'age' => 'integer'],
@@ -478,7 +478,7 @@ Console.WriteLine(len)',
                 'solution_code' => 'Dim word As String = "Apple"
 Dim len As Integer = word.Length
 Console.WriteLine(len)',
-                'hints' => 'Use .Length property',
+                'hints' => '📏 Think of measuring the length of a word on a ruler — "Apple" has 5 letters! In VB.NET, every string has a built-in <strong>.Length</strong> property that tells you exactly how many characters it contains. Type the property name after the dot!',
                 'validation_rules' => [
                     'required_keywords' => ['Length'],
                     'required_output' => '5'
@@ -496,7 +496,7 @@ Console.WriteLine(part)',
                 'solution_code' => 'Dim text As String = "Programming"
 Dim part As String = text.Substring(0, 3)
 Console.WriteLine(part)',
-                'hints' => 'Substring(0, 3) gets the first 3 characters',
+                'hints' => '✂️ Imagine cutting out the first few letters of a word with scissors. <strong>Substring(startIndex, length)</strong> lets you extract a piece of a string. You want the first 3 characters, starting at position 0. How many characters do you need? Replace the blank with that number!',
                 'validation_rules' => [
                     'required_keywords' => ['Substring'],
                     'required_output' => 'Pro'
@@ -514,7 +514,7 @@ Console.WriteLine(upperWord)',
                 'solution_code' => 'Dim word As String = "hello"
 Dim upperWord As String = word.ToUpper()
 Console.WriteLine(upperWord)',
-                'hints' => 'Use .ToUpper() method',
+                'hints' => '📢 Imagine you\'re writing a title for a poster and you want it ALL IN CAPITAL LETTERS! In VB.NET, the <strong>.ToUpper()</strong> method converts any string to uppercase. Don\'t forget the parentheses at the end — it\'s a method call!',
                 'validation_rules' => [
                     'required_keywords' => ['ToUpper'],
                     'required_output' => 'HELLO'
@@ -559,7 +559,7 @@ End Sub
 
 \' Simulate button click
 btnSubmit_Click()',
-                'hints' => 'Use Sub to create an event handler, then assign text to the label inside the event',
+                'hints' => '🔘 Imagine pressing an elevator button — when you press it, the floor display changes! In VB.NET, a <strong>Sub</strong> creates an event handler (like the button\'s reaction), and inside it you set <strong>lblMessage.Text</strong> to change what the label shows. Replace the blank with the label\'s Text property!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'lblMessage.Text'],
                     'required_output' => 'Label: Button Clicked!'
@@ -605,7 +605,7 @@ End Sub
 
 \' Simulate button click
 btnCopy_Click()',
-                'hints' => 'Access TextBox text using txtName.Text and assign it to lblDisplay.Text',
+                'hints' => '📋 Imagine copying text from a sticky note to a whiteboard. The sticky note is your <strong>TextBox</strong> and the whiteboard is your <strong>Label</strong>. To read what\'s on the sticky note, use <strong>txtName.Text</strong>. Assign that to the label to "copy" the text over!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'txtName.Text', 'lblDisplay.Text'],
                     'required_output' => 'Label: John Doe'
@@ -674,7 +674,7 @@ End Sub
 
 \' Simulate button click
 btnAdd_Click()',
-                'hints' => 'Use CInt() to convert text to integer, perform addition, then use CStr() to convert back to string',
+                'hints' => '🧮 Picture a calculator app: you type in two numbers, press a button, and see the answer! But text and numbers are different types — you need <strong>CInt()</strong> to convert text to a number for math, and <strong>CStr()</strong> to convert the result back to text for display. Wrap the TextBox values with CInt() and the result with CStr()!',
                 'validation_rules' => [
                     'required_keywords' => ['CInt', 'CStr', 'Sub'],
                     'required_output' => 'Label: 30'
@@ -734,7 +734,7 @@ End Sub
 \' Simulate checking the checkbox
 chkAgree.Checked = True
 chkAgree_CheckedChanged()',
-                'hints' => 'Use chkAgree.Checked property to check if checkbox is checked (True) or not (False)',
+                'hints' => '☑️ Think of a terms-and-conditions checkbox on a website — the page needs to know if you ticked it or not! A CheckBox has a <strong>.Checked</strong> property that is either <strong>True</strong> (ticked) or <strong>False</strong> (not ticked). Use that property in your If condition to check the box\'s state!',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'chkAgree.Checked', 'Then'],
                     'required_output' => 'Label: Checked'
@@ -799,7 +799,7 @@ End Sub
 
 \' Simulate button click
 btnSubmit_Click()',
-                'hints' => 'Check which RadioButton is checked using .Checked property and display corresponding text',
+                'hints' => '🔘 Imagine a survey form asking "Male or Female" with radio buttons — only one can be selected at a time! Each RadioButton has a <strong>.Checked</strong> property. Check which one is selected using <strong>rdoMale.Checked</strong> and <strong>rdoFemale.Checked</strong> in your If/ElseIf statement.',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'rdoMale.Checked', 'rdoFemale.Checked'],
                     'required_output' => 'Label: Male'
@@ -855,7 +855,7 @@ End Sub
 
 \' Simulate button click
 btnShow_Click()',
-                'hints' => 'Use lstFruits.SelectedItem to get the currently selected item from the ListBox',
+                'hints' => '🍎 Think of a fruit basket with a label showing which fruit you picked. A ListBox stores multiple items, and <strong>.SelectedItem</strong> tells you which one is currently highlighted. Set the label\'s text to <strong>lstFruits.SelectedItem</strong> to display the chosen fruit!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'lstFruits.SelectedItem'],
                     'required_output' => 'Label: Banana'
@@ -909,7 +909,7 @@ End Sub
 
 \' Simulate button click
 btnSelect_Click()',
-                'hints' => 'Use .SelectedItem property',
+                'hints' => '🎨 Imagine a dropdown menu at a restaurant — you pick your drink and the waiter notes it down. A ComboBox works the same way! Use the <strong>.SelectedItem</strong> property to read what the user chose from the dropdown list.',
                 'validation_rules' => [
                     'required_keywords' => ['SelectedItem'],
                     'required_output' => 'Label: Blue'
@@ -973,7 +973,7 @@ Sub btnCalc_Click()
 End Sub
 
 btnCalc_Click()',
-                'hints' => 'Check if chkBacon.Checked = True',
+                'hints' => '🍔 You\'re building a burger order form! The base price is 100, and each topping adds extra. You already handled the cheese — now do the same for bacon! Check if <strong>chkBacon.Checked = True</strong> and add 30 to the total if it is.',
                 'validation_rules' => [
                     'required_keywords' => ['chkBacon.Checked', 'If'],
                     'required_output' => 'Label: 150'
@@ -1040,7 +1040,7 @@ Sub btnCalculate_Click()
 End Sub
 
 btnCalculate_Click()',
-                'hints' => 'Multiply qty by price using the * operator',
+                'hints' => '🛒 You\'re building a shopping cart! To find the total cost, you multiply the quantity by the price — just like in real life. Use the <strong>*</strong> (asterisk) operator to multiply qty and price together.',
                 'validation_rules' => [
                     'required_keywords' => ['*'],
                     'required_output' => 'Label: 50'
@@ -1095,7 +1095,7 @@ Sub btnLogin_Click()
 End Sub
 
 btnLogin_Click()',
-                'hints' => 'Check if txtPass.Text equals "1234"',
+                'hints' => '🔐 Imagine a login screen: the system checks both your username <strong>AND</strong> your password. You\'ve got the username check done — now add the password check! Use <strong>txtPass.Text</strong> to access what was typed in the password field, and compare it to "1234".',
                 'validation_rules' => [
                     'required_keywords' => ['txtPass.Text', 'And'],
                     'required_output' => 'Label: Success'
@@ -1106,6 +1106,747 @@ btnLogin_Click()',
                     <input type="password" id="txtPass10" value="1234" class="gui-textbox" placeholder="Password" style="margin-bottom: 5px;">
                     <button class="gui-button" onclick="var u=document.getElementById(\'txtUser10\').value, p=document.getElementById(\'txtPass10\').value; document.getElementById(\'preview-lbl-10\').innerText = (u===\'admin\' && p===\'1234\') ? \'Success\' : \'Failed\';">Login</button>
                     <div class="gui-label" id="preview-lbl-10" style="margin-top:10px; min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ]
+        ]
+    ],
+    'arrays' => [
+        'title' => 'Arrays & List Controls',
+        'difficulty' => 'Intermediate',
+        'description' => 'Learn to store multiple values in arrays and display them in ListBox and ComboBox controls',
+        'problems' => [
+            [
+                'id' => 'arr1',
+                'title' => 'Declare an Array',
+                'description' => 'Declare an array named "Subjects" that contains "English", "Math", "Science", and "Programming". Print the first subject.',
+                'starter_code' => 'Dim Subjects() As String = {___, ___, ___, ___}
+\' Print the first item
+Console.WriteLine(Subjects(___))',
+                'expected_output' => 'English',
+                'solution_code' => 'Dim Subjects() As String = {"English", "Math", "Science", "Programming"}
+Console.WriteLine(Subjects(0))',
+                'hints' => '📚 Imagine a row of lockers at school, numbered starting from <strong>0</strong>. The first locker is locker #0, the second is #1, and so on. Arrays work the same way! Fill in the items inside the curly braces with quoted strings, and access the first one using index <strong>0</strong>.',
+                'validation_rules' => [
+                    'required_variables' => ['Subjects'],
+                    'required_output' => 'English'
+                ]
+            ],
+            [
+                'id' => 'arr2',
+                'title' => 'Array to ListBox (For Loop)',
+                'description' => 'Store fruit names in an array and use a For loop to add them to a ListBox.',
+                'starter_code' => 'Dim lstFruits As ListBox
+Dim Fruits() As String = {"Apple", "Banana", "Orange", "Mango"}
+
+\' Fix the For loop syntax
+For i = ___ To Fruits.Length - 1
+    lstFruits.Items.Add(Fruits(___))
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstFruits As ListBox
+Dim Fruits() As String = {"Apple", "Banana", "Orange", "Mango"}
+
+For i As Integer = 0 To Fruits.Length - 1
+    lstFruits.Items.Add(Fruits(i))
+Next',
+                'hints' => '🍌 Imagine you\'re a teacher reading names from a class list and writing each one on the whiteboard. The loop starts from <strong>0</strong> (the first student) and goes through the whole list. Use <strong>Fruits(i)</strong> to grab the current fruit and add it to the ListBox!',
+                'validation_rules' => [
+                    'required_keywords' => ['For', 'lstFruits.Items.Add']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Fruits</div>
+                    <label style="color: #000; font-size: 11px;">lstFruits (ListBox):</label>
+                    <select id="preview-lst-arr2" size="4" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px;" onclick="var s=document.getElementById(\'preview-lst-arr2\'); s.innerHTML=\'\'; [\'Apple\',\'Banana\',\'Orange\',\'Mango\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => 'arr3',
+                'title' => 'Array to ComboBox',
+                'description' => 'Store programming languages in an array and add them to a ComboBox using a For Each loop.',
+                'starter_code' => 'Dim cmbLangs As ComboBox
+Dim Languages() As String = {"VB.NET", "Java", "Python", "C#"}
+
+\' Fix the For Each loop
+For Each Language As String ___ Languages
+    cmbLangs.Items.Add(___)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim cmbLangs As ComboBox
+Dim Languages() As String = {"VB.NET", "Java", "Python", "C#"}
+
+For Each Language As String In Languages
+    cmbLangs.Items.Add(Language)
+Next',
+                'hints' => '🌍 Think of a tour guide who visits each city <strong>In</strong> a travel list. A <strong>For Each</strong> loop does exactly that — it goes through each item one by one. You need the keyword <strong>In</strong> to say "for each item IN this collection." Add the loop variable name to tell VB.NET what to add to the ComboBox!',
+                'validation_rules' => [
+                    'required_keywords' => ['For Each', 'In', 'cmbLangs.Items.Add']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Languages</div>
+                    <label style="color: #000; font-size: 11px;">cmbLangs (ComboBox):</label>
+                    <select id="preview-cmb-arr3" style="width: 150px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <br>
+                    <button class="gui-button" style="margin-top: 10px;" onclick="var s=document.getElementById(\'preview-cmb-arr3\'); s.innerHTML=\'\'; [\'VB.NET\',\'Java\',\'Python\',\'C#\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => 'arr4',
+                'title' => 'SelectedItem Property',
+                'description' => 'Given a ListBox populated with Fruits, simulate selecting the third item ("Orange") and display it in a label.',
+                'starter_code' => 'Dim lstFruits As ListBox
+Dim lblSelected As Label
+lstFruits.Items = "Apple,Banana,Orange,Mango"
+
+\' Set the selected index to 2 (which is Orange)
+lstFruits.SelectedIndex = 2
+
+\' Fix the error: get the selected item
+lblSelected.Text = lstFruits.___',
+                'expected_output' => 'Label: Orange',
+                'solution_code' => 'Dim lstFruits As ListBox
+Dim lblSelected As Label
+lstFruits.Items = "Apple,Banana,Orange,Mango"
+
+lstFruits.SelectedIndex = 2
+
+lblSelected.Text = lstFruits.SelectedItem',
+                'hints' => '👆 Imagine a vending machine with items lined up — when you select one, the screen shows what you picked! In VB.NET, the <strong>.SelectedItem</strong> property gives you the currently highlighted item from a ListBox. Use it to set the label\'s text!',
+                'validation_rules' => [
+                    'required_keywords' => ['SelectedItem']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Fruit Selector</div>
+                    <label style="color: #000; font-size: 11px;">lstFruits (ListBox):</label>
+                    <select id="preview-lst-arr4" size="4" style="width: 100px; padding: 5px; border: 1px solid #ccc;">
+                        <option value="Apple">Apple</option>
+                        <option value="Banana">Banana</option>
+                        <option value="Orange" selected>Orange</option>
+                        <option value="Mango">Mango</option>
+                    </select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="document.getElementById(\'preview-lbl-arr4\').innerText = document.getElementById(\'preview-lst-arr4\').value;">Get Selected</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblSelected:</label>
+                    <div class="gui-label" id="preview-lbl-arr4" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => 'arr5',
+                'title' => 'Days of the Week',
+                'description' => 'Declare an array of Days from Monday to Friday, loop through it and add to a ListBox.',
+                'starter_code' => 'Dim lstDays As ListBox
+Dim Days() As String = {
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+}
+
+\' Loop through the Days array and add to ListBox
+___',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstDays As ListBox
+Dim Days() As String = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"}
+
+For Each Day As String In Days
+    lstDays.Items.Add(Day)
+Next',
+                'hints' => '📅 You\'re a secretary adding each day of the work week to a schedule board. Use a <strong>For Each</strong> loop to go through each Day in the Days array, and <strong>lstDays.Items.Add(Day)</strong> to put it on the board. You\'ve got this!',
+                'validation_rules' => [
+                    'required_keywords' => ['lstDays.Items.Add']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Days</div>
+                    <label style="color: #000; font-size: 11px;">lstDays (ListBox):</label>
+                    <select id="preview-lst-arr5" size="5" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-arr5\'); s.innerHTML=\'\'; [\'Monday\',\'Tuesday\',\'Wednesday\',\'Thursday\',\'Friday\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ]
+        ]
+    ],
+    '1d_arrays' => [
+        'title' => 'One-Dimensional Arrays',
+        'difficulty' => 'Intermediate',
+        'description' => 'Learn to declare, initialize, and process single-sequence collections of data.',
+        'problems' => [
+            [
+                'id' => '1d_arr1',
+                'title' => 'Student Scores',
+                'description' => 'Declare an integer array of Scores {85, 90, 78, 95, 88} and use a For Each loop to print each score.',
+                'starter_code' => 'Dim lstScores As ListBox
+Dim Scores() As Integer = {___, ___, ___, ___, ___}
+
+\' Loop through the scores and add each to lstScores
+For Each Score As Integer ___ Scores
+    lstScores.Items.Add(Score)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstScores As ListBox
+Dim Scores() As Integer = {85, 90, 78, 95, 88}
+
+For Each Score As Integer In Scores
+    lstScores.Items.Add(Score)
+Next',
+                'hints' => '🏃 You\'re a coach recording your students\' test scores. Fill in the blanks with the five scores: 85, 90, 78, 95, 88. Then use the keyword <strong>In</strong> to tell the For Each loop to go through each score in the array. You\'re doing great — almost there!',
+                'validation_rules' => [
+                    'required_keywords' => ['For Each', 'In', 'lstScores.Items.Add']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Student Scores</div>
+                    <label style="color: #000; font-size: 11px;">lstScores (ListBox):</label>
+                    <select id="preview-lst-1d1" size="5" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-1d1\'); s.innerHTML=\'\'; [\'85\',\'90\',\'78\',\'95\',\'88\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => '1d_arr2',
+                'title' => 'Calculate Total Score',
+                'description' => 'Calculate the sum of the array {85, 90, 78, 95, 88} and display it in a label.',
+                'starter_code' => 'Dim lblTotal As Label
+Dim Scores() As Integer = {85, 90, 78, 95, 88}
+Dim Total As Integer = 0
+
+For Each Score As Integer In Scores
+    \' Add the current score to Total
+    ___ += Score
+Next
+
+lblTotal.Text = "Total = " & ___',
+                'expected_output' => 'Label: Total = 436',
+                'solution_code' => 'Dim lblTotal As Label
+Dim Scores() As Integer = {85, 90, 78, 95, 88}
+Dim Total As Integer = 0
+
+For Each Score As Integer In Scores
+    Total += Score
+Next
+
+lblTotal.Text = "Total = " & Total',
+                'hints' => '💰 Imagine you\'re a cashier counting money from multiple envelopes. Each time you open one, you add the amount to your running total. In code, <strong>Total += Score</strong> is shorthand for "add this Score to the Total." Use the same pattern, and then display the final Total in the label!',
+                'validation_rules' => [
+                    'required_keywords' => ['Total += Score']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Sum Calculator</div>
+                    <p style="color: #666; font-size: 11px; margin-bottom: 5px;">Scores: {85, 90, 78, 95, 88}</p>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-1d2\').innerText = \'Total = 436\';">Calculate</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblTotal:</label>
+                    <div class="gui-label" id="preview-lbl-1d2" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => '1d_arr3',
+                'title' => 'Search for a Name',
+                'description' => 'Given an array of students, write an If statement inside the loop to display "Student Found!" in a label when "Maria" is found.',
+                'starter_code' => 'Dim lblStatus As Label
+Dim Students() As String = {"John", "Maria", "Peter", "Anna"}
+
+For Each Student As String In Students
+    \' Fix the If statement condition
+    If ___ = "Maria" Then
+        lblStatus.Text = "Student Found!"
+    End If
+Next',
+                'expected_output' => 'Label: Student Found!',
+                'solution_code' => 'Dim lblStatus As Label
+Dim Students() As String = {"John", "Maria", "Peter", "Anna"}
+
+For Each Student As String In Students
+    If Student = "Maria" Then
+        lblStatus.Text = "Student Found!"
+    End If
+Next',
+                'hints' => '🔍 Imagine you\'re a teacher checking attendance by calling out each name. When you hear "Maria," you mark her as found! In the loop, compare the current <strong>Student</strong> variable to the name "Maria" using an If statement. Replace the blank with the loop variable!',
+                'validation_rules' => [
+                    'required_keywords' => ['If', 'Then', 'End If']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Student Search</div>
+                    <p style="color: #666; font-size: 11px; margin-bottom: 5px;">Searching for: "Maria"</p>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-1d3\').innerText = \'Student Found!\';">Search Array</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblStatus:</label>
+                    <div class="gui-label" id="preview-lbl-1d3" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => '1d_arr4',
+                'title' => 'Modify Array Elements',
+                'description' => 'Change the second element of the Fruits array to "Mango", then display the new value in a label.',
+                'starter_code' => 'Dim lblFruit As Label
+Dim Fruits() As String = {"Apple", "Banana", "Orange"}
+
+\' Change "Banana" (index 1) to "Mango"
+Fruits(___) = "Mango"
+
+lblFruit.Text = Fruits(1)',
+                'expected_output' => 'Label: Mango',
+                'solution_code' => 'Dim lblFruit As Label
+Dim Fruits() As String = {"Apple", "Banana", "Orange"}
+
+Fruits(1) = "Mango"
+
+lblFruit.Text = Fruits(1)',
+                'hints' => '🍎 Think of replacing a student\'s answer on a test. The second answer (index <strong>1</strong>) was wrong, so you erase it and write the correct one. Remember, arrays start counting at <strong>0</strong>, so the second element is at index 1!',
+                'validation_rules' => [
+                    'required_keywords' => ['Fruits(1)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Modify Array</div>
+                    <p style="color: #666; font-size: 11px; margin-bottom: 5px;">Index 1 = ?</p>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-1d4\').innerText = \'Mango\';">Modify & Get Index 1</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblFruit:</label>
+                    <div class="gui-label" id="preview-lbl-1d4" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => '1d_arr5',
+                'title' => 'Find the Largest Value',
+                'description' => 'Use a For loop to find the highest score in the array and display it.',
+                'starter_code' => 'Dim lblMax As Label
+Dim Scores() As Integer = {78, 95, 88, 91, 84}
+Dim Highest As Integer = Scores(0)
+
+\' Start the loop from index 1 to the end of the array
+For i As Integer = 1 To 4
+    If Scores(i) ___ Highest Then
+        Highest = Scores(i)
+    End If
+Next
+
+lblMax.Text = Highest',
+                'expected_output' => 'Label: 95',
+                'solution_code' => 'Dim lblMax As Label
+Dim Scores() As Integer = {78, 95, 88, 91, 84}
+Dim Highest As Integer = Scores(0)
+
+For i As Integer = 1 To 4
+    If Scores(i) > Highest Then
+        Highest = Scores(i)
+    End If
+Next
+
+lblMax.Text = Highest',
+                'hints' => '🏆 Imagine you\'re judging a talent show and looking for the highest score. You start by assuming the first contestant\'s score is the best. Then for each new score, you ask: "Is this one <strong>greater than</strong> the current highest?" Use the <strong>></strong> operator to make that comparison!',
+                'validation_rules' => [
+                    'required_keywords' => ['Highest', 'If', 'Then']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Highest Score Finder</div>
+                    <p style="color: #666; font-size: 11px; margin-bottom: 5px;">Scores: {78, 95, 88, 91, 84}</p>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-1d5\').innerText = \'95\';">Find Max</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblMax:</label>
+                    <div class="gui-label" id="preview-lbl-1d5" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ]
+        ]
+    ],
+    '2d_arrays' => [
+        'title' => 'Two-Dimensional Arrays',
+        'difficulty' => 'Advanced',
+        'description' => 'Learn to work with tabular data using matrices (rows and columns) and nested loops.',
+        'problems' => [
+            [
+                'id' => '2d_arr1',
+                'title' => 'Student Grades',
+                'description' => 'Declare a 3x3 2D array of Grades and use nested For loops to add them to a ListBox.',
+                'starter_code' => 'Dim lstGrades As ListBox
+Dim Grades(,) As Integer = {
+    {90, 85, 88},
+    {78, 92, 80},
+    {95, 89, 91}
+}
+
+\' Use nested loops to process rows and columns
+For i As Integer = ___ To 2
+    For j As Integer = ___ To 2
+        lstGrades.Items.Add(Grades(i, j))
+    Next
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstGrades As ListBox
+Dim Grades(,) As Integer = {
+    {90, 85, 88},
+    {78, 92, 80},
+    {95, 89, 91}
+}
+
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        lstGrades.Items.Add(Grades(i, j))
+    Next
+Next',
+                'hints' => '📊 Imagine a spreadsheet with 3 rows and 3 columns of grades. To visit every cell, you need two loops: one for rows and one for columns. Since there are 3 of each (indexed 0, 1, 2), both loops go from <strong>0 To 2</strong>. Fill in the starting index!',
+                'validation_rules' => [
+                    'required_keywords' => ['For', 'lstGrades.Items.Add']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Student Grades</div>
+                    <label style="color: #000; font-size: 11px;">lstGrades (ListBox):</label>
+                    <select id="preview-lst-2d1" size="9" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-2d1\'); s.innerHTML=\'\'; [90,85,88,78,92,80,95,89,91].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => '2d_arr2',
+                'title' => 'Multiplication Table',
+                'description' => 'Generate a 3x3 multiplication table and format each row into a string to display in a ListBox.',
+                'starter_code' => 'Dim lstTable As ListBox
+Dim Table(2, 2) As Integer
+
+\' Generate the table
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        Table(i, j) = (i + 1) * (j + 1)
+    Next
+Next
+
+\' Format and display the table
+For i As Integer = 0 To 2
+    Dim Row As String = ""
+    For j As Integer = 0 To 2
+        \' Append to the Row string with a space
+        Row &= Table(___, ___) & " "
+    Next
+    lstTable.Items.Add(Row)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstTable As ListBox
+Dim Table(2, 2) As Integer
+
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        Table(i, j) = (i + 1) * (j + 1)
+    Next
+Next
+
+For i As Integer = 0 To 2
+    Dim Row As String = ""
+    For j As Integer = 0 To 2
+        Row &= Table(i, j) & " "
+    Next
+    lstTable.Items.Add(Row)
+Next',
+                'hints' => '📝 Imagine reading a grid of numbers row by row and writing each value down. To get the value at a specific row and column, you use <strong>Table(i, j)</strong> where <strong>i</strong> is the row and <strong>j</strong> is the column. Replace the blanks with these loop variables!',
+                'validation_rules' => [
+                    'required_keywords' => ['Table(i, j)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Multiplication Table</div>
+                    <label style="color: #000; font-size: 11px;">lstTable (ListBox):</label>
+                    <select id="preview-lst-2d2" size="3" style="width: 150px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-2d2\'); s.innerHTML=\'\'; [\'1 2 3 \', \'2 4 6 \', \'3 6 9 \'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => '2d_arr3',
+                'title' => 'Employee Salary Table',
+                'description' => 'Extract ranges from a Salary table where column 0 is the minimum and column 1 is the maximum salary.',
+                'starter_code' => 'Dim lstSalary As ListBox
+Dim Salary(,) As Integer = {
+    {15000, 17000},
+    {18000, 20000},
+    {22000, 25000}
+}
+
+For i As Integer = 0 To 2
+    \' Complete the string concatenation
+    Dim entry As String = "Employee " & (i + 1) & ": " & Salary(i, ___) & " - " & Salary(i, ___)
+    lstSalary.Items.Add(entry)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstSalary As ListBox
+Dim Salary(,) As Integer = {
+    {15000, 17000},
+    {18000, 20000},
+    {22000, 25000}
+}
+
+For i As Integer = 0 To 2
+    Dim entry As String = "Employee " & (i + 1) & ": " & Salary(i, 0) & " - " & Salary(i, 1)
+    lstSalary.Items.Add(entry)
+Next',
+                'hints' => '💼 Think of an employee table where each row has two columns: minimum salary (column <strong>0</strong>) and maximum salary (column <strong>1</strong>). Use <strong>Salary(i, 0)</strong> for the minimum and <strong>Salary(i, 1)</strong> for the maximum. Fill in the column indexes!',
+                'validation_rules' => [
+                    'required_keywords' => ['Salary(i, 0)', 'Salary(i, 1)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Employee Salary</div>
+                    <label style="color: #000; font-size: 11px;">lstSalary (ListBox):</label>
+                    <select id="preview-lst-2d3" size="3" style="width: 200px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-2d3\'); s.innerHTML=\'\'; [\'Employee 1: 15000 - 17000\',\'Employee 2: 18000 - 20000\',\'Employee 3: 22000 - 25000\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => '2d_arr4',
+                'title' => 'Total of All Elements',
+                'description' => 'Calculate the sum of all elements in a 3x3 matrix and display it in a label.',
+                'starter_code' => 'Dim lblTotal As Label
+Dim Scores(,) As Integer = {
+    {85, 90, 88},
+    {78, 92, 81},
+    {95, 89, 87}
+}
+Dim Total As Integer = 0
+
+\' Fix the nested loops
+For i As Integer = 0 To 2
+    For j As Integer = 0 To ___
+        Total += Scores(i, j)
+    Next
+Next
+
+lblTotal.Text = "Total = " & Total',
+                'expected_output' => 'Label: Total = 785',
+                'solution_code' => 'Dim lblTotal As Label
+Dim Scores(,) As Integer = {
+    {85, 90, 88},
+    {78, 92, 81},
+    {95, 89, 87}
+}
+Dim Total As Integer = 0
+
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        Total += Scores(i, j)
+    Next
+Next
+
+lblTotal.Text = "Total = " & Total',
+                'hints' => '🧮 Think of adding up every number on a 3×3 bingo card. You visit each row and each column, adding the value to a running total. Since it\'s a 3×3 grid, both the row loop and the column loop go from 0 To <strong>2</strong>. Fill in the upper bound!',
+                'validation_rules' => [
+                    'required_keywords' => ['Total += Scores(i, j)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Matrix Sum</div>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-2d4\').innerText = \'Total = 785\';">Calculate Sum</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblTotal:</label>
+                    <div class="gui-label" id="preview-lbl-2d4" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ],
+            [
+                'id' => '2d_arr5',
+                'title' => 'Highest Value in Matrix',
+                'description' => 'Find the highest value in a 2D array and display it.',
+                'starter_code' => 'Dim lblHighest As Label
+Dim Scores(,) As Integer = {
+    {85, 90, 88},
+    {78, 92, 81},
+    {95, 89, 87}
+}
+Dim Highest As Integer = Scores(0, 0)
+
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        \' Compare the current element to the highest found so far
+        If Scores(i, j) ___ Highest Then
+            Highest = Scores(i, j)
+        End If
+    Next
+Next
+
+lblHighest.Text = Highest',
+                'expected_output' => 'Label: 95',
+                'solution_code' => 'Dim lblHighest As Label
+Dim Scores(,) As Integer = {
+    {85, 90, 88},
+    {78, 92, 81},
+    {95, 89, 87}
+}
+Dim Highest As Integer = Scores(0, 0)
+
+For i As Integer = 0 To 2
+    For j As Integer = 0 To 2
+        If Scores(i, j) > Highest Then
+            Highest = Scores(i, j)
+        End If
+    Next
+Next
+
+lblHighest.Text = Highest',
+                'hints' => '🥇 Imagine you\'re searching for the best score on a test with 9 questions arranged in a grid. Start by assuming the first one is the best, then compare each cell. If the current value is <strong>greater than</strong> the highest so far, update it! Use the <strong>></strong> operator.',
+                'validation_rules' => [
+                    'required_keywords' => ['If', 'Then', 'Highest = Scores(i, j)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Max Value</div>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-2d5\').innerText = \'95\';">Find Highest</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblHighest:</label>
+                    <div class="gui-label" id="preview-lbl-2d5" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
+                </div>'
+            ]
+        ]
+    ],
+    'dynamic_arrays' => [
+        'title' => 'Static vs Dynamic Arrays',
+        'difficulty' => 'Intermediate',
+        'description' => 'Learn the difference between fixed-size static arrays and resizable dynamic arrays using ReDim and ReDim Preserve.',
+        'problems' => [
+            [
+                'id' => 'dyn_arr1',
+                'title' => 'Static Array',
+                'description' => 'Declare a static array of Colors with a fixed size of 3 elements (index 0 to 2) and assign values to it.',
+                'starter_code' => 'Dim lstColors As ListBox
+\' Declare a static array with highest index 2
+Dim Colors(___) As String
+
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstColors As ListBox
+Dim Colors(2) As String
+
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'hints' => '🧱 Imagine buying a bookshelf with exactly 3 shelves — no more, no less. That\'s a <strong>static array</strong>! You declare its size upfront by putting the highest index (<strong>2</strong>) inside the parentheses. Since indexes start at 0, index 2 means 3 slots total.',
+                'validation_rules' => [
+                    'required_keywords' => ['Dim Colors(2) As String']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Static Array</div>
+                    <label style="color: #000; font-size: 11px;">lstColors (ListBox):</label>
+                    <select id="preview-lst-dyn1" size="3" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-dyn1\'); s.innerHTML=\'\'; [\'Red\',\'Blue\',\'Green\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => 'dyn_arr2',
+                'title' => 'Dynamic Array (ReDim)',
+                'description' => 'Declare a dynamic array and allocate memory for 3 elements using ReDim.',
+                'starter_code' => 'Dim lstColors As ListBox
+\' Declare a dynamic array (empty parentheses)
+Dim Colors() As String
+
+\' Allocate memory for 3 elements (index 0 to 2)
+___ Colors(2)
+
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstColors As ListBox
+Dim Colors() As String
+
+ReDim Colors(2)
+
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'hints' => '📦 Imagine you have an empty moving box and you need to decide how much to put in it later. A <strong>dynamic array</strong> starts empty, and you use <strong>ReDim</strong> to allocate space when you\'re ready. Think of ReDim as expanding or shrinking the box. Use it before assigning values!',
+                'validation_rules' => [
+                    'required_keywords' => ['ReDim', 'Colors(2)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Dynamic Array</div>
+                    <label style="color: #000; font-size: 11px;">lstColors (ListBox):</label>
+                    <select id="preview-lst-dyn2" size="3" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-dyn2\'); s.innerHTML=\'\'; [\'Red\',\'Blue\',\'Green\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => 'dyn_arr3',
+                'title' => 'ReDim Preserve',
+                'description' => 'Resize an existing dynamic array to hold 5 elements (up to index 4) without losing the existing colors.',
+                'starter_code' => 'Dim lstColors As ListBox
+Dim Colors() As String
+
+ReDim Colors(2)
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+\' Resize the array while preserving the existing data
+___ ___ Colors(4)
+
+Colors(3) = "Yellow"
+Colors(4) = "Black"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'expected_output' => 'Label: Done',
+                'solution_code' => 'Dim lstColors As ListBox
+Dim Colors() As String
+
+ReDim Colors(2)
+Colors(0) = "Red"
+Colors(1) = "Blue"
+Colors(2) = "Green"
+
+ReDim Preserve Colors(4)
+
+Colors(3) = "Yellow"
+Colors(4) = "Black"
+
+For Each Color As String In Colors
+    lstColors.Items.Add(Color)
+Next',
+                'hints' => '📦➕ Imagine you packed 3 books in a box and now need room for 2 more. If you just get a new box, you lose the old books! <strong>ReDim Preserve</strong> is like expanding the box while keeping everything inside. Use both keywords together to resize without losing data!',
+                'validation_rules' => [
+                    'required_keywords' => ['ReDim Preserve', 'Colors(4)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Preserving Data</div>
+                    <label style="color: #000; font-size: 11px;">lstColors (ListBox):</label>
+                    <select id="preview-lst-dyn3" size="5" style="width: 100px; padding: 5px; border: 1px solid #ccc;"></select>
+                    <button class="gui-button" style="margin-top: 10px; display:block;" onclick="var s=document.getElementById(\'preview-lst-dyn3\'); s.innerHTML=\'\'; [\'Red\',\'Blue\',\'Green\', \'Yellow\', \'Black\'].forEach(f=>s.innerHTML+=\'<option>\'+f+\'</option>\');">Run Code</button>
+                </div>'
+            ],
+            [
+                'id' => 'dyn_arr4',
+                'title' => 'Data Loss without Preserve',
+                'description' => 'What happens if you use ReDim without Preserve? Simulate this by replacing Preserve with ReDim only.',
+                'starter_code' => 'Dim lblOutput As Label
+Dim Numbers() As Integer
+
+ReDim Numbers(2)
+Numbers(0) = 10
+Numbers(1) = 20
+Numbers(2) = 30
+
+\' Resize WITHOUT Preserve to 5 elements (index 5)
+___ Numbers(5)
+
+\' Print the first element, which has been reset!
+lblOutput.Text = Numbers(0)',
+                'expected_output' => 'Label: 0',
+                'solution_code' => 'Dim lblOutput As Label
+Dim Numbers() As Integer
+
+ReDim Numbers(2)
+Numbers(0) = 10
+Numbers(1) = 20
+Numbers(2) = 30
+
+ReDim Numbers(5)
+
+lblOutput.Text = Numbers(0)',
+                'hints' => '⚠️ Fill in the blank with <strong>ReDim</strong> to resize the array to 5 elements without Preserve. Notice how omitting Preserve resets all existing elements back to 0!',
+                'validation_rules' => [
+                    'required_keywords' => ['ReDim Numbers(5)']
+                ],
+                'gui_preview' => '<div class="gui-form">
+                    <div class="gui-form-title">Data Loss Demo</div>
+                    <button class="gui-button" onclick="document.getElementById(\'preview-lbl-dyn4\').innerText = \'0\';">Run Code</button>
+                    <label style="color: #000; font-size: 11px; margin-top: 10px;">lblOutput (Index 0 is erased):</label>
+                    <div class="gui-label" id="preview-lbl-dyn4" style="min-height: 20px; background: #fff; border: 1px solid #ccc; padding: 5px;"></div>
                 </div>'
             ]
         ]
@@ -1146,6 +1887,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             exit;
         }
 
+        } elseif ($action === 'execute_gui_event') {
+        $code = isset($_POST['code']) ? (string) $_POST['code'] : '';
+        $event = isset($_POST['event']) ? (string) $_POST['event'] : '';
+        $stateJson = isset($_POST['state']) ? (string) $_POST['state'] : '{}';
+        $guiState = json_decode($stateJson, true);
+        
+        try {
+            // Modify code to run only the specific event
+            // Remove any global XYZ_Click() calls
+            $modifiedCode = preg_replace('/^[a-zA-Z_]\w*_Click\s*\(\s*\)/m', '', $code);
+            // Add the target event call
+            $modifiedCode .= "\n" . $event . "()";
+            
+            // Execute with injected state
+            $output = executeSimulation($modifiedCode, $guiState);
+            
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'output' => $output]);
+        } catch (Throwable $e) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        }
+        exit;
+
     } elseif ($action === 'validate_code') {
         $topic = isset($_POST['topic']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['topic']) : '';
         $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
@@ -1183,6 +1948,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             echo json_encode(['ok' => false, 'message' => 'Save failed: ' . $e->getMessage()]);
             exit;
         }
+    } elseif ($action === 'reset_code') {
+        $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
+        header('Content-Type: application/json');
+        
+        if ($problem_id === '') {
+            echo json_encode(['ok' => false, 'message' => 'Missing problem_id']);
+            exit;
+        }
+        
+        try {
+            if (isset($conn)) {
+                $del = $conn->prepare('DELETE FROM vbnet_simulations WHERE student_id = ? AND problem_id = ?');
+                if ($del) {
+                    $del->bind_param('is', $student_id, $problem_id);
+                    $ok = $del->execute();
+                    $del->close();
+                    echo json_encode(['ok' => $ok]);
+                    exit;
+                }
+            }
+            echo json_encode(['ok' => false, 'message' => 'Database unavailable']);
+            exit;
+        } catch (Exception $e) {
+            echo json_encode(['ok' => false, 'message' => 'Reset failed: ' . $e->getMessage()]);
+            exit;
+        }
     }
 }
 
@@ -1208,40 +1999,109 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
         return ['success' => false, 'output' => '', 'expected' => '', 'message' => 'Problem not found'];
     }
     
+    $expectedOutput = $problem['expected_output'] ?? '';
+    
     try {
-        $output = executeSimulation($code);
+        // ── Step 1: Validate code structure (keywords, variables, conditions) ──
         $validation = validateCodeAgainstRules($code, $problem);
-        
         if (!$validation['success']) {
             return [
                 'success' => false,
-                'output' => $output,
-                'expected' => $problem['expected_output'],
+                'output' => '',
+                'expected' => $expectedOutput,
                 'message' => $validation['message']
             ];
         }
         
-        // If code structure is valid and executes without error, it's correct
-        // Don't strictly compare output values since students can use different strings/numbers
+        // ── Step 2: Execute the code through the simulation engine ──
+        // This catches syntax errors, undeclared variables, type mismatches, etc.
+        $output = executeSimulation($code);
         $cleanOutput = cleanOutputForComparison($output);
         
-        // Check if there's actual output (not empty)
-        $hasOutput = !empty(trim($cleanOutput));
+        // ── Step 3: Compare actual output to expected output ──
+        $isGuiProblem = (stripos($expectedOutput, 'Label:') === 0);
+        $isListDoneProblem = ($expectedOutput === 'Label: Done');
         
+        // For "Label: Done" (array-to-ListBox): just needs to run without error + keywords
+        if ($isListDoneProblem) {
+            return [
+                'success' => true,
+                'output' => $cleanOutput ?: 'Code executed successfully.',
+                'expected' => $expectedOutput,
+                'message' => '✓ Correct! Your code runs without errors and uses the correct syntax!'
+            ];
+        }
+        
+        // Normalize outputs for comparison
+        $normalizedActual = normalizeOutputForComparison($cleanOutput);
+        $normalizedExpected = normalizeOutputForComparison($expectedOutput);
+        
+        if ($isGuiProblem) {
+            // GUI problems: extract "Label: xxx" from output
+            $labelOutput = '';
+            foreach (explode("\n", $cleanOutput) as $line) {
+                $line = trim($line);
+                if (stripos($line, 'Label:') === 0) {
+                    $labelOutput = $line;
+                }
+            }
+            $normalizedActual = normalizeOutputForComparison($labelOutput);
+            
+            if ($normalizedActual !== $normalizedExpected) {
+                return [
+                    'success' => false,
+                    'output' => $cleanOutput,
+                    'expected' => $expectedOutput,
+                    'message' => "✗ Output mismatch! Your label shows \"" . trim($labelOutput) . "\" but expected \"" . trim($expectedOutput) . "\". Check your logic and try again!"
+                ];
+            }
+        } else {
+            // Console problems: compare output directly
+            if ($normalizedActual !== $normalizedExpected) {
+                return [
+                    'success' => false,
+                    'output' => $cleanOutput,
+                    'expected' => $expectedOutput,
+                    'message' => "✗ Almost there! Your code output doesn't match what's expected. Compare your output carefully and try again!"
+                ];
+            }
+        }
+        
+        // ── Step 4: Everything passed! ──
         return [
             'success' => true,
             'output' => $output,
-            'expected' => $problem['expected_output'],
-            'message' => '✓ Correct! Your code structure and logic are valid!'
+            'expected' => $expectedOutput,
+            'message' => '✓ Correct! Your code produces the right output!'
         ];
     } catch (Throwable $e) {
         return [
             'success' => false,
             'output' => '',
-            'expected' => $problem['expected_output'],
-            'message' => 'Error: ' . $e->getMessage()
+            'expected' => $expectedOutput,
+            'message' => '⚠ ' . $e->getMessage()
         ];
     }
+}
+
+/**
+ * Normalize output string for comparison (trim, lowercase, collapse whitespace)
+ */
+function normalizeOutputForComparison($str) {
+    $str = trim($str);
+    $lines = explode("\n", $str);
+    $filtered = [];
+    foreach ($lines as $line) {
+        $t = trim($line);
+        if ($t !== '' && stripos($t, 'GUI_STATE:') !== 0) {
+            $filtered[] = $t;
+        }
+    }
+    $str = implode("\n", $filtered);
+    $str = preg_replace('/[ \t]+/', ' ', $str);
+    $str = str_replace(["\r\n", "\r"], "\n", $str);
+    $lines = array_map('trim', explode("\n", $str));
+    return strtolower(implode("\n", $lines));
 }
 
 /**
@@ -1324,13 +2184,28 @@ function validateCodeAgainstRules($code, $problem) {
     // Check for required variables
     if (isset($problem['validation_rules']['required_variables'])) {
         foreach ($problem['validation_rules']['required_variables'] as $variable) {
-            if (!preg_match('/\bDim\s+' . $variable . '\s+As/i', $code)) {
+            if (!preg_match('/\bDim\s+' . preg_quote($variable, '/') . '(?:\s*\([^\)]*\))?\s+As/i', $code)) {
                 return [
                     'success' => false,
                     'message' => "Missing required variable declaration: '$variable'. Use 'Dim $variable As [Type]' to declare it."
                 ];
             }
         }
+    
+    // Check for required variable types
+    if (isset($problem['validation_rules']['required_types'])) {
+        foreach ($problem['validation_rules']['required_types'] as $varName => $expectedType) {
+            $pattern = '/\bDim\s+' . preg_quote($varName, '/') . '(?:\s*\([^\)]*\))?\s+As\s+(\w+)/i';
+            if (preg_match($pattern, $code, $typeMatch)) {
+                if (strtolower($typeMatch[1]) !== strtolower($expectedType)) {
+                    return [
+                        'success' => false,
+                        'message' => "Variable '$varName' should be declared as '$expectedType', but you used '{$typeMatch[1]}'. Check the data type!"
+                    ];
+                }
+            }
+        }
+    }
     }
     
     // Check for required conditions in if statements
@@ -1393,15 +2268,78 @@ function normalizeOutput($output) {
 /**
  * Simple VB.NET simulation engine with strict type checking and block validation
  */
-function executeSimulation($code) {
+
+/**
+ * Array literal & multiline preprocessing helpers
+ */
+function parseArrayLiteral($expr, $type) {
+    $expr = trim($expr);
+    if (substr($expr, 0, 1) !== '{' || substr($expr, -1) !== '}') {
+        throw new Exception("Invalid array literal: $expr");
+    }
+    $items = splitTopLevelItems(substr($expr, 1, -1));
+    $result = [];
+    foreach ($items as $item) {
+        $item = trim($item);
+        if ($item === '') continue;
+        $result[] = (substr($item, 0, 1) === '{') ? parseArrayLiteral($item, $type) : parseLiteralValue($item, $type);
+    }
+    return $result;
+}
+
+function splitTopLevelItems($str) {
+    $items = []; $depth = 0; $inString = false; $current = '';
+    for ($i = 0; $i < strlen($str); $i++) {
+        $ch = $str[$i];
+        if ($ch === '"') { $inString = !$inString; $current .= $ch; continue; }
+        if (!$inString) {
+            if ($ch === '{') $depth++;
+            if ($ch === '}') $depth--;
+            if ($ch === ',' && $depth === 0) { $items[] = $current; $current = ''; continue; }
+        }
+        $current .= $ch;
+    }
+    if (trim($current) !== '') $items[] = $current;
+    return $items;
+}
+
+function parseLiteralValue($item, $type) {
+    $item = trim($item);
+    if (substr($item, 0, 1) === '"' && substr($item, -1) === '"') return substr($item, 1, -1);
+    if (strtolower($item) === 'true') return true;
+    if (strtolower($item) === 'false') return false;
+    if (is_numeric($item)) return (strtolower($type) === 'double') ? floatval($item) : intval($item);
+    return $item;
+}
+
+function preprocessMultilineStatements($lines) {
+    $result = []; $buffer = null; $depth = 0;
+    foreach ($lines as $line) {
+        if ($buffer === null) {
+            $open = substr_count($line, '{'); $close = substr_count($line, '}');
+            if ($open > $close) { $buffer = $line; $depth = $open - $close; $result[] = ''; continue; }
+            $result[] = $line;
+        } else {
+            $buffer .= ' ' . trim($line);
+            $depth += substr_count($line, '{') - substr_count($line, '}');
+            if ($depth <= 0) { $result[count($result) - 1] = $buffer; $buffer = null; $depth = 0; }
+            else { $result[] = ''; }
+        }
+    }
+    if ($buffer !== null) $result[count($result) - 1] = $buffer;
+    return $result;
+}
+function executeSimulation($code, $injectedState = null) {
     $output = [];
     $variables = [];
     $variableTypes = [];
     $guiComponents = []; // Store GUI components
     
+    $lines = preprocessMultilineStatements(explode("\n", $code));
+    
     // We wrap the code parsing into a recursive function to properly handle all nesting and blocks
     try {
-        parseBlock(explode("\n", $code), 0, count(explode("\n", $code)), $variables, $variableTypes, $guiComponents, $output, 1);
+        parseBlock($lines, 0, count($lines), $variables, $variableTypes, $guiComponents, $output, 1, true, $injectedState);
     } catch (Exception $e) {
         throw $e;
     }
@@ -1435,7 +2373,7 @@ function executeSimulation($code) {
 /**
  * Parses and executes a block of code lines
  */
-function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes, &$guiComponents, &$output, $startLineNumber, $isExecuting = true) {
+function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes, &$guiComponents, &$output, $startLineNumber, $isExecuting = true, $injectedState = null) {
     $i = $startIndex;
     
     while ($i < $endIndex) {
@@ -1453,7 +2391,14 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 $varName = $matches[1];
                 $varType = $matches[2];
-                $variables[$varName] = createGUIComponent($varType);
+                                $variables[$varName] = createGUIComponent($varType);
+                
+                // INJECT FRONTEND STATE IF PROVIDED
+                if ($injectedState && isset($injectedState[$varName])) {
+                    foreach ($injectedState[$varName] as $k => $v) {
+                        $variables[$varName][$k] = $v;
+                    }
+                }
                 $variableTypes[$varName] = strtolower($varType);
                 $guiComponents[$varName] = $varType;
             }
@@ -1462,13 +2407,53 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
         }
         
         // GUI property assignments
-        if (preg_match('/^\s*(\w+)\.(Text|Checked|Items|SelectedItem)\s*=\s*(.+)/i', $line, $matches)) {
+        if (preg_match('/^\s*(\w+)\.(Text|Checked|Items|SelectedItem|SelectedIndex|Value|Enabled)\s*=\s*(.+)/i', $line, $matches)) {
             if ($isExecuting) {
                 $componentName = $matches[1];
                 $property = $matches[2];
                 $value = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
-                if (isset($guiComponents[$componentName])) {
-                    $variables[$componentName][$property] = $value;
+                
+                // Ensure component array exists
+                if (!isset($variables[$componentName]) || !is_array($variables[$componentName])) {
+                    $variables[$componentName] = [];
+                    $guiComponents[$componentName] = 'Unknown';
+                }
+                
+                $variables[$componentName][$property] = $value;
+                
+                // Auto-update SelectedItem if SelectedIndex is set
+                if (strtolower($property) === 'selectedindex') {
+                    $items = isset($variables[$componentName]['Items']) ? explode(',', $variables[$componentName]['Items']) : [];
+                    $idx = intval($value);
+                    if ($idx >= 0 && $idx < count($items)) {
+                        $variables[$componentName]['SelectedItem'] = trim($items[$idx]);
+                    }
+                }
+                
+                // Track label outputs for validation
+                if (strtolower($property) === 'text' && stripos($componentName, 'lbl') !== false) {
+                    $output[] = "Label: " . strval($value);
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // GUI method calls (.Items.Add)
+        if (preg_match('/^\s*(\w+)\.Items\.Add\s*\((.*)\)\s*$/i', $line, $matches)) {
+            if ($isExecuting) {
+                $componentName = $matches[1];
+                $value = evaluateSimulation($matches[2], $variables, $variableTypes, $lineNumber);
+                
+                if (!isset($variables[$componentName]) || !is_array($variables[$componentName])) {
+                    $variables[$componentName] = [];
+                    $guiComponents[$componentName] = 'Unknown';
+                }
+                
+                if (!isset($variables[$componentName]['Items']) || $variables[$componentName]['Items'] === '') {
+                    $variables[$componentName]['Items'] = strval($value);
+                } else {
+                    $variables[$componentName]['Items'] .= ',' . strval($value);
                 }
             }
             $i++;
@@ -1517,15 +2502,167 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 $subName = $matches[1];
                 if (isset($variables[$subName]) && is_array($variables[$subName]) && $variables[$subName]['type'] === 'subroutine') {
-                    parseBlock($lines, $variables[$subName]['startIndex'] + 1, $variables[$subName]['endIndex'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    parseBlock($lines, $variables[$subName]['startIndex'] + 1, $variables[$subName]['endIndex'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
                 }
             }
             $i++;
             continue;
         }
         
+        // Array declaration (e.g. Dim Colors(2) As String, Dim Fruits() As String = {"Apple", "Banana"}, Dim Table(2, 2) As Integer)
+        if (preg_match('/^\s*Dim\s+(\w+)\s*\(([\d,\s]*)\)\s+As\s+(\w+)(?:\s*=\s*(.+))?$/is', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1];
+                $dimsSpec = trim($matches[2]);
+                $varType = strtolower(trim($matches[3]));
+                $initExpr = isset($matches[4]) ? trim($matches[4]) : null;
+                if ($initExpr !== null && substr($initExpr, 0, 1) === '{') {
+                    $arrayValue = parseArrayLiteral($initExpr, $varType);
+                } else {
+                    $dimParts = $dimsSpec === '' ? [] : array_map('trim', explode(',', $dimsSpec));
+                    if (count($dimParts) <= 1) {
+                        $size = ($dimParts && $dimParts[0] !== '') ? intval($dimParts[0]) + 1 : 0;
+                        $arrayValue = array_fill(0, $size, getDefaultValue($varType));
+                    } else {
+                        $rows = intval($dimParts[0]) + 1; $cols = intval($dimParts[1]) + 1;
+                        $arrayValue = [];
+                        for ($r = 0; $r < $rows; $r++) $arrayValue[$r] = array_fill(0, $cols, getDefaultValue($varType));
+                    }
+                }
+                $variables[$varName] = $arrayValue;
+                $variableTypes[$varName] = 'array_' . $varType;
+            }
+            $i++;
+            continue;
+        }
+        
+        // ReDim / ReDim Preserve
+        if (preg_match('/^\s*ReDim\s+(Preserve\s+)?(\w+)\s*\(([^)]*)\)\s*$/i', $line, $matches)) {
+            if ($isExecuting) {
+                $preserve = !empty($matches[1]);
+                $varName = $matches[2];
+                $dimParts = trim($matches[3]) === '' ? [] : array_map('trim', explode(',', $matches[3]));
+                $type = (isset($variableTypes[$varName]) && strpos($variableTypes[$varName], 'array_') === 0)
+                    ? substr($variableTypes[$varName], 6) : 'string';
+                if (count($dimParts) <= 1) {
+                    $newSize = ($dimParts && $dimParts[0] !== '') ? intval(evaluateSimulation($dimParts[0], $variables, $variableTypes, $lineNumber)) + 1 : 0;
+                    $old = ($preserve && isset($variables[$varName]) && is_array($variables[$varName])) ? $variables[$varName] : [];
+                    $new = array_fill(0, $newSize, getDefaultValue($type));
+                    for ($k = 0; $k < min($newSize, count($old)); $k++) $new[$k] = $old[$k];
+                    $variables[$varName] = $new;
+                } else {
+                    $rows = intval(evaluateSimulation($dimParts[0], $variables, $variableTypes, $lineNumber)) + 1;
+                    $cols = intval(evaluateSimulation($dimParts[1], $variables, $variableTypes, $lineNumber)) + 1;
+                    $new = [];
+                    for ($r = 0; $r < $rows; $r++) $new[$r] = array_fill(0, $cols, getDefaultValue($type));
+                    $variables[$varName] = $new;
+                }
+                $variableTypes[$varName] = 'array_' . $type;
+            }
+            $i++;
+            continue;
+        }
+        
+        // Array element assignment: Name(idx) = value / Name(i,j) = value
+        if (preg_match('/^\s*(\w+)\s*\(([^)]+)\)\s*=\s*(.+)$/i', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1];
+                if (!isset($variables[$varName]) || !is_array($variables[$varName])) {
+                    throw new Exception("Line $lineNumber: '$varName' is not an array.");
+                }
+                $indices = array_map('trim', explode(',', $matches[2]));
+                $value = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
+                $idx1 = intval(evaluateSimulation($indices[0], $variables, $variableTypes, $lineNumber));
+                if (count($indices) === 1) { 
+                    $variables[$varName][$idx1] = $value; 
+                } else {
+                    $idx2 = intval(evaluateSimulation($indices[1], $variables, $variableTypes, $lineNumber));
+                    $variables[$varName][$idx1][$idx2] = $value;
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // For Each loop
+        if (preg_match('/^\s*For\s+Each\s+(\w+)\s+As\s+(\w+)\s+In\s+(\w+)\s*$/i', $line, $matches)) {
+            $forStartLine = $lineNumber;
+            $loopVar = $matches[1]; 
+            $loopVarType = strtolower($matches[2]); 
+            $arrName = $matches[3];
+            $i++; 
+            $loopBodyEnd = -1; 
+            $depth = 1; 
+            $bodyStartIndex = $i;
+            
+            while ($i < $endIndex) {
+                $loopLine = trim($lines[$i]);
+                if (preg_match('/^\s*For\s+/i', $loopLine)) {
+                    $depth++;
+                } elseif (preg_match('/^\s*Next\b/i', $loopLine)) {
+                    $depth--;
+                    if ($depth === 0) {
+                        $loopBodyEnd = $i;
+                        break;
+                    }
+                }
+                $i++;
+            }
+            
+            if ($loopBodyEnd === -1) {
+                throw new Exception("Syntax Error: Missing 'Next' for 'For Each' starting at line $forStartLine");
+            }
+            
+            if ($isExecuting) {
+                if (!isset($variables[$arrName]) || !is_array($variables[$arrName])) {
+                    throw new Exception("Line $lineNumber: '$arrName' is not an array or collection.");
+                }
+                $origVal = $variables[$loopVar] ?? null; 
+                $origType = $variableTypes[$loopVar] ?? null;
+                $variableTypes[$loopVar] = $loopVarType;
+                
+                foreach ($variables[$arrName] as $item) {
+                    $variables[$loopVar] = $item;
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
+                }
+                
+                if ($origVal !== null) {
+                    $variables[$loopVar] = $origVal;
+                    $variableTypes[$loopVar] = $origType;
+                } else {
+                    unset($variables[$loopVar]);
+                    unset($variableTypes[$loopVar]);
+                }
+            }
+            $i++;
+            continue;
+        }
+        
+        // Compound assignment: += -= *= /= &=
+        if (preg_match('/^\s*(\w+)\s*(\+=|-=|\*=|\/=|&=)\s*(.+)$/i', $line, $matches)) {
+            if ($isExecuting) {
+                $varName = $matches[1]; 
+                $op = substr($matches[2], 0, 1);
+                $rhs = evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber);
+                if (!isset($variableTypes[$varName])) {
+                    throw new Exception("Line $lineNumber: Variable '$varName' is not declared.");
+                }
+                $current = $variables[$varName] ?? getDefaultValue($variableTypes[$varName]);
+                switch ($op) {
+                    case '+': $newVal = (is_string($current) || is_string($rhs)) ? $current . $rhs : $current + $rhs; break;
+                    case '-': $newVal = $current - $rhs; break;
+                    case '*': $newVal = $current * $rhs; break;
+                    case '/': $newVal = $current / $rhs; break;
+                    default:  $newVal = strval($current) . strval($rhs); // '&='
+                }
+                $variables[$varName] = $newVal;
+            }
+            $i++;
+            continue;
+        }
+        
         // Variable declaration
-        if (preg_match('/^\s*Dim\s+(\w+)\s+As\s+(\w+)(?:\s*=\s*(.+))?/i', $line, $matches)) {
+        if (preg_match('/^\s*Dim\s+(\w+)(?:\(\))?\s+As\s+(\w+)(?:\s*=\s*(.+))?/i', $line, $matches)) {
             if ($isExecuting) {
                 $varName = $matches[1];
                 $varType = strtolower(trim($matches[2]));
@@ -1578,12 +2715,16 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
         }
         
         // For loops (with optional Step)
-        if (preg_match('/For\s+(\w+)\s+As\s+Integer\s*=\s*(\d+)\s+To\s+(\d+)(?:\s+Step\s+(\d+))?/i', $line, $matches)) {
+        if (preg_match('/^\s*For\s+(\w+)(?:\s+As\s+Integer)?\s*=\s*(.+?)\s+To\s+(.+?)(?:\s+Step\s+(.+?))?$/i', $line, $matches)) {
             $forStartLine = $lineNumber;
             $loopVar = $matches[1];
-            $start = intval($matches[2]);
-            $end = intval($matches[3]);
-            $step = isset($matches[4]) ? intval($matches[4]) : 1;
+            // If the start or end ends with a comment, strip it
+            $startExpr = explode("'", $matches[2])[0];
+            $endExpr = explode("'", $matches[3])[0];
+            
+            $start = intval(evaluateSimulation($startExpr, $variables, $variableTypes, $lineNumber));
+            $end = intval(evaluateSimulation($endExpr, $variables, $variableTypes, $lineNumber));
+            $step = isset($matches[4]) ? intval(evaluateSimulation(explode("'", $matches[4])[0], $variables, $variableTypes, $lineNumber)) : 1;
             
             $i++;
             $loopBodyEnd = -1;
@@ -1615,7 +2756,7 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
                 
                 for ($j = $start; $j <= $end; $j += $step) {
                     $variables[$loopVar] = $j;
-                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
                 }
                 
                 if ($originalValue !== null) {
@@ -1661,7 +2802,7 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 $loopCount = 0;
                 while (evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber)) {
-                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
                     $loopCount++;
                     if ($loopCount > 1000) {
                         throw new Exception("Infinite loop detected.");
@@ -1703,7 +2844,7 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 $loopCount = 0;
                 do {
-                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                    parseBlock($lines, $bodyStartIndex, $loopBodyEnd, $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
                     $loopCount++;
                     if ($loopCount > 1000) {
                         throw new Exception("Infinite loop detected.");
@@ -1777,7 +2918,7 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 foreach ($blocks as $block) {
                     if ($block['exec']) {
-                        parseBlock($lines, $block['start'], $block['end'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber);
+                        parseBlock($lines, $block['start'], $block['end'], $variables, $variableTypes, $guiComponents, $output, $startLineNumber, true, $injectedState);
                         break;
                     }
                 }
@@ -1828,7 +2969,10 @@ function getDefaultValue($type) {
  * Get the type of a value
  */
 function getValueType($value) {
-    if (is_numeric($value)) {
+    if (is_array($value)) return 'array';
+    if (is_array($value)) {
+        return 'array';
+    } elseif (is_numeric($value)) {
         return 'integer';
     } elseif (is_string($value)) {
         return 'string';
@@ -1844,6 +2988,10 @@ function getValueType($value) {
  * Check if types are compatible
  */
 function isTypeCompatible($expectedType, $assignedType, $value) {
+    if (strpos($expectedType, 'array') === 0 || $assignedType === 'array') {
+        return true;
+    }
+    
     // String can accept anything (converts to string)
     if ($expectedType === 'string') {
         return true;
@@ -1886,6 +3034,42 @@ function getTypeDescription($type) {
 function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
     $expr = trim($expr);
     
+    // Pre-process .Length (handles both array length and string length)
+    $expr = preg_replace_callback('/(\w+)\.Length/i', function($m) use ($variables) {
+        $varName = $m[1];
+        if (isset($variables[$varName])) {
+            $val = $variables[$varName];
+            if (is_array($val)) return count($val);
+            if (is_string($val)) return strlen($val);
+        }
+        return 0;
+    }, $expr);
+    
+    // Handle array literals: { "Apple", "Banana" } or { { 1, 2 }, { 3, 4 } }
+    if (substr($expr, 0, 1) === '{' && substr($expr, -1) === '}') {
+        return parseArrayLiteral($expr, 'string');
+    }
+    
+    // Handle array element access: Fruits(i) or Table(i, j)
+    if (preg_match('/^(\w+)\s*\(([^()]+)\)$/', $expr, $matches)) {
+        $arrName = $matches[1];
+        if (isset($variables[$arrName]) && is_array($variables[$arrName]) && !isset($guiComponents[$arrName])) {
+            $indices = array_map('trim', explode(',', $matches[2]));
+            $idx1 = intval(evaluateSimulation($indices[0], $variables, $variableTypes, $lineNumber));
+            if (count($indices) === 1) {
+                if (!array_key_exists($idx1, $variables[$arrName])) {
+                    throw new Exception("Line $lineNumber: Index $idx1 out of bounds for '$arrName'");
+                }
+                return $variables[$arrName][$idx1];
+            }
+            $idx2 = intval(evaluateSimulation($indices[1], $variables, $variableTypes, $lineNumber));
+            if (!isset($variables[$arrName][$idx1][$idx2])) {
+                throw new Exception("Line $lineNumber: Index ($idx1,$idx2) out of bounds for '$arrName'");
+            }
+            return $variables[$arrName][$idx1][$idx2];
+        }
+    }
+    
     // Handle string literals
     if ((substr($expr, 0, 1) === '"' && substr($expr, -1) === '"') ||
         (substr($expr, 0, 1) === "'" && substr($expr, -1) === "'")) {
@@ -1912,12 +3096,10 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
         }
     }
     
-    // Handle variable.ToString()
-    if (preg_match('/^(\w+)\.ToString\(\)$/i', $expr, $matches)) {
-        $varName = $matches[1];
-        if (isset($variables[$varName]) && !is_array($variables[$varName])) {
-            return strval($variables[$varName]);
-        }
+    // Handle .ToString() on any expression
+    if (preg_match('/^(.*?)\.ToString\(\)$/i', $expr, $matches)) {
+        $innerVal = evaluateSimulation($matches[1], $variables, $variableTypes, $lineNumber);
+        return strval($innerVal);
     }
     
     // Handle type conversion functions
@@ -1977,7 +3159,32 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
  * Evaluate conditional expressions with type checking
  */
 function evaluateConditionSimulation($condition, $variables, $variableTypes, $lineNumber) {
-    // Replace GUI component property access (e.g., chkAgree.Checked)
+    // 1. Replace array element indexing in conditions (e.g. Scores(i) or Matrix(i, j))
+    $condition = preg_replace_callback('/(\w+)\s*\(([^()]+)\)/', function($m) use ($variables, $variableTypes, $lineNumber) {
+        $varName = $m[1];
+        if (isset($variables[$varName]) && is_array($variables[$varName]) && !isset($guiComponents[$varName])) {
+            $indices = array_map('trim', explode(',', $m[2]));
+            $idx1 = intval(evaluateSimulation($indices[0], $variables, $variableTypes, $lineNumber));
+            if (count($indices) === 1) {
+                if (!array_key_exists($idx1, $variables[$varName])) {
+                    throw new Exception("Line $lineNumber: Index $idx1 out of bounds for '$varName'");
+                }
+                $val = $variables[$varName][$idx1];
+            } else {
+                $idx2 = intval(evaluateSimulation($indices[1], $variables, $variableTypes, $lineNumber));
+                if (!isset($variables[$varName][$idx1][$idx2])) {
+                    throw new Exception("Line $lineNumber: Index ($idx1,$idx2) out of bounds for '$varName'");
+                }
+                $val = $variables[$varName][$idx1][$idx2];
+            }
+            if (is_bool($val)) return $val ? 'true' : 'false';
+            if (is_string($val)) return "'" . addslashes($val) . "'";
+            return $val;
+        }
+        return $m[0];
+    }, $condition);
+
+    // 2. Replace GUI component property access (e.g., chkAgree.Checked)
     $condition = preg_replace_callback('/(\w+)\.(Text|Checked|SelectedItem)/i', function($m) use ($variables, $lineNumber) {
         $componentName = $m[1];
         $property = $m[2];
@@ -1994,39 +3201,51 @@ function evaluateConditionSimulation($condition, $variables, $variableTypes, $li
         }
         throw new Exception("Line $lineNumber: Component '{$componentName}' is not defined");
     }, $condition);
+
+    // 3. Pre-process .Length on strings/arrays
+    $condition = preg_replace_callback('/(\w+)\.Length/i', function($m) use ($variables) {
+        $varName = $m[1];
+        if (isset($variables[$varName])) {
+            $val = $variables[$varName];
+            if (is_array($val)) return count($val);
+            if (is_string($val)) return strlen($val);
+        }
+        return 0;
+    }, $condition);
     
-    // Replace variables with values
+    // 4. Replace variables with values
     $condition = preg_replace_callback('/\b([a-zA-Z_]\w*)\b/', function($m) use ($variables, $variableTypes, $lineNumber) {
-        if (isset($variables[$m[1]])) {
-            $val = $variables[$m[1]];
+        $varName = $m[1];
+        $lower = strtolower($varName);
+        if (in_array($lower, ['and', 'or', 'not', 'true', 'false', 'cint', 'cstr'])) {
+            return $m[1];
+        }
+        if (isset($variables[$varName])) {
+            $val = $variables[$varName];
             
-            // Skip if it's a GUI component (already handled)
             if (is_array($val)) {
                 return $m[1];
             }
             
-            $type = $variableTypes[$m[1]] ?? 'string';
+            $type = $variableTypes[$varName] ?? (is_numeric($val) ? 'integer' : 'string');
             
-            if ($type === 'string') {
+            if (is_string($val) && $type === 'string') {
                 return "'" . addslashes($val) . "'";
-            } elseif ($type === 'boolean') {
+            } elseif (is_bool($val) || $type === 'boolean') {
                 return $val ? 'true' : 'false';
             }
             return $val;
         }
-        // Don't throw error for keywords like 'true', 'false'
-        if (in_array(strtolower($m[1]), ['true', 'false'])) {
-            return $m[1];
-        }
-        return $m[1]; // Return as-is for further processing
+        return $m[1];
     }, $condition);
     
-    // Map VB operators to PHP
-    $condition = str_ireplace('And', '&&', $condition);
-    $condition = str_ireplace('Or', '||', $condition);
-    $condition = str_ireplace('Not', '!', $condition);
-    $condition = str_ireplace('=', '==', $condition);
-    $condition = str_ireplace('<>', '!=', $condition);
+    // 5. Map VB operators to PHP operators securely using word boundaries
+    $condition = preg_replace('/\bAnd\b/i', '&&', $condition);
+    $condition = preg_replace('/\bOr\b/i', '||', $condition);
+    $condition = preg_replace('/\bNot\b/i', '!', $condition);
+    $condition = str_replace('<>', '!=', $condition);
+    // Replace '=' with '==' only when not already part of '==', '<=', '>=', '!='
+    $condition = preg_replace('/(?<![<>=!])=(?![=])/', '==', $condition);
     
     try {
         $res = safe_eval('return ' . $condition . ';');
@@ -2911,9 +4130,16 @@ function safe_eval($code) {
                     <div class="editor-wrapper" id="editorWrapper" style="display:none;">
                         <!-- GUI Preview Panel -->
                         <div class="gui-preview" id="guiPreview">
-                            <div class="gui-preview-header">
+                                                        <div class="gui-preview-header">
                                 <span>📱 Form Preview</span>
                                 <button class="demo-btn" id="demoBtn" onclick="runGUIDemo()" title="Run your code first to enable demo" disabled>▶ Demo</button>
+                            </div>
+                            <div id="guiToolbox" style="display:none; background:#e0e0e0; padding:5px; border-bottom:1px solid #ccc; flex-wrap:wrap; gap:5px; align-items:center;">
+                                <span style="font-size:10px; font-weight:bold; color:#333; margin-right:5px;">Toolbox:</span>
+                                <button class="btn-sm" style="flex:none; padding:3px 6px; font-size:10px; background:#fff; border:1px solid #aaa;" onclick="addGuiComponent('Button')">+ Button</button>
+                                <button class="btn-sm" style="flex:none; padding:3px 6px; font-size:10px; background:#fff; border:1px solid #aaa;" onclick="addGuiComponent('TextBox')">+ TextBox</button>
+                                <button class="btn-sm" style="flex:none; padding:3px 6px; font-size:10px; background:#fff; border:1px solid #aaa;" onclick="addGuiComponent('Label')">+ Label</button>
+                                <button class="btn-sm" style="flex:none; padding:3px 6px; font-size:10px; background:#fff; border:1px solid #aaa;" onclick="addGuiComponent('CheckBox')">+ CheckBox</button>
                             </div>
                             <div class="gui-preview-content" id="guiPreviewContent">
                                 <!-- Dynamic GUI preview will be inserted here -->
@@ -2933,6 +4159,8 @@ function safe_eval($code) {
                                 Ready to execute...
                             </div>
                             <div class="button-group">
+                                <button class="btn-sm" onclick="toggleDevMode()" id="devModeBtn" style="display:none; background:#5A5980; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🛠️ Dev Mode: OFF</button>
+                                <button class="btn-sm" onclick="resetCode()" id="resetBtn" style="display:none; background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🔄 Reset</button>
                                 <button class="btn-sm btn-run" onclick="runCode()">▶ Run</button>
                                 <button class="btn-sm btn-validate" onclick="validateCode()">✓ Validate</button>
                                 <button class="btn-sm btn-hint" onclick="toggleHint()">💡 Hint</button>
@@ -3007,6 +4235,7 @@ function safe_eval($code) {
         let codingTimerInterval = null;
         let codingSeconds = 0;
         let isCodingLocked = false;
+        window.devMode = false;
         
         // Custom Alert Functions
         function showCustomAlert(msg) {
@@ -3031,7 +4260,7 @@ function safe_eval($code) {
         
         // Prevent copying and pasting
         editor.on('beforeChange', function(cm, change) {
-            if (change.origin === 'paste') {
+            if (change.origin === 'paste' && !window.devMode) {
                 change.cancel();
                 alert('Pasting is disabled. Please type the code manually to practice!');
             }
@@ -3039,12 +4268,12 @@ function safe_eval($code) {
         
         // Prevent copy/cut from the editor DOM element
         editor.getWrapperElement().addEventListener('copy', function(e) {
-            e.preventDefault();
-            alert('Copying is disabled.');
+            if (!window.devMode) { e.preventDefault();
+            alert('Copying is disabled.'); } 
         });
         editor.getWrapperElement().addEventListener('cut', function(e) {
-            e.preventDefault();
-            alert('Cutting is disabled.');
+            if (!window.devMode) { e.preventDefault();
+            alert('Cutting is disabled.'); } 
         });
         
         // Progression Lock Helpers
@@ -3330,13 +4559,13 @@ function safe_eval($code) {
             if (isCodingLocked) {
                 // Prevent F5
                 if (e.key === 'F5') {
-                    e.preventDefault();
-                    showCustomAlert('Reloading is disabled while you are solving a problem! Please finish or validate your code.');
+                    // e.preventDefault();
+                    // showCustomAlert('Reloading is disabled...');
                 }
                 // Prevent Ctrl+R or Cmd+R
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
-                    e.preventDefault();
-                    showCustomAlert('Reloading is disabled while you are solving a problem! Please finish or validate your code.');
+                    // e.preventDefault();
+                    // showCustomAlert('Reloading is disabled...');
                 }
             }
         });
@@ -3490,36 +4719,35 @@ function safe_eval($code) {
                 const guiStateJson = guiStateLine.substring('GUI_STATE:'.length);
                 const guiState = JSON.parse(guiStateJson);
                 
-                // Update all GUI components based on their state
+                                // Update all GUI components based on their state
                 for (const [name, state] of Object.entries(guiState)) {
-                    // Update labels
+                    // Try dynamic ID first, fallback to hardcoded preview IDs
+                    const dynEl = document.getElementById('dyn-' + name);
+                    
                     if (state.type === 'Label' && state.Text !== undefined) {
-                        const previewLabel = document.getElementById('preview-lbl');
+                        const previewLabel = dynEl || document.getElementById('preview-lbl');
                         if (previewLabel) {
                             previewLabel.textContent = state.Text;
                             previewLabel.style.background = state.Text ? '#fff' : '#f0f0f0';
                         }
                     }
                     
-                    // Update textboxes
                     if (state.type === 'TextBox' && state.Text !== undefined) {
-                        const previewTxt = document.getElementById('preview-txt');
+                        const previewTxt = dynEl || document.getElementById('preview-txt');
                         if (previewTxt) {
                             previewTxt.value = state.Text;
                         }
                     }
                     
-                    // Update checkboxes
                     if (state.type === 'CheckBox' && state.Checked !== undefined) {
-                        const previewChk = document.getElementById('preview-chk');
+                        const previewChk = dynEl || document.getElementById('preview-chk');
                         if (previewChk) {
                             previewChk.checked = state.Checked;
                         }
                     }
                     
-                    // Update buttons
                     if (state.type === 'Button' && state.Text !== undefined) {
-                        const previewBtn = document.getElementById('preview-btn');
+                        const previewBtn = dynEl || document.getElementById('preview-btn');
                         if (previewBtn) {
                             previewBtn.textContent = state.Text;
                         }
@@ -3531,154 +4759,117 @@ function safe_eval($code) {
             }
         }
         
-        // Validate code structure
-        function validateCode() {
-            const code = editor.getValue();
-            const outputContent = document.getElementById('outputContent');
+                // LIVE BUILDER FUNCTIONS
+        let componentCounters = { Button: 0, TextBox: 0, Label: 0, CheckBox: 0 };
+        function addGuiComponent(type) {
+            if (!editor) return;
+            componentCounters[type] = (componentCounters[type] || 0) + 1;
+            let varName = (type === 'Button' ? 'btn' : (type === 'TextBox' ? 'txt' : (type === 'CheckBox' ? 'chk' : 'lbl'))) + componentCounters[type];
+            let currentCode = editor.getValue();
+            let codeToInsert = `Dim ${varName} As ${type}\n`;
+            if (type === 'Button') codeToInsert += `${varName}.Text = "Button"\n`;
+            if (type === 'Label') codeToInsert += `${varName}.Text = "Label"\n`;
+            editor.setValue(codeToInsert + currentCode);
+        }
 
-            if (!currentTopic || !currentProblem) {
-                outputContent.innerHTML = `<div class="output-error">No topic or problem selected.</div>`;
-                return;
+                function renderLivePreview() {
+            if (!currentTopic || !currentProblem) return;
+            // Only do live preview for GUI topics
+            if (!currentTopic.title.toLowerCase().includes('gui')) return;
+            
+            let code = editor.getValue();
+            let regex = /Dim\s+(\w+)\s+As\s+(Button|Label|TextBox|CheckBox|RadioButton|ComboBox|ListBox)/gi;
+            let match;
+            let html = '<div class="gui-form" style="position:relative; min-height:300px;">';
+            html += '<div class="gui-form-title">Live Designer</div>';
+            
+            let foundAny = false;
+            while ((match = regex.exec(code)) !== null) {
+                foundAny = true;
+                let name = match[1];
+                let type = match[2].toLowerCase();
+                if (type === 'button') {
+                    html += `<button class="gui-button" id="dyn-${name}" onclick="triggerGuiEvent('${name}_Click')" style="display:block; margin:5px; padding:5px 15px; cursor:pointer;">${name}</button>`;
+                } else if (type === 'textbox') {
+                    html += `<input type="text" class="gui-textbox" id="dyn-${name}" placeholder="${name}" style="display:block; margin:5px;">`;
+                } else if (type === 'label') {
+                    html += `<label class="gui-label" id="dyn-${name}" style="display:block; margin:5px; background:#fff; padding:2px 5px; border:1px dashed #ccc; min-height: 20px;">${name}</label>`;
+                } else if (type === 'checkbox') {
+                    html += `<div class="gui-checkbox"><input type="checkbox" id="dyn-${name}"><label>${name}</label></div>`;
+                } else if (type === 'combobox' || type === 'listbox') {
+                    html += `<select class="gui-textbox" id="dyn-${name}" style="display:block; margin:5px;"><option>${name}</option></select>`;
+                } else if (type === 'radiobutton') {
+                    html += `<div class="gui-radio"><input type="radio" id="dyn-${name}"><label>${name}</label></div>`;
+                }
             }
-
-            if (code.trim() === '') {
-                outputContent.innerHTML = `<div class="output-error">Please enter some code before validating.</div>`;
-                return;
+            html += '</div>';
+            
+            if (foundAny) {
+                // If it already exists, only update elements that aren't inputs to preserve typed data
+                const container = document.getElementById('guiPreviewContent');
+                if (container.innerHTML.includes('dyn-')) {
+                    // Update only non-input things or append missing...
+                    // For simplicity, we just rerender if they change the code, but we shouldn't wipe out inputs on every keystroke!
+                    // Wait, CodeMirror change event fires on every keystroke, wiping out inputs!
+                    // Let's only render if component structure changed!
+                    let prevKeys = container.dataset.keys || '';
+                    let newKeys = [...code.matchAll(/Dim\s+(\w+)\s+As/gi)].map(m => m[1]).join(',');
+                    if (prevKeys !== newKeys) {
+                        container.innerHTML = html;
+                        container.dataset.keys = newKeys;
+                    }
+                } else {
+                    container.innerHTML = html;
+                    container.dataset.keys = [...code.matchAll(/Dim\s+(\w+)\s+As/gi)].map(m => m[1]).join(',');
+                }
+            } else if (currentProblem.gui_preview) {
+                document.getElementById('guiPreviewContent').innerHTML = currentProblem.gui_preview;
             }
+        }
 
-            outputContent.innerHTML = '<span style="color:#999;">Validating code structure...</span>';
-
-            fetch('', {
+        // TRIGGER BACKEND VB.NET SUBROUTINE ON CLICK!
+        function triggerGuiEvent(eventName) {
+            let code = editor.getValue();
+            let state = {};
+            
+            // Gather state of all dynamic inputs
+            document.querySelectorAll('[id^="dyn-"]').forEach(el => {
+                let name = el.id.substring(4);
+                if (el.tagName === 'INPUT' && el.type === 'text') {
+                    state[name] = { Text: el.value };
+                } else if (el.tagName === 'INPUT' && el.type === 'checkbox') {
+                    state[name] = { Checked: el.checked };
+                } else if (el.tagName === 'INPUT' && el.type === 'radio') {
+                    state[name] = { Checked: el.checked };
+                } else if (el.tagName === 'SELECT') {
+                    state[name] = { SelectedItem: el.value };
+                }
+            });
+            
+            // Show loading
+            document.getElementById('outputContent').innerHTML = '<span style="color:#999;">Executing ' + eventName + '...</span>';
+            
+            fetch(window.location.href, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `action=validate_code&topic=${encodeURIComponent(currentTopic)}&problem_id=${encodeURIComponent(currentProblem.id)}&code=${encodeURIComponent(code)}`
+                body: new URLSearchParams({
+                    action: 'execute_gui_event',
+                    code: code,
+                    event: eventName,
+                    state: JSON.stringify(state)
+                })
             })
-            .then(r => {
-                if (!r.ok) throw new Error('Network response error: ' + r.status);
-                return r.json();
-            })
+            .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    outputContent.innerHTML = `<div class="validation-result validation-success">${data.message} <br><strong>Time taken: ${document.getElementById('timerText').textContent}</strong></div>`;
-                    unlockCoding(); // Stop timer and unlock UI on success
+                    let output = escapeHtml(cleanOutput(data.output));
+                    document.getElementById('outputContent').innerHTML = `<div class="output-success">✓ ${eventName} Executed</div><pre>${output}</pre>`;
+                    updateGUIPreview(data.output);
                 } else {
-                    outputContent.innerHTML = `<div class="validation-result validation-error">${data.message}</div>`;
-                }
-            })
-            .catch(err => {
-                outputContent.innerHTML = `<div class="validation-result validation-error">Error: ${escapeHtml(err.message || String(err))}</div>`;
-            });
-        }
-        
-        // Save code
-        function saveCode() {
-            if (!currentProblem) return;
-            const code = editor.getValue();
-            fetch('', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `action=save_code&problem_id=${encodeURIComponent(currentProblem.id)}&code=${encodeURIComponent(code)}`
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.ok) {
-                    completedProblems[currentProblem.id] = code;
-                    
-                    // Refresh entire UI to unlock next topics and problems
-                    if (currentTopic) {
-                        const currentProblemId = currentProblem.id;
-                        
-                        // Rebuild topics sidebar
-                        document.getElementById('topicsContainer').innerHTML = '';
-                        initializeUI();
-                        
-                        // Reselect current topic to rebuild problems list
-                        selectTopic(currentTopic);
-                        
-                        // If there is a next problem that is newly unlocked, maybe select it?
-                        // For now, keep the current problem selected (which will go to Review Mode)
-                        selectProblem(currentTopic, currentProblemId);
-                    }
+                    document.getElementById('outputContent').innerHTML = `<div class="output-error">Error: ${escapeHtml(data.message)}</div>`;
                 }
             });
         }
-        
-        // Clear output
-        function clearOutput() {
-            document.getElementById('outputContent').innerHTML = 'Ready to execute...';
-        }
-        
-        // Toggle comic hint popup
-        function toggleHint() {
-            if (!currentProblem) return;
-            const overlay = document.getElementById('hintComicOverlay');
-            if (overlay.classList.contains('active')) {
-                hideHintComic();
-            } else {
-                showHintComic();
-            }
-        }
-
-        function showHintComic() {
-            if (!currentProblem) return;
-            const overlay  = document.getElementById('hintComicOverlay');
-            const textEl   = document.getElementById('hintComicText');
-            const charImg  = document.getElementById('hintCharImg');
-
-            // Build a scenario-style hint message (not raw code)
-            const hintScenario = buildHintScenario(currentProblem);
-            textEl.innerHTML = hintScenario;
-
-            // Reset character animation
-            charImg.style.animation = 'none';
-            charImg.offsetHeight; // reflow
-            charImg.style.animation = '';
-
-            overlay.classList.add('active');
-        }
-
-        function hideHintComic() {
-            document.getElementById('hintComicOverlay').classList.remove('active');
-        }
-
-        function closeHintComic(e) {
-            // Close only when clicking the backdrop, not the scene
-            if (e.target === document.getElementById('hintComicOverlay')) {
-                hideHintComic();
-            }
-        }
-
-        // Converts the raw hint text into a friendly scenario-style paragraph
-        function buildHintScenario(problem) {
-            const rawHint = problem.hints || '';
-            // Map each hint to a friendly scenario explanation
-            const hintMap = {
-                'var1':  'Imagine you have a box and you want to label it. In VB.NET, you first need to <em>declare</em> the box using <strong>Dim</strong>, then tell the computer what kind of thing goes inside it using <strong>As String</strong>. Without declaring first, VB.NET doesn\'t know the box exists!',
-                'var2':  'Think of a variable as a container. If you want to store someone\'s age (a whole number), you need to say it\'s an <strong>Integer</strong> container — just like labeling a jar before putting something inside.',
-                'var3':  'Imagine trying to put a word into a box labeled \'Numbers Only\'. VB.NET won\'t allow it! You need to store numbers in Integer variables and text in String variables — they must match!',
-                'if1':   'Think of an If statement like a gate with a guard. The guard checks a condition — <em>\'Is the person older than 18?\'</em>. If yes, they go one way. If no, they go another. Don\'t forget the magic word <strong>Then</strong> — it tells the guard to open the gate!',
-                'if2':   'Imagine a report card checker: first check for an A, then a B, then a C, and finally anything lower is an F. Each step uses <strong>ElseIf</strong> to check the next condition only if the previous one was false.',
-                'loop1': 'Picture a machine that repeats a task. A <strong>For</strong> loop says: \'Start at 1, keep going until you reach 5, then stop.\' The word <strong>Next</strong> at the end tells the machine to go back and try again.',
-                'loop2': 'Imagine a cashier adding up items one by one. Each time around the loop, you <em>add the current number</em> to a running total. The variable <strong>sum</strong> grows bigger with each step!',
-                'str1':  'In VB.NET, strings are joined using the <strong>&</strong> symbol — think of it like glue between two pieces of paper. While + works for numbers, <strong>&</strong> is the proper way to stick strings together.',
-                'str2':  'When you mix text and numbers, think of <strong>&</strong> as a universal connector. VB.NET is smart enough to convert numbers into text automatically when you join them with &.',
-                'gui1':  'Think of a Sub as a recipe that runs when a button is clicked. Inside the recipe, you write what should happen — like telling a label to show a new message. The label needs its <strong>.Text</strong> property set!',
-                'gui2':  'Imagine copying a name from a sticky note (TextBox) and writing it on a whiteboard (Label). You access what\'s written using <strong>.Text</strong> — both reading from the TextBox and writing to the Label.',
-                'gui3':  'TextBoxes store text (strings), but to do math you need numbers! Use <strong>CInt()</strong> to convert text into a number, do your calculation, then use <strong>CStr()</strong> to convert the result back to text for the Label.',
-                'gui4':  'A CheckBox is like a light switch — it\'s either ON (Checked = True) or OFF (Checked = False). Check its <strong>.Checked</strong> property inside your If statement to know which state it\'s in!',
-                'gui5':  'Radio buttons are like multiple choice — only one can be selected at a time. Check each button\'s <strong>.Checked</strong> property to find out which option the user picked.',
-                'gui6':  'A ListBox holds multiple items like a shopping list. When a user picks one, access it using <strong>.SelectedItem</strong> — it gives you exactly what the user highlighted.'
-            };
-
-            // Try to find a scenario match by problem ID
-            if (problem.id && hintMap[problem.id]) {
-                return hintMap[problem.id];
-            }
-
-            // Fallback: wrap raw hint in a friendly sentence
-            return `Here\'s a clue: <em>${rawHint}</em>. Think about what the problem is asking you to fix — look at the blanks or errors and match them with the rule!`;
-        }
-        
 
         function escapeHtml(text) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
@@ -3715,6 +4906,219 @@ function safe_eval($code) {
         // Modal helpers
         function closeSuccessModal() {
             document.getElementById('successModal').classList.remove('active');
+        }
+        
+        // ── Clear Output ──
+        function clearOutput() {
+            document.getElementById('outputContent').innerHTML = 'Ready to execute...';
+        }
+        
+        // ── Validate Code (AJAX to backend) ──
+        function validateCode() {
+            if (!currentTopic || !currentProblem) {
+                document.getElementById('outputContent').innerHTML = `<div class="output-error">No topic or problem selected.</div>`;
+                return;
+            }
+            const code = editor.getValue();
+            if (code.trim() === '') {
+                document.getElementById('outputContent').innerHTML = `<div class="output-error">Please enter some code before validating.</div>`;
+                return;
+            }
+            
+            document.getElementById('outputContent').innerHTML = '<span style="color:#999;">Validating...</span>';
+            
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=validate_code&topic=${encodeURIComponent(currentTopic)}&problem_id=${encodeURIComponent(currentProblem.id)}&code=${encodeURIComponent(code)}`
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('Network response error: ' + r.status);
+                return r.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-success">${data.message}</div>`;
+                } else {
+                    document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-error">${data.message}</div>`;
+                }
+            })
+            .catch(err => {
+                document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-error">Error: ${escapeHtml(err.message || String(err))}</div>`;
+            });
+        }
+        
+        // ── Save Code + Unlock Next Problem ──
+        function saveCode() {
+            if (!currentProblem) return;
+            const code = editor.getValue();
+            const problemId = currentProblem.id;
+            
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=save_code&problem_id=${encodeURIComponent(problemId)}&code=${encodeURIComponent(code)}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    // Update in-memory completion state immediately
+                    completedProblems[problemId] = code;
+                    
+                    // Re-render the topic sidebar to reflect new unlocks
+                    refreshTopicsSidebar();
+                    
+                    // Re-render the problems list for the current topic
+                    if (currentTopic) {
+                        refreshProblemsList(currentTopic);
+                    }
+                    
+                    console.log('✓ Code saved and next problem unlocked!');
+                } else {
+                    console.error('Save failed:', data.message);
+                }
+            })
+            .catch(err => {
+                console.error('Save error:', err);
+            });
+        }
+        
+        // Re-render the topics sidebar to update lock/unlock states
+        function refreshTopicsSidebar() {
+            const container = document.getElementById('topicsContainer');
+            container.innerHTML = '';
+            for (const [key, topic] of Object.entries(topics)) {
+                const btn = document.createElement('button');
+                btn.className = 'topic-btn';
+                
+                if (isTopicUnlocked(key)) {
+                    btn.innerHTML = `<strong>${topic.title}</strong><br><small style="color:#999;">${topic.difficulty}</small>`;
+                    btn.onclick = () => selectTopic(key);
+                    if (key === currentTopic) btn.classList.add('active');
+                    
+                    // Show checkmark if all problems completed
+                    const allDone = topic.problems.every(p => completedProblems[p.id]);
+                    if (allDone) {
+                        btn.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);margin-right:5px;"></i><strong>${topic.title}</strong><br><small style="color:var(--success);">Completed</small>`;
+                    }
+                } else {
+                    btn.className += ' locked-item';
+                    btn.innerHTML = `<i class="fas fa-lock" style="margin-right:5px;"></i> <strong>${topic.title}</strong><br><small style="color:#999;">Locked</small>`;
+                    btn.onclick = () => showCustomAlert('Please complete all problems in the previous topic first!');
+                }
+                
+                container.appendChild(btn);
+            }
+        }
+        
+        // Re-render problems list for a given topic
+        function refreshProblemsList(topicKey) {
+            const topic = topics[topicKey];
+            if (!topic) return;
+            
+            const problemsList = document.getElementById('problemsList');
+            problemsList.innerHTML = '';
+            
+            topic.problems.forEach((problem, idx) => {
+                const item = document.createElement('div');
+                item.className = 'problem-item';
+                
+                if (completedProblems[problem.id]) {
+                    item.className += ' completed-problem';
+                    item.innerHTML = `<i class="fas fa-check-circle" style="margin-right:5px;"></i> ${problem.title}`;
+                    item.onclick = () => selectProblem(topicKey, problem.id);
+                    if (currentProblem && currentProblem.id === problem.id) item.classList.add('active');
+                } else if (isProblemUnlocked(topicKey, problem.id)) {
+                    item.textContent = problem.title;
+                    item.onclick = () => selectProblem(topicKey, problem.id);
+                    if (currentProblem && currentProblem.id === problem.id) item.classList.add('active');
+                } else {
+                    item.className += ' locked-item';
+                    item.innerHTML = `<i class="fas fa-lock" style="margin-right:5px; font-size:10px;"></i> ${problem.title}`;
+                    item.onclick = () => showCustomAlert('Please complete the previous problem first!');
+                }
+                
+                problemsList.appendChild(item);
+            });
+        }
+        
+        // ── Hint System (Prof. Vicente Comic Popup) ──
+        function toggleHint() {
+            if (!currentProblem || !currentProblem.hints) {
+                showCustomAlert('No hint available for this problem.');
+                return;
+            }
+            showHintComic(currentProblem.hints);
+        }
+        
+        function showHintComic(hintText) {
+            document.getElementById('hintComicText').innerHTML = hintText;
+            document.getElementById('hintComicOverlay').classList.add('active');
+        }
+        
+        function hideHintComic() {
+            document.getElementById('hintComicOverlay').classList.remove('active');
+        }
+        
+        function closeHintComic(event) {
+            // Close only if clicking the overlay background, not the content
+            if (event.target === document.getElementById('hintComicOverlay')) {
+                hideHintComic();
+            }
+        }
+        
+        // ── Developer / Test Functions ──
+        function toggleDevMode() {
+            window.devMode = !window.devMode;
+            const btn = document.getElementById('devModeBtn');
+            if (window.devMode) {
+                btn.innerHTML = '🛠️ Dev Mode: ON';
+                btn.style.background = '#10b981'; // Green
+                showCustomAlert('Dev Mode Enabled. You can now copy/paste freely.');
+            } else {
+                btn.innerHTML = '🛠️ Dev Mode: OFF';
+                btn.style.background = '#5A5980'; // Default gray-purple
+                showCustomAlert('Dev Mode Disabled. Copy/paste is restricted again.');
+            }
+        }
+        
+        function resetCode() {
+            if (!currentProblem) {
+                showCustomAlert('Please select a problem first.');
+                return;
+            }
+            
+            // Optimistic Instant Reset
+            editor.setValue(currentProblem.starter_code);
+            editor.setOption("readOnly", false); // Unlock editor if it was in review mode
+            
+            // Clear the output panel
+            const outputContent = document.getElementById('outputContent');
+            if (outputContent) {
+                outputContent.innerHTML = 'Ready to execute...';
+            }
+            
+            // Delete from backend in the background
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=reset_code&problem_id=${encodeURIComponent(currentProblem.id)}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                // Remove from completion state
+                if (completedProblems[currentProblem.id]) {
+                    delete completedProblems[currentProblem.id];
+                    // Re-render UI to enforce locks
+                    refreshTopicsSidebar();
+                    if (currentTopic) {
+                        refreshProblemsList(currentTopic);
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Reset error:', err);
+            });
         }
         
         // Initialize on load
