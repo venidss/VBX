@@ -46,79 +46,77 @@ $topics = getSimulationTopics();
             --primary-color: #6A5AE0;
             --secondary-color: #4F8CFF;
             --success-color: #10B981;
-            --dark-bg: #FAFAFF;
+            --bg-color: #FAFAFF;
         }
 
-        .main {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background: var(--dark-bg);
+        html, body {
+            height: 100%;
+            background: var(--bg-color);
         }
 
         .content {
             flex: 1;
-            padding: 1.5rem 2rem;
+            padding: 1.25rem 1.75rem;
             overflow-y: auto;
         }
 
-        /* Hero Banner */
+        /* Hero Banner - Matching Student & Teacher Palette */
         .ans-banner {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
-            border-radius: 20px;
-            padding: 2rem 2.25rem;
-            margin-bottom: 1.75rem;
+            background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 50%, #4F8CFF 100%);
+            border-radius: 16px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.5rem;
             color: #fff;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 8px 24px rgba(106, 90, 224, 0.2);
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         .ans-banner::after {
             content: '';
             position: absolute;
-            top: -50%; right: -10%;
-            width: 300px; height: 300px;
-            background: radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+            top: -40%; right: -5%;
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
             pointer-events: none;
         }
 
         .ans-banner h1 {
-            font-size: 1.65rem;
+            font-size: 1.4rem;
             font-weight: 700;
-            margin: 0 0 0.4rem 0;
+            margin: 0 0 0.3rem 0;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            color: #f8fafc;
+            gap: 0.5rem;
+            color: #ffffff;
         }
 
         .ans-banner p {
-            font-size: 0.92rem;
-            color: #94a3b8;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.9);
             margin: 0;
         }
 
         /* Search & Filter Toolbar */
         .filter-toolbar {
             background: #fff;
-            border-radius: 16px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.75rem;
+            border-radius: 14px;
+            padding: 0.85rem 1.25rem;
+            margin-bottom: 1.5rem;
             border: 1.5px solid #E6E9FF;
             box-shadow: 0 4px 15px rgba(106, 90, 224, 0.04);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.85rem;
         }
 
         .search-box {
             position: relative;
             flex: 1;
-            min-width: 260px;
+            min-width: 240px;
         }
 
         .search-box i {
@@ -126,16 +124,16 @@ $topics = getSimulationTopics();
             left: 14px;
             top: 50%;
             transform: translateY(-50%);
-            color: #94a3b8;
+            color: #6A5AE0;
             font-size: 0.95rem;
         }
 
         .search-input {
             width: 100%;
-            padding: 0.65rem 1rem 0.65rem 2.5rem;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
             border-radius: 30px;
             border: 1.5px solid #E6E9FF;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-family: inherit;
             outline: none;
             transition: all 0.2s;
@@ -150,17 +148,17 @@ $topics = getSimulationTopics();
 
         .topic-pills {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.4rem;
             flex-wrap: wrap;
         }
 
         .topic-pill {
-            background: #F1F5F9;
-            color: #475569;
-            border: 1px solid #CBD5E1;
-            padding: 0.4rem 0.9rem;
+            background: #F3F0FF;
+            color: #6A5AE0;
+            border: 1px solid #E6E9FF;
+            padding: 0.35rem 0.85rem;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
@@ -169,9 +167,10 @@ $topics = getSimulationTopics();
 
         .topic-pill:hover,
         .topic-pill.active {
-            background: var(--primary-color);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             color: #fff;
-            border-color: var(--primary-color);
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(106, 90, 224, 0.25);
         }
 
         /* Topic Section */
@@ -189,13 +188,13 @@ $topics = getSimulationTopics();
         }
 
         .topic-header h2 {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: 700;
-            color: #1e293b;
+            color: #14172B;
             margin: 0;
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.5rem;
         }
 
         .difficulty-badge {
@@ -214,7 +213,7 @@ $topics = getSimulationTopics();
         /* Problem Card Grid */
         .problems-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
             gap: 1.25rem;
         }
 
@@ -224,9 +223,9 @@ $topics = getSimulationTopics();
 
         .problem-card {
             background: #fff;
-            border-radius: 16px;
+            border-radius: 14px;
             border: 1.5px solid #E6E9FF;
-            box-shadow: 0 4px 20px rgba(106, 90, 224, 0.05);
+            box-shadow: 0 4px 18px rgba(106, 90, 224, 0.06);
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -235,65 +234,65 @@ $topics = getSimulationTopics();
 
         .problem-card:hover {
             border-color: var(--primary-color);
-            box-shadow: 0 8px 30px rgba(106, 90, 224, 0.12);
-            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.14);
+            transform: translateY(-2px);
         }
 
         .card-top {
-            padding: 1.2rem 1.25rem 0.8rem;
-            border-bottom: 1px solid #F1F5F9;
+            padding: 1.1rem 1.2rem 0.8rem;
+            border-bottom: 1px solid #F3F0FF;
         }
 
         .card-title-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.35rem;
         }
 
         .card-title {
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
-            color: #0f172a;
+            color: #14172B;
             margin: 0;
         }
 
         .prob-id {
             font-family: monospace;
-            font-size: 0.75rem;
-            background: #F1F5F9;
-            color: #64748B;
-            padding: 0.2rem 0.55rem;
+            font-size: 0.72rem;
+            background: #F3F0FF;
+            color: #6A5AE0;
+            padding: 0.2rem 0.5rem;
             border-radius: 6px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .card-desc {
-            font-size: 0.85rem;
-            color: #475569;
+            font-size: 0.84rem;
+            color: #5A5980;
             line-height: 1.45;
             margin: 0;
         }
 
         .expected-box {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
+            background: #FAFAFF;
+            border: 1px solid #E6E9FF;
             border-radius: 8px;
             padding: 0.5rem 0.75rem;
-            margin-top: 0.75rem;
-            font-size: 0.8rem;
-            color: #334155;
+            margin-top: 0.65rem;
+            font-size: 0.78rem;
+            color: #14172B;
         }
 
         .expected-box strong {
-            color: #0f172a;
-            font-weight: 600;
+            color: #6A5AE0;
+            font-weight: 700;
         }
 
         /* Solution Code Box */
         .solution-section {
-            background: #0f172a;
-            padding: 1rem 1.25rem;
+            background: #14172b;
+            padding: 0.9rem 1.1rem;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -303,11 +302,11 @@ $topics = getSimulationTopics();
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.5rem;
         }
 
         .sol-label {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: #4ade80;
             display: flex;
@@ -317,9 +316,9 @@ $topics = getSimulationTopics();
         }
 
         .copy-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
             font-size: 0.75rem;
             font-weight: 600;
             padding: 0.3rem 0.65rem;
@@ -332,27 +331,27 @@ $topics = getSimulationTopics();
         }
 
         .copy-btn:hover {
-            background: rgba(34, 197, 94, 0.25);
-            color: #4ade80;
+            background: #22c55e;
+            color: #fff;
             border-color: #22c55e;
         }
 
         .code-block {
-            background: #020617;
-            color: #38bdf8;
+            background: #0d1117;
+            color: #a5d6ff;
             font-family: 'Consolas', 'Fira Code', Monaco, monospace;
-            font-size: 0.83rem;
-            padding: 0.85rem;
+            font-size: 0.82rem;
+            padding: 0.8rem;
             border-radius: 8px;
             margin: 0;
             overflow-x: auto;
             white-space: pre-wrap;
-            border: 1px solid #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
             line-height: 1.5;
         }
 
         .card-footer-action {
-            padding: 0.65rem 1.25rem;
+            padding: 0.6rem 1.2rem;
             background: #fff;
             border-top: 1px solid #E6E9FF;
             display: flex;
@@ -391,7 +390,7 @@ $topics = getSimulationTopics();
         <div class="content">
             <!-- Hero Banner -->
             <div class="ans-banner">
-                <h1><i class="fas fa-key" style="color:#4ade80;"></i> VB.NET Simulation Answer Key Catalog</h1>
+                <h1><i class="fas fa-key"></i> VB.NET Simulation Answer Key Catalog</h1>
                 <p>Complete right answer solutions for all 9 topics and 49 interactive practice problems in VB Explorer.</p>
             </div>
 
@@ -418,7 +417,7 @@ $topics = getSimulationTopics();
                         <h2>
                             <i class="fas fa-folder-open" style="color:var(--primary-color);"></i>
                             <?= htmlspecialchars($topic['title']) ?>
-                            <span style="font-size:0.85rem; font-weight:500; color:#64748B;">(<?= count($topic['problems']) ?> problems)</span>
+                            <span style="font-size:0.85rem; font-weight:500; color:#5A5980;">(<?= count($topic['problems']) ?> problems)</span>
                         </h2>
                         <span class="difficulty-badge diff-<?= $diffClass ?>"><?= htmlspecialchars($topic['difficulty']) ?></span>
                     </div>

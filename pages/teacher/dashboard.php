@@ -10,21 +10,23 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
 $teacher_id = $_SESSION['user_id'];
 $message = "";
 
-// Fetch teacher name
-$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+// Fetch teacher name & user info
+$uStmt = $conn->prepare("SELECT fullname, username FROM users WHERE id=?");
 $uStmt->bind_param("i", $teacher_id);
 $uStmt->execute();
 $uRow = $uStmt->get_result()->fetch_assoc();
 $teacher_name = $uRow['fullname'] ?? 'Teacher';
+$teacher_uname = $uRow['username'] ?? '';
+$nameParts    = explode(' ', trim($teacher_name));
+$initials     = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
-// Only run course creation logic if the form was submitted
+// Handle course creation
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && isset($_POST['course_name'])) {
     $course_name = trim($_POST['course_name']);
     $code = strtoupper(substr(md5(uniqid(rand(), true)), 0, 6));
 
     $stmt = $conn->prepare("SELECT id FROM courses WHERE code = ?");
-    if (!$stmt)
-        die("Prepare failed: " . $conn->error);
+    if (!$stmt) die("Prepare failed: " . $conn->error);
     $stmt->bind_param("s", $code);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -40,8 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
     $stmt->close();
 
     $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code) VALUES (?, ?, ?)");
-    if (!$stmt)
-        die("Insert failed: " . $conn->error);
+    if (!$stmt) die("Insert failed: " . $conn->error);
     $stmt->bind_param("iss", $teacher_id, $course_name, $code);
     if ($stmt->execute()) {
         $message = "success:Course '$course_name' created with code: $code";
@@ -81,106 +82,151 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
     <style>
         html, body {
             height: 100%;
+            overflow: hidden;
+            background: #FAFAFF;
         }
 
         .main {
             height: 100vh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            background: #FAFAFF;
         }
 
         .topbar {
             flex-shrink: 0;
         }
 
-        .content-scroll {
+        .content {
             flex: 1;
+            padding: 1.25rem 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow: hidden;
+        }
+
+        /* Two-column layout matching Student Dashboard */
+        .dash-body {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
             overflow-y: auto;
-            padding-bottom: 3rem;
+            padding-right: 0.25rem;
         }
 
-        /* Hero Header Matching Student View */
-        .dashboard-header {
-            background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 50%, #4F8CFF 100%);
-            color: white;
-            padding: 3rem 2rem 5.5rem;
-            border-radius: 0 0 40px 40px;
-            margin-bottom: -3rem;
-            position: relative;
-            overflow: hidden;
-            text-align: center;
-        }
-        
-        .dashboard-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
-            opacity: 0.4;
+        /* Flash Message */
+        .flash {
+            padding: 0.85rem 1.25rem;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
         }
 
-        .dashboard-header h1 {
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.5px;
+        .flash.success {
+            background: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
         }
 
-        .dashboard-header p {
-            font-size: 1rem;
-            opacity: 0.85;
-            max-width: 600px;
-            margin: 0 auto;
+        .flash.error {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
         }
 
-        .dashboard-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1.75rem;
-            position: relative;
-            z-index: 10;
+        /* Stats Cards Row */
+        .dash-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
         }
 
-        /* Custom Cards */
-        .custom-card {
-            border: none;
-            border-radius: 20px;
-            background: white;
-            box-shadow: 0 10px 30px rgba(106, 90, 224, 0.08);
+        .stat-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 1.1rem 1.25rem;
+            box-shadow: 0 4px 15px rgba(106, 90, 224, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
             border: 1.5px solid #E6E9FF;
-            transition: all 0.3s ease;
-            overflow: hidden;
+            transition: all 0.25s ease;
         }
-        
-        .custom-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(106, 90, 224, 0.14);
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: #6A5AE0;
+            box-shadow: 0 8px 20px rgba(106, 90, 224, 0.12);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .stat-val {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #14172B;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            color: #5A5980;
+            margin-top: 0.25rem;
+            font-weight: 500;
         }
 
         /* Create Course Input Pill Group */
+        .create-course-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.25rem;
+            border: 1.5px solid #E6E9FF;
+            box-shadow: 0 4px 15px rgba(106, 90, 224, 0.05);
+        }
+
         .create-input-group {
             background: #FAFAFF;
-            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+            padding: 0.4rem 0.4rem 0.4rem 1rem;
             border-radius: 50px;
             border: 1.5px solid #E6E9FF;
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.65rem;
             transition: border-color 0.2s;
         }
 
         .create-input-group:focus-within {
             border-color: #6A5AE0;
             background: #fff;
-            box-shadow: 0 0 0 4px rgba(106, 90, 224, 0.1);
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
         }
-        
+
         .create-input-group input {
             border: none;
             outline: none;
             background: transparent;
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-family: inherit;
             width: 100%;
             color: #14172B;
@@ -188,7 +234,7 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
 
         .btn-create {
             border-radius: 50px;
-            padding: 0.75rem 1.75rem;
+            padding: 0.65rem 1.4rem;
             font-weight: 600;
             background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             color: white;
@@ -196,191 +242,230 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.95rem;
+            gap: 0.4rem;
+            font-size: 0.88rem;
             font-family: inherit;
             white-space: nowrap;
             transition: all 0.2s;
         }
-        
+
         .btn-create:hover {
-            opacity: 0.92;
+            opacity: 0.95;
             transform: scale(1.02);
             color: white;
         }
 
-        /* Stat Grid */
-        .dash-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.25rem;
-            margin-bottom: 2rem;
-        }
-
-        .stat-card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 1.4rem 1.5rem;
-            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
-            display: flex;
-            align-items: center;
-            gap: 1.25rem;
-            border: 1.5px solid #E6E9FF;
-            transition: all 0.25s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-            border-color: #6A5AE0;
-            box-shadow: 0 12px 30px rgba(106, 90, 224, 0.12);
-        }
-
-        .stat-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-        }
-
-        .stat-val {
-            font-size: 2rem;
+        /* Managed Courses Section */
+        .section-header-title {
+            font-size: 1.1rem;
             font-weight: 700;
             color: #14172B;
-            line-height: 1;
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
-        .stat-label {
-            font-size: 0.82rem;
-            color: #5A5980;
-            margin-top: 0.35rem;
-            font-weight: 500;
-        }
-
-        /* Course Cards Grid */
         .courses-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
         }
 
         .course-card-premium {
-            border-radius: 20px;
+            border-radius: 16px;
             background: white;
             border: 1.5px solid #E6E9FF;
-            box-shadow: 0 10px 30px rgba(106, 90, 224, 0.07);
-            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(106, 90, 224, 0.05);
+            transition: all 0.25s ease;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            height: 100%;
         }
-        
+
         .course-card-premium:hover {
-            transform: translateY(-5px);
+            transform: translateY(-3px);
             border-color: #6A5AE0;
-            box-shadow: 0 15px 35px rgba(106, 90, 224, 0.15);
+            box-shadow: 0 8px 25px rgba(106, 90, 224, 0.12);
         }
-        
-        .course-header {
-            height: 120px;
+
+        .course-header-bg {
+            height: 90px;
             background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%);
-            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 3.2rem;
+            font-size: 2.5rem;
         }
-        
+
         .course-body {
-            padding: 1.5rem;
+            padding: 1.1rem;
             display: flex;
             flex-direction: column;
-            flex-grow: 1;
+            flex: 1;
         }
 
         .course-title {
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 700;
             color: #14172B;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.6rem;
         }
 
         .course-code-badge {
             background: #F3F0FF;
             color: #6A5AE0;
             border: 1px solid #E6E9FF;
-            padding: 0.3rem 0.75rem;
+            padding: 0.25rem 0.65rem;
             border-radius: 30px;
             font-family: monospace;
             font-weight: 700;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
 
         .student-count-badge {
-            background: #E6F9FF;
-            color: #0088CC;
-            border: 1px solid #BEEAFF;
-            padding: 0.3rem 0.75rem;
+            background: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
+            padding: 0.25rem 0.65rem;
             border-radius: 30px;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.76rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
 
         .btn-view-course {
             width: 100%;
-            padding: 0.75rem;
-            border-radius: 12px;
+            padding: 0.65rem;
+            border-radius: 10px;
             font-weight: 600;
-            background: rgba(106, 90, 224, 0.08);
+            background: #F3F0FF;
             color: #6A5AE0;
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
             text-decoration: none;
             transition: all 0.2s;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            margin-top: 0.85rem;
         }
-        
+
         .btn-view-course:hover {
             background: #6A5AE0;
             color: white;
         }
 
-        .section-header-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #14172B;
-            margin-bottom: 1.25rem;
+        /* Right Column Profile Panel - Matching Student Dashboard */
+        .profile-panel {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(106, 90, 224, 0.06);
+            border: 1.5px solid #E6E9FF;
             display: flex;
-            align-items: center;
-            gap: 0.6rem;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        .section-header-title i {
+        .profile-header {
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid #E6E9FF;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #14172B;
+            flex-shrink: 0;
+        }
+
+        .profile-header i {
             color: #6A5AE0;
         }
 
-        .animate-fade-in {
-            animation: fadeIn 0.5s ease-out forwards;
+        .profile-avatar-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1.25rem;
+            border-bottom: 1px solid #F1F5F9;
+            flex-shrink: 0;
         }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .big-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #F3F0FF, #E6E9FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #6A5AE0;
+            margin-bottom: 0.65rem;
+            border: 2px solid #6A5AE0;
+        }
+
+        .profile-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #14172B;
+        }
+
+        .profile-sec {
+            font-size: 0.78rem;
+            color: #5A5980;
+            margin-top: 0.15rem;
+            font-weight: 600;
+        }
+
+        .profile-fields {
+            padding: 0.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: center;
+            gap: 0.1rem;
+        }
+
+        .pf-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #F8FAFC;
+        }
+
+        .pf-row:last-child {
+            border: none;
+        }
+
+        .pf-label {
+            color: #5A5980;
+            font-weight: 500;
+        }
+
+        .pf-val {
+            font-weight: 700;
+            color: #14172B;
+        }
+
+        .profile-footer {
+            padding: 0.85rem 1.25rem;
+            border-top: 1px solid #F1F5F9;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #5A5980;
+            flex-shrink: 0;
         }
     </style>
 </head>
@@ -389,124 +474,147 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
     <div class="main">
         <div class="topbar">
             <div class="topbar-left">
-                <h1>Teacher Dashboard</h1>
+                <h1>Dashboard</h1>
                 <p>Welcome back, <?= htmlspecialchars($teacher_name) ?> 👋</p>
             </div>
             <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
 
-        <div class="content-scroll">
-            <!-- Hero Header -->
-            <div class="dashboard-header">
-                <h1>Teacher Control Center</h1>
-                <p>Manage your courses, monitor student performance, and create new learning paths.</p>
-            </div>
+        <div class="content">
+            <div class="dash-body">
 
-            <div class="dashboard-container">
-                <?php
-                $msgType = '';
-                $msgText = '';
-                if ($message) {
-                    [$msgType, $msgText] = explode(':', $message, 2);
-                }
-                ?>
-                <?php if ($message): ?>
-                    <div class="flash <?= $msgType ?>" style="margin-bottom: 1.5rem;">
-                        <?= $msgType === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>' ?>
-                        <?= htmlspecialchars($msgText) ?>
+                <!-- Left Column: Stats, Create Form, Courses Grid -->
+                <div class="left-col">
+                    <?php
+                    $msgType = '';
+                    $msgText = '';
+                    if ($message) {
+                        [$msgType, $msgText] = explode(':', $message, 2);
+                    }
+                    ?>
+                    <?php if ($message): ?>
+                        <div class="flash <?= $msgType ?>">
+                            <?= $msgType === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>' ?>
+                            <?= htmlspecialchars($msgText) ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Stats Row -->
+                    <div class="dash-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val"><?= $total_courses ?></div>
+                                <div class="stat-label">Active Courses</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" style="color:#16a34a;"><?= $total_students ?></div>
+                                <div class="stat-label">Enrolled Students</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background:#DBEAFE; color:#2563eb;">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div>
+                                <div class="stat-val" style="color:#2563eb;"><?= $total_quizzes ?></div>
+                                <div class="stat-label">Published Quizzes</div>
+                            </div>
+                        </div>
                     </div>
-                <?php endif; ?>
 
-                <!-- Create Course Floating Form Card -->
-                <div class="custom-card p-4 mb-4 animate-fade-in" style="padding: 1.75rem;">
-                    <form method="POST">
-                        <div style="margin-bottom: 0.5rem;">
-                            <label style="font-size: 0.8rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.5rem; display: block; margin-bottom: 0.5rem;">
-                                <i class="fas fa-plus-circle text-primary me-1" style="color:#6A5AE0;"></i> Create New Course
+                    <!-- Create New Course Card -->
+                    <div class="create-course-card">
+                        <form method="POST">
+                            <label style="font-size: 0.78rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">
+                                <i class="fas fa-plus-circle" style="color:#6A5AE0; margin-right:0.3rem;"></i> Create New Course
                             </label>
                             <div class="create-input-group">
-                                <i class="fas fa-book-open" style="color: #9CA3AF; font-size: 1.1rem;"></i>
-                                <input type="text" name="course_name" placeholder="Enter course name (e.g. VB.NET Programming Fundamentals)..." required>
+                                <i class="fas fa-book-open" style="color: #9CA3AF; font-size: 1rem;"></i>
+                                <input type="text" name="course_name" placeholder="Enter course title (e.g. Visual Basic Programming)..." required>
                                 <button type="submit" name="create_course" class="btn-create">
                                     <i class="fas fa-plus"></i> Create Course
                                 </button>
                             </div>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Stats Cards Row -->
-                <div class="dash-stats animate-fade-in" style="animation-delay: 0.1s;">
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
-                            <i class="fas fa-book-open"></i>
-                        </div>
-                        <div>
-                            <div class="stat-val"><?= $total_courses ?></div>
-                            <div class="stat-label">Active Courses</div>
-                        </div>
+                        </form>
                     </div>
 
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:#E6F9FF; color:#0088CC;">
-                            <i class="fas fa-users"></i>
+                    <!-- Courses Grid -->
+                    <div>
+                        <div class="section-header-title">
+                            <i class="fas fa-layer-group" style="color:#6A5AE0;"></i> Managed Courses
                         </div>
-                        <div>
-                            <div class="stat-val"><?= $total_students ?></div>
-                            <div class="stat-label">Enrolled Students</div>
-                        </div>
-                    </div>
 
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:#FFF3E0; color:#FF9800;">
-                            <i class="fas fa-award"></i>
-                        </div>
-                        <div>
-                            <div class="stat-val"><?= $total_quizzes ?></div>
-                            <div class="stat-label">Published Quizzes</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Courses Grid -->
-                <div class="animate-fade-in" style="animation-delay: 0.2s;">
-                    <div class="section-header-title">
-                        <i class="fas fa-layer-group"></i> Your Courses
-                    </div>
-
-                    <?php if ($total_courses === 0): ?>
-                        <div class="custom-card p-5 text-center" style="padding: 3rem; text-align: center;">
-                            <i class="fas fa-chalkboard-teacher" style="font-size: 3rem; color: #D1D5DB; margin-bottom: 1rem; display: block;"></i>
-                            <h3 style="font-size: 1.2rem; font-weight: 700; color: #14172B; margin-bottom: 0.5rem;">No courses created yet</h3>
-                            <p style="color: #5A5980; font-size: 0.9rem;">Use the form above to create your first class and generate enrollment codes for your students.</p>
-                        </div>
-                    <?php else: ?>
-                        <div class="courses-grid">
-                            <?php while ($row = $allCourses->fetch_assoc()): ?>
-                                <div class="course-card-premium">
-                                    <div class="course-header">
-                                        <i class="fas fa-chalkboard opacity-50"></i>
-                                    </div>
-                                    <div class="course-body">
-                                        <div class="course-title"><?= htmlspecialchars($row['course_name']) ?></div>
-                                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
-                                            <span class="course-code-badge">
-                                                <i class="fas fa-key"></i> CODE: <?= htmlspecialchars($row['code']) ?>
-                                            </span>
-                                            <span class="student-count-badge">
-                                                <i class="fas fa-user-graduate"></i> <?= $row['student_count'] ?> Students
-                                            </span>
+                        <?php if ($total_courses === 0): ?>
+                            <div style="background:#fff; border-radius:16px; border:1.5px solid #E6E9FF; padding:2.5rem; text-align:center; color:#5A5980;">
+                                <i class="fas fa-chalkboard-teacher" style="font-size: 2.5rem; color: #CBD5E1; margin-bottom: 0.75rem; display: block;"></i>
+                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #14172B; margin-bottom: 0.35rem;">No courses created yet</h3>
+                                <p style="font-size: 0.85rem; margin: 0;">Use the form above to create your first class and generate enrollment codes for your students.</p>
+                            </div>
+                        <?php else: ?>
+                            <div class="courses-grid">
+                                <?php while ($row = $allCourses->fetch_assoc()): ?>
+                                    <div class="course-card-premium">
+                                        <div class="course-header-bg">
+                                            <i class="fas fa-chalkboard" style="opacity:0.6;"></i>
                                         </div>
-                                        <div style="margin-top: auto;">
+                                        <div class="course-body">
+                                            <div class="course-title"><?= htmlspecialchars($row['course_name']) ?></div>
+                                            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                                                <span class="course-code-badge">
+                                                    <i class="fas fa-key"></i> CODE: <?= htmlspecialchars($row['code']) ?>
+                                                </span>
+                                                <span class="student-count-badge">
+                                                    <i class="fas fa-user-graduate"></i> <?= $row['student_count'] ?> Students
+                                                </span>
+                                            </div>
                                             <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>" class="btn-view-course">
-                                                Open Course <i class="fas fa-arrow-right"></i>
+                                                Manage Course <i class="fas fa-arrow-right"></i>
                                             </a>
                                         </div>
                                     </div>
-                                </div>
-                            <?php endwhile; ?>
+                                <?php endwhile; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Right Column: Profile Panel (Matching Student Dashboard) -->
+                <div class="profile-panel">
+                    <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile</div>
+                    <div class="profile-avatar-block">
+                        <div class="big-avatar"><?= $initials ?></div>
+                        <div class="profile-name"><?= htmlspecialchars($teacher_name) ?></div>
+                        <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course Instructor</div>
+                    </div>
+                    <div class="profile-fields">
+                        <div class="pf-row">
+                            <span class="pf-label">Full Name</span>
+                            <span class="pf-val"><?= htmlspecialchars($teacher_name) ?></span>
                         </div>
-                    <?php endif; ?>
+                        <div class="pf-row">
+                            <span class="pf-label">Username</span>
+                            <span class="pf-val">@<?= htmlspecialchars($teacher_uname ?: 'teacher') ?></span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-label">Active Courses</span>
+                            <span class="pf-val"><?= $total_courses ?></span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-label">Total Students</span>
+                            <span class="pf-val"><?= $total_students ?></span>
+                        </div>
+                    </div>
+                    <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
                 </div>
 
             </div>

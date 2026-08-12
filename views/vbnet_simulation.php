@@ -4065,8 +4065,8 @@ function safe_eval($code) {
 </head>
 <body>
 <div class="main">
-  <!-- Sticky Green Topbar -->
-  <div class="topbar" style="padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.2);z-index:100;">
+  <!-- Sticky Topbar -->
+  <div class="topbar" style="background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%); padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.2);z-index:100;">
     <div style="display:flex;align-items:center;gap:0.75rem;">
       <div style="background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#6A5AE0;flex-shrink:0;">VB</div>
       <div>
