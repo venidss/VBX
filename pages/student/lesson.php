@@ -70,7 +70,7 @@ $quiz_stmt->close();
 // Check if student already attempted this quiz
 $prev_attempt = null;
 if ($quiz) {
-    $quiz_id_val = (int)$quiz['id'];
+    $quiz_id_val = (int) $quiz['id'];
     $pa_stmt = $conn->prepare("SELECT * FROM section_quiz_attempts WHERE student_id = ? AND section_quiz_id = ?");
     $pa_stmt->bind_param("ii", $student_id, $quiz_id_val);
     $pa_stmt->execute();
@@ -81,14 +81,14 @@ if ($quiz) {
 // Fetch questions + choices for the quiz
 $questions = [];
 if ($quiz) {
-    $quiz_id_val = (int)$quiz['id'];
+    $quiz_id_val = (int) $quiz['id'];
     $qq_stmt = $conn->prepare("SELECT * FROM section_quiz_questions WHERE section_quiz_id = ? ORDER BY id");
     $qq_stmt->bind_param("i", $quiz_id_val);
     $qq_stmt->execute();
     $qs = $qq_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $qq_stmt->close();
     foreach ($qs as $q) {
-        $question_id_val = (int)$q['id'];
+        $question_id_val = (int) $q['id'];
         $ch_stmt = $conn->prepare("SELECT * FROM section_quiz_choices WHERE question_id = ? ORDER BY id");
         $ch_stmt->bind_param("i", $question_id_val);
         $ch_stmt->execute();
@@ -406,10 +406,10 @@ foreach ($all_sections as $s) {
 
         .pdf-box {
             background: #fff;
-            border-radius: 14px;
+            border-radius: 0;
             overflow: hidden;
-            width: 92vw;
-            height: 88vh;
+            width: 100vw;
+            height: 100vh;
             display: flex;
             flex-direction: column
         }
@@ -802,7 +802,7 @@ foreach ($all_sections as $s) {
                     $sqrow = $sq2_stmt->get_result()->fetch_assoc();
                     $sq2_stmt->close();
                     if ($sqrow) {
-                        $sq_id_val = (int)$sqrow['id'];
+                        $sq_id_val = (int) $sqrow['id'];
                         $att2_stmt = $conn->prepare("SELECT passed FROM section_quiz_attempts WHERE student_id = ? AND section_quiz_id = ?");
                         $att2_stmt->bind_param("ii", $student_id, $sq_id_val);
                         $att2_stmt->execute();
@@ -1072,92 +1072,93 @@ foreach ($all_sections as $s) {
             const fd = new FormData();
             fd.append('section_quiz_id', quizId);
 
-    <?php foreach ($questions as $q): ?>
-        <?php if ($q['question_type'] === 'identification'): ?>
-                        fd.append('q<?= $q['id'] ?>', (document.getElementById('ans-<?= $q['id'] ?>') || {}).value || '');
-        <?php else: ?>
+            <?php foreach ($questions as $q): ?>
+                <?php if ($q['question_type'] === 'identification'): ?>
+                    fd.append('q<?= $q['id'] ?>', (document.getElementById('ans-<?= $q['id'] ?>') || {}).value || '');
+                <?php else: ?>
                     {
                         const sel = document.querySelector('#qblock-<?= $q['id'] ?> input[type=radio]:checked');
                         fd.append('q<?= $q['id'] ?>', sel ? sel.value : '');
                     }
-                    <?php endif; ?>
-    <?php endforeach; ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
 
-    fetch('/capstone/handlers/submit_section_quiz.php', {method:'POST', body: fd})
-        .then(r => r.json())
-        .then(data => {
-            if (data.error) { alert(data.error); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; return; }
-            showResult(data);
-        })
-        .catch(e => { alert('Network error. Please try again.'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; });
-}
-
-function showResult(data) {
-    const banner = document.getElementById('resultBanner');
-    const scoreText = document.getElementById('scoreText');
-    const scoreLabel = document.getElementById('scoreLabel');
-    const scoreMsg = document.getElementById('scoreMsg');
-    const nextBtn = document.getElementById('nextBtn');
-    const submitBtn = document.getElementById('submitBtn');
-
-    const pct = data.already_passed ? null : data.percent;
-    const passed = data.passed;
-
-    banner.className = 'result-banner ' + (passed ? 'pass' : 'fail');
-    if (data.already_passed) {
-        scoreText.textContent = '✓ Already Passed';
-        scoreText.className = 'score-big pass-clr';
-        scoreLabel.textContent = '';
-        scoreMsg.textContent = 'You already passed this quiz.';
-    } else {
-        scoreText.textContent = data.score + ' / ' + data.total + ' (' + data.percent + '%)';
-        scoreText.className = 'score-big ' + (passed ? 'pass-clr' : 'fail-clr');
-        if (passed) {
-            scoreLabel.textContent = '🎉 Passed!';
-            scoreMsg.innerHTML = `<strong>Great job!</strong> You scored ${data.percent}%, which meets the ${passScore}% passing requirement.${data.next_section_id ? ' The next section is now unlocked!' : ' You have completed this lesson!'}`;
-        } else {
-            scoreLabel.textContent = '✗ Not passed';
-            scoreMsg.innerHTML = `<strong>Keep trying!</strong> You need ${passScore}% to pass. You scored ${data.percent}%. Review the content and try again.`;
+            fetch('/capstone/handlers/submit_section_quiz.php', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) { alert(data.error); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; return; }
+                    showResult(data);
+                })
+                .catch(e => { alert('Network error. Please try again.'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; });
         }
-    }
-    banner.style.display = 'block';
-    banner.scrollIntoView({behavior:'smooth', block:'nearest'});
 
-    if (passed) {
-        if (nextBtn) nextBtn.style.display = 'inline-flex';
-        if (submitBtn) submitBtn.style.display = 'none';
-        // Reload sidebar to show unlock (nice-to-have: refresh section state)
-        setTimeout(() => { location.reload(); }, 2800);
-    } else {
-        // Allow resubmit
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-redo"></i> Try Again'; }
-    }
-}
+        function showResult(data) {
+            const banner = document.getElementById('resultBanner');
+            const scoreText = document.getElementById('scoreText');
+            const scoreLabel = document.getElementById('scoreLabel');
+            const scoreMsg = document.getElementById('scoreMsg');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
 
-// ── PDF Overlay ───────────────────────────────────────────────────────────
-function openPdf(src, title) {
-    const absPath = '/capstone/' + src.replace(/^\.?\//,'');
-    document.getElementById('pdfTitle').textContent = title;
-    const frame = document.getElementById('pdfFrame');
-    frame.style.display = 'none';
-    document.getElementById('pdfLoading').style.display = 'flex';
-    document.getElementById('pdfOverlay').classList.add('show');
-    setTimeout(() => {
-        frame.src = absPath;
-        frame.onload = () => { document.getElementById('pdfLoading').style.display = 'none'; frame.style.display = 'block'; };
-    }, 300);
-}
-function closePdf() {
-    document.getElementById('pdfOverlay').classList.remove('show');
-    document.getElementById('pdfFrame').src = '';
-}
-document.getElementById('pdfOverlay').addEventListener('click', e => { if (e.target.id === 'pdfOverlay') closePdf(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdf(); });
+            const pct = data.already_passed ? null : data.percent;
+            const passed = data.passed;
 
-// ── Mobile sidebar toggle ─────────────────────────────────────────────────
-const mobBtn = document.getElementById('mobToggle');
-const sidebar = document.getElementById('sidebar');
-if (mobBtn) mobBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
-</script>
+            banner.className = 'result-banner ' + (passed ? 'pass' : 'fail');
+            if (data.already_passed) {
+                scoreText.textContent = '✓ Already Passed';
+                scoreText.className = 'score-big pass-clr';
+                scoreLabel.textContent = '';
+                scoreMsg.textContent = 'You already passed this quiz.';
+            } else {
+                scoreText.textContent = data.score + ' / ' + data.total + ' (' + data.percent + '%)';
+                scoreText.className = 'score-big ' + (passed ? 'pass-clr' : 'fail-clr');
+                if (passed) {
+                    scoreLabel.textContent = '🎉 Passed!';
+                    scoreMsg.innerHTML = `<strong>Great job!</strong> You scored ${data.percent}%, which meets the ${passScore}% passing requirement.${data.next_section_id ? ' The next section is now unlocked!' : ' You have completed this lesson!'}`;
+                } else {
+                    scoreLabel.textContent = '✗ Not passed';
+                    scoreMsg.innerHTML = `<strong>Keep trying!</strong> You need ${passScore}% to pass. You scored ${data.percent}%. Review the content and try again.`;
+                }
+            }
+            banner.style.display = 'block';
+            banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (passed) {
+                if (nextBtn) nextBtn.style.display = 'inline-flex';
+                if (submitBtn) submitBtn.style.display = 'none';
+                // Reload sidebar to show unlock (nice-to-have: refresh section state)
+                setTimeout(() => { location.reload(); }, 2800);
+            } else {
+                // Allow resubmit
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-redo"></i> Try Again'; }
+            }
+        }
+
+        // ── PDF Overlay ───────────────────────────────────────────────────────────
+        function openPdf(src, title) {
+            const absPath = '/capstone/' + src.replace(/^\.?\//, '');
+            document.getElementById('pdfTitle').textContent = title;
+            const frame = document.getElementById('pdfFrame');
+            frame.style.display = 'none';
+            document.getElementById('pdfLoading').style.display = 'flex';
+            document.getElementById('pdfOverlay').classList.add('show');
+            setTimeout(() => {
+                frame.src = absPath;
+                frame.onload = () => { document.getElementById('pdfLoading').style.display = 'none'; frame.style.display = 'block'; };
+            }, 300);
+        }
+        function closePdf() {
+            document.getElementById('pdfOverlay').classList.remove('show');
+            document.getElementById('pdfFrame').src = '';
+        }
+        document.getElementById('pdfOverlay').addEventListener('click', e => { if (e.target.id === 'pdfOverlay') closePdf(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdf(); });
+
+        // ── Mobile sidebar toggle ─────────────────────────────────────────────────
+        const mobBtn = document.getElementById('mobToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (mobBtn) mobBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+    </script>
 </body>
+
 </html>

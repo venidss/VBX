@@ -475,89 +475,99 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 </div>
                 <div class="chapter-body" id="chapter2" style="display:none">
                     <ul class="topic-list">
+                        <!-- Lesson 2 — Sectioned -->
                         <li class="topic-item">
-                            <a href="#" class="text-decoration-none view-lecture"
-                                data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf"
-                                data-title="Lesson 2: Visual Basic its Environment and Functions">
-                                <i class="fas fa-play-circle topic-icon"></i>
+                            <a href="/capstone/pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="#" class="text-decoration-none view-lecture text-dark"
-                                    data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf"
-                                    data-title="Lesson 2: Visual Basic its Environment and Functions">
-                                    <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
                                 </a>
-                                <div class="topic-description">Introduction to VB.NET, creating new projects, and
-                                    understanding the IDE</div>
+                                <div class="topic-description">Introduction to VB.NET, IDE layout, and creating new
+                                    projects — with section quizzes</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Introduction to VB.NET</div>
                                 <div class="topic-description">Overview of Visual Basic programming language</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
-                                <div class="topic-title">• How to Create new project in Visual Studio 2022</div>
+                                <div class="topic-title">• How to Create a New Project in Visual Studio 2022</div>
                                 <div class="topic-description">Step-by-step project creation process</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• The Integrated Development Environment (IDE)</div>
                                 <div class="topic-description">Understanding Visual Studio's interface and tools</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <a href="#" class="text-decoration-none view-lecture"
-                                data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf"
-                                data-title="Lesson 3: Basic Control and its Essence">
-                                <i class="fas fa-play-circle topic-icon"></i>
+                        <!-- Lesson 3 — Sectioned (uses lesson=2, section=2 since it's the 2nd section of lesson 2) -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="#" class="text-decoration-none view-lecture text-dark"
-                                    data-src="Lectures/Lessons_2_and_3_VB.NET_Basic_Controls.pdf"
-                                    data-title="Lesson 3: Basic Control and its Essence">
-                                    <div class="topic-title">Lesson 3: Basic Control and its Essence</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 3: Basic Controls and Their Properties
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
                                 </a>
-                                <div class="topic-description">Working with buttons, textboxes, labels, checkboxes,
-                                    radio buttons, timer, and DateTimePicker</div>
+                                <div class="topic-description">Buttons, TextBoxes, Labels, CheckBoxes, RadioButtons,
+                                    Timer &amp; more — with section quiz</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 1: PressMe Message Application</div>
                                 <div class="topic-description">Display messages using Button and TextBox controls</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 2: Form and Label Display Application</div>
                                 <div class="topic-description">Working with Form titles and Label controls</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 3: Checkbox Message Application</div>
                                 <div class="topic-description">Using CheckBoxes with MessageBox and TextBox</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 4: Radio Button Image Application</div>
                                 <div class="topic-description">Display images using RadioButton and PictureBox</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 5: Product Display Application</div>
                                 <div class="topic-description">Complete product selection with images, prices, and
@@ -565,21 +575,21 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 6: System Clock Application</div>
                                 <div class="topic-description">Using Timer Control to display system clock</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 7: Date Picker Display Application</div>
                                 <div class="topic-description">Working with DateTimePicker control</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 8: Product Info Transfer Application</div>
                                 <div class="topic-description">Transfer data between multiple forms</div>
@@ -602,59 +612,64 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 </div>
                 <div class="chapter-body" id="chapter3" style="display:none">
                     <ul class="topic-list">
+                        <!-- Lesson 4 — Sectioned -->
                         <li class="topic-item">
-                            <a href="#" class="text-decoration-none view-lecture"
-                                data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                data-title="Lesson 4: Variable and Constant Declaration">
-                                <i class="fas fa-play-circle topic-icon"></i>
+                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="#" class="text-decoration-none view-lecture text-dark"
-                                    data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                    data-title="Lesson 4: Variable and Constant Declaration">
-                                    <div class="topic-title">Lesson 4: Variable and Constant Declaration</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 4: Variable and Constant Declaration
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
                                 </a>
                                 <div class="topic-description">Introduction to data types, variable and constant
-                                    declaration</div>
+                                    declaration — with section quizzes</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Introduction to Variables and Constants</div>
                                 <div class="topic-description">Understanding the fundamentals</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Data Types in VB.NET</div>
                                 <div class="topic-description">Integer, String, Double, Boolean, and more</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Declaration Statement of Variable and Constant</div>
                                 <div class="topic-description">Syntax and general format for declarations</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 1: Basic Arithmetic Calculator App</div>
                                 <div class="topic-description">Compute sum, difference, product, and quotient</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 2: Employee Net Income Application</div>
                                 <div class="topic-description">Calculate and display employee net income</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 3: Sales Discount Calculator Application</div>
                                 <div class="topic-description">Compute change, discount amount, and discounted price
@@ -662,144 +677,156 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 4: Sales Summary and Transaction Application</div>
                                 <div class="topic-description">Track and accumulate sales transactions</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 5: Employee Income Summary Application</div>
                                 <div class="topic-description">Compute and display summary income of employees</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <a href="#" class="text-decoration-none view-lecture"
-                                data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                data-title="Lesson 5: Visual Basic Operators and Data Formats">
-                                <i class="fas fa-play-circle topic-icon"></i>
+
+                        <!-- Lesson 5 (Maps to Section 2 of Lesson 3 internally) -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="#" class="text-decoration-none view-lecture text-dark"
-                                    data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                    data-title="Lesson 5: Visual Basic Operators and Data Formats">
-                                    <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
                                 </a>
                                 <div class="topic-description">Arithmetic, assignment, relational, logical operators and
                                     data formatting</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Arithmetic Operators (+, -, *, /, Mod, ^)</div>
                                 <div class="topic-description">Mathematical operations in VB.NET</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Assignment Operators (=, +=, -=, etc.)</div>
                                 <div class="topic-description">Assigning values to variables</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Relational Operators (=, <>, <,>, <=,>=)</div>
                                 <div class="topic-description">Comparing values</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Logical Operators (And, Or, Not, AndAlso, OrElse)</div>
                                 <div class="topic-description">Logical operations and conditions</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Data Formatting for Display</div>
                                 <div class="topic-description">Currency, date, time, and number formats</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 1: Date and Time Display Application</div>
                                 <div class="topic-description">Display formatted date and time</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 2: User-Defined Date and Time Application</div>
                                 <div class="topic-description">Custom date and time formatting</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 3: Clothing Line POS System Application</div>
                                 <div class="topic-description">Complete point of sale system with discounts and
                                     summaries</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <a href="#" class="text-decoration-none view-lecture"
-                                data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                data-title="Lesson 6: Exception Handling">
-                                <i class="fas fa-play-circle topic-icon"></i>
+
+                        <!-- Lesson 6 (Maps to Section 3 of Lesson 3 internally) -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="#" class="text-decoration-none view-lecture text-dark"
-                                    data-src="Lectures/Lessons_4_5_6_VB.NET_Fundamentals.pdf"
-                                    data-title="Lesson 6: Exception Handling">
-                                    <div class="topic-title">Lesson 6: Exception Handling</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 6: Exception Handling
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
                                 </a>
                                 <div class="topic-description">Try/Catch blocks and MessageBox for error handling</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Handling Exceptions</div>
                                 <div class="topic-description">Understanding error handling in VB.NET</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Try/Catch Block Structure</div>
                                 <div class="topic-description">General format and usage</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• MessageBox Object</div>
                                 <div class="topic-description">Displaying error messages and alerts</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 1: Basic Exception Handling Application</div>
                                 <div class="topic-description">Apply Try/Catch to Clothing Line POS</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 2: Sales Discount Exception Handling</div>
                                 <div class="topic-description">Handle errors in sales calculator</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 3: Employee Income Exception Handling</div>
                                 <div class="topic-description">Validate employee income calculations</div>
@@ -811,111 +838,147 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
             <!-- Chapter 4 -->
             <div class="chapter-section">
-                <div class="chapter-header collapsed" data-bs-toggle="collapse" data-bs-target="#chapter4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h4 class="mb-0"><i class="fas fa-chevron-down me-2"></i> Chapter 4: Conditional Statement
-                            </h4>
-                        </div>
-                        <span class="badge bg-light text-dark">2 Lessons</span>
+                <div class="chapter-header" data-target="chapter4">
+                    <div class="ch-left">
+                        <div class="ch-num">4</div>
+                        <div class="ch-title">Chapter 4: Conditional Statement</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem">
+                        <span class="ch-badge">2 Lessons</span>
+                        <i class="fas fa-chevron-right ch-chevron"></i>
                     </div>
                 </div>
-                <div class="collapse" id="chapter4">
+                <div class="chapter-body" id="chapter4" style="display:none">
                     <ul class="topic-list">
+                        <!-- Lesson 4, Section 1 -->
                         <li class="topic-item">
-                            <i class="fas fa-play-circle topic-icon"></i>
+                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                            </a>
                             <div class="d-inline-block">
-                                <div class="topic-title">Lesson 7: Relational Operators and Logical Operators</div>
-                                <div class="topic-description">Understanding comparison and logical operations</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 7: Relational Operators and Logical Operators
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
+                                </a>
+                                <div class="topic-description">Understanding comparison and logical operations — mapped
+                                    to Section 1</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Introduction to Conditional Statements</div>
                                 <div class="topic-description">Decision making in programming</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Relational Operators Review</div>
                                 <div class="topic-description">Comparison operators in depth</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Logical Operators Review</div>
                                 <div class="topic-description">Combining multiple conditions</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <i class="fas fa-play-circle topic-icon"></i>
+
+                        <!-- Lesson 4, Section 2 -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                            </a>
                             <div class="d-inline-block">
-                                <div class="topic-title">Lesson 8: Visual Basic.Net Decision Control Structure</div>
-                                <div class="topic-description">If, If/Else, If/ElseIf/Else, and Select Case statements
+                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Lesson 8: The If Statement
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
+                                </a>
+                                <div class="topic-description">Single and double condition decision making
                                 </div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
-                            <div class="d-inline-block">
-                                <div class="topic-title">• If Statement</div>
-                                <div class="topic-description">Single condition decision making</div>
-                            </div>
-                        </li>
-                        <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 1: Grade Checker Application</div>
-                                <div class="topic-description">Display "PASSED" message if grade >= 70</div>
+                                <div class="topic-description">Display "PASSED" if grade >= 70</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 2: Senior Citizen Discount Calculator</div>
                                 <div class="topic-description">Calculate 12% discount if price > 2500</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+                            <i class="fas fa-book topic-icon ti-sub"></i>
                             <div class="d-inline-block">
-                                <div class="topic-title">• If/Else Statement</div>
+                                <div class="topic-title">• If/Else Statement Structure</div>
                                 <div class="topic-description">Two-way decision making</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 3: Image Guess Game</div>
                                 <div class="topic-description">Match input with image display</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 4: House Floor Area Calculator</div>
                                 <div class="topic-description">Determine house size based on floor area</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+
+                        <!-- Lesson 4, Section 3 -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                            </a>
                             <div class="d-inline-block">
-                                <div class="topic-title">• If/ElseIf/Else Statement</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">If/ElseIf/Else Statement
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
+                                </a>
                                 <div class="topic-description">Multiple condition decision making</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 5: Letter Image Selector (A-E)</div>
                                 <div class="topic-description">Display different images for letters A to E</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 6: Student Prelim Grade Calculator</div>
                                 <div class="topic-description">Compute prelim grade with equivalent rate conversion
@@ -923,30 +986,44 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 7: Letter-Picture Matcher</div>
                                 <div class="topic-description">Display picture based on first character match</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 8: Pizza Selection Application</div>
                                 <div class="topic-description">Choose pizza type with ingredients and prices</div>
                             </div>
                         </li>
                         <li class="topic-item">
-                            <i class="fas fa-code topic-icon"></i>
+                            <i class="fas fa-code topic-icon ti-code"></i>
                             <div class="d-inline-block">
                                 <div class="topic-title">• Example 9: Food Order Discount System</div>
                                 <div class="topic-description">Calculate discounts based on quantity thresholds</div>
                             </div>
                         </li>
-                        <li class="topic-item">
-                            <i class="fas fa-book topic-icon"></i>
+
+                        <!-- Lesson 4, Section 4 -->
+                        <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                                class="text-decoration-none">
+                                <div class="topic-icon"
+                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                            </a>
                             <div class="d-inline-block">
-                                <div class="topic-title">• Select Case Conditional Statement</div>
+                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none text-dark">
+                                    <div class="topic-title">Select Case Conditional Statement
+                                        <span
+                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                    </div>
+                                </a>
                                 <div class="topic-description">Multi-way branch statements</div>
                             </div>
                         </li>
@@ -983,118 +1060,225 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                         </li>
                     </ul>
                 </div>
-            </div>
 
-        </div>
-    </div>
+                <!-- Chapter 5 -->
+                <div class="chapter-section">
+                    <div class="chapter-header" data-target="chapter5">
+                        <div class="ch-left">
+                            <div class="ch-num">5</div>
+                            <div class="ch-title">Chapter 5: Arrays</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:.75rem">
+                            <span class="ch-badge">4 Lessons</span>
+                            <i class="fas fa-chevron-right ch-chevron"></i>
+                        </div>
+                    </div>
+                    <div class="chapter-body" id="chapter5" style="display:none">
+                        <ul class="topic-list">
+                            <!-- Lesson 11 / Section 1 -->
+                            <li class="topic-item">
+                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none">
+                                    <div class="topic-icon"
+                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                </a>
+                                <div class="d-inline-block">
+                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                                        class="text-decoration-none text-dark">
+                                        <div class="topic-title">Lesson 11: Introduction to Arrays
+                                            <span
+                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                        </div>
+                                    </a>
+                                    <div class="topic-description">Basic concepts of array declaration, indexing, and
+                                        values.</div>
+                                </div>
+                            </li>
 
-    <!-- PDF Viewer Overlay -->
-    <div class="pdf-overlay" id="pdfOverlay">
-        <div class="pdf-box">
-            <div class="pdf-header">
-                <h5 id="pdfTitle">Lecture Viewer</h5>
-                <button class="pdf-close" id="pdfClose"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="pdf-body">
-                <div class="pdf-loading" id="pdfLoading">
-                    <div class="pdf-spinner"></div><span>Loading PDF...</span>
+                            <!-- Lesson 12 / Section 2 -->
+                            <li class="topic-item"
+                                style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none">
+                                    <div class="topic-icon"
+                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                </a>
+                                <div class="d-inline-block">
+                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                                        class="text-decoration-none text-dark">
+                                        <div class="topic-title">Lesson 12: 2D Arrays — Detailed Lesson
+                                            <span
+                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                        </div>
+                                    </a>
+                                    <div class="topic-description">Understand rows, columns, matrix grids, and
+                                        traversals.</div>
+                                </div>
+                            </li>
+
+                            <!-- Lesson 13 / Section 3 -->
+                            <li class="topic-item"
+                                style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none">
+                                    <div class="topic-icon"
+                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                </a>
+                                <div class="d-inline-block">
+                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                                        class="text-decoration-none text-dark">
+                                        <div class="topic-title">Lesson 13: Static vs. Dynamic Arrays
+                                            <span
+                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                        </div>
+                                    </a>
+                                    <div class="topic-description">Learn to resize arrays programmatically at runtime.
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Lesson 14 / Section 4 -->
+                            <li class="topic-item"
+                                style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
+                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                                    class="text-decoration-none">
+                                    <div class="topic-icon"
+                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                </a>
+                                <div class="d-inline-block">
+                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                                        class="text-decoration-none text-dark">
+                                        <div class="topic-title">Lesson 14: ListBox with Arrays
+                                            <span
+                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                        </div>
+                                    </a>
+                                    <div class="topic-description">Add, select, and clear array elements in ListBoxes.
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <iframe id="pdfFrame" src="" allowfullscreen style="display:none"></iframe>
-                <div class="pdf-error" id="pdfError" style="display:none">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <strong>Cannot preview this file</strong>
-                    <p>This file type cannot be previewed in the browser on localhost.</p>
-                    <a id="pdfDownload" href="#"
-                        style="display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-top:.5rem">
-                        <i class="fas fa-download"></i> Download Instead
-                    </a>
+
+            </div>
+        </div>
+
+        <!-- PDF Viewer Overlay -->
+        <div class="pdf-overlay" id="pdfOverlay">
+            <div class="pdf-box">
+                <div class="pdf-header">
+                    <h5 id="pdfTitle">Lecture Viewer</h5>
+                    <button class="pdf-close" id="pdfClose"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="pdf-body">
+                    <div class="pdf-loading" id="pdfLoading">
+                        <div class="pdf-spinner"></div><span>Loading PDF...</span>
+                    </div>
+                    <iframe id="pdfFrame" src="" allowfullscreen style="display:none"></iframe>
+                    <div class="pdf-error" id="pdfError" style="display:none">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Cannot preview this file</strong>
+                        <p>This file type cannot be previewed in the browser on localhost.</p>
+                        <a id="pdfDownload" href="#"
+                            style="display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;padding:.5rem 1rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-top:.5rem">
+                            <i class="fas fa-download"></i> Download Instead
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
 
-            // ── Accordion toggle ──
-            document.querySelectorAll('.chapter-header').forEach(function (hdr) {
-                hdr.addEventListener('click', function () {
-                    var targetId = this.getAttribute('data-target');
-                    var body = document.getElementById(targetId);
-                    var isOpen = this.classList.contains('open');
-                    if (isOpen) {
-                        body.style.display = 'none';
-                        this.classList.remove('open');
-                    } else {
-                        body.style.display = 'block';
-                        this.classList.add('open');
-                    }
-                });
-            });
-
-            // ── PDF Overlay ──
-            var overlay = document.getElementById('pdfOverlay');
-            var frame = document.getElementById('pdfFrame');
-            var loading = document.getElementById('pdfLoading');
-            var errBox = document.getElementById('pdfError');
-            var dlLink = document.getElementById('pdfDownload');
-            var titleEl = document.getElementById('pdfTitle');
-
-            function openPdf(src, title) {
-                var absoluteSrc = '/capstone/' + src.replace(/^\.?\//, '');
-                titleEl.textContent = title;
-                frame.src = '';
-                frame.style.display = 'none';
-                errBox.style.display = 'none';
-                loading.style.display = 'flex';
-                overlay.classList.add('show');
-
-                var ext = src.split('.').pop().toLowerCase();
-                setTimeout(function () {
-                    if (ext === 'pdf') {
-                        frame.src = absoluteSrc;
-                        frame.onload = function () {
-                            loading.style.display = 'none';
-                            frame.style.display = 'block';
-                        };
-                    } else if (['pptx', 'ppt', 'doc', 'docx'].includes(ext)) {
-                        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-                            frame.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(window.location.origin + absoluteSrc);
-                            loading.style.display = 'none';
-                            frame.style.display = 'block';
+                // ── Accordion toggle ──
+                document.querySelectorAll('.chapter-header').forEach(function (hdr) {
+                    hdr.addEventListener('click', function () {
+                        var targetId = this.getAttribute('data-target');
+                        var body = document.getElementById(targetId);
+                        var isOpen = this.classList.contains('open');
+                        if (isOpen) {
+                            body.style.display = 'none';
+                            this.classList.remove('open');
                         } else {
-                            loading.style.display = 'none';
-                            errBox.style.display = 'flex';
-                            dlLink.href = absoluteSrc;
+                            body.style.display = 'block';
+                            this.classList.add('open');
                         }
-                    } else {
-                        frame.src = absoluteSrc;
-                        loading.style.display = 'none';
-                        frame.style.display = 'block';
-                    }
-                }, 400);
-            }
+                    });
+                });
 
-            function closePdf() {
-                overlay.classList.remove('show');
-                frame.src = '';
-                frame.style.display = 'none';
-                loading.style.display = 'flex';
-                errBox.style.display = 'none';
-            }
+                // ── PDF Overlay ──
+                var overlay = document.getElementById('pdfOverlay');
+                var frame = document.getElementById('pdfFrame');
+                var loading = document.getElementById('pdfLoading');
+                var errBox = document.getElementById('pdfError');
+                var dlLink = document.getElementById('pdfDownload');
+                var titleEl = document.getElementById('pdfTitle');
 
-            document.getElementById('pdfClose').addEventListener('click', closePdf);
-            overlay.addEventListener('click', function (e) { if (e.target === overlay) closePdf(); });
-            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePdf(); });
+                function openPdf(src, title) {
+                    var absoluteSrc = '/capstone/' + src.replace(/^\.?\//, '');
+                    titleEl.textContent = title;
+                    frame.src = '';
+                    frame.style.display = 'none';
+                    errBox.style.display = 'none';
+                    loading.style.display = 'flex';
+                    overlay.classList.add('show');
 
-            document.querySelectorAll('.view-lecture').forEach(function (el) {
-                el.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    openPdf(this.getAttribute('data-src'), this.getAttribute('data-title'));
+                    var ext = src.split('.').pop().toLowerCase();
+                    setTimeout(function () {
+                        if (ext === 'pdf') {
+                            frame.src = absoluteSrc;
+                            frame.onload = function () {
+                                loading.style.display = 'none';
+                                frame.style.display = 'block';
+                            };
+                        } else if (['pptx', 'ppt', 'doc', 'docx'].includes(ext)) {
+                            if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                                frame.src = 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(window.location.origin + absoluteSrc);
+                                loading.style.display = 'none';
+                                frame.style.display = 'block';
+                            } else {
+                                loading.style.display = 'none';
+                                errBox.style.display = 'flex';
+                                dlLink.href = absoluteSrc;
+                            }
+                        } else {
+                            frame.src = absoluteSrc;
+                            loading.style.display = 'none';
+                            frame.style.display = 'block';
+                        }
+                    }, 400);
+                }
+
+                function closePdf() {
+                    overlay.classList.remove('show');
+                    frame.src = '';
+                    frame.style.display = 'none';
+                    loading.style.display = 'flex';
+                    errBox.style.display = 'none';
+                }
+
+                document.getElementById('pdfClose').addEventListener('click', closePdf);
+                overlay.addEventListener('click', function (e) { if (e.target === overlay) closePdf(); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePdf(); });
+
+                document.querySelectorAll('.view-lecture').forEach(function (el) {
+                    el.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        openPdf(this.getAttribute('data-src'), this.getAttribute('data-title'));
+                    });
                 });
             });
-        });
-    </script>
+        </script>
 </body>
 
 </html>

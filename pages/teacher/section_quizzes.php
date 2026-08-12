@@ -7,26 +7,30 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     exit();
 }
 
+$teacher_id = $_SESSION['user_id'];
+$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+$uStmt->bind_param("i", $teacher_id);
+$uStmt->execute();
+$teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
+
 $section_id = (int) ($_GET['section_id'] ?? 0);
 if (!$section_id) {
     header("Location: /capstone/pages/teacher/lesson_sections.php");
     exit();
 }
 
-// Fetch section info
 $sec_stmt = $conn->prepare("SELECT * FROM lesson_sections WHERE id = ?");
 $sec_stmt->bind_param("i", $section_id);
 $sec_stmt->execute();
 $section = $sec_stmt->get_result()->fetch_assoc();
 $sec_stmt->close();
-
 if (!$section)
     die("Section not found.");
 
 $message = '';
 $msg_type = 'success';
 
-// ── Handle POST: create quiz ──────────────────────────────────────────────
+// Handle POST: create quiz
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quiz'])) {
     $quiz_title = trim($_POST['quiz_title'] ?? '');
     $pass_score = (int) ($_POST['pass_score'] ?? 60);
@@ -38,19 +42,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quiz'])) {
         if ($ins->execute()) {
             $quiz_id = $ins->insert_id;
             $ins->close();
-
             foreach ($questions as $q) {
                 $qtext = trim($q['text'] ?? '');
                 $qtype = $q['type'] ?? 'multiple';
                 if (!$qtext)
                     continue;
-
                 $qins = $conn->prepare("INSERT INTO section_quiz_questions (section_quiz_id, question_text, question_type) VALUES (?, ?, ?)");
                 $qins->bind_param("iss", $quiz_id, $qtext, $qtype);
                 $qins->execute();
                 $question_id = $qins->insert_id;
                 $qins->close();
-
                 if ($qtype === 'identification') {
                     $ans = trim($q['answer'] ?? '');
                     if ($ans) {
@@ -76,16 +77,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quiz'])) {
             }
             $message = "Quiz saved successfully!";
         } else {
-            $message = "Error saving quiz: " . $ins->error;
-            $msg_type = 'danger';
+            $message = "Error: " . $ins->error;
+            $msg_type = 'error';
         }
     } else {
         $message = "Quiz title and at least one question are required.";
-        $msg_type = 'warning';
+        $msg_type = 'error';
     }
 }
 
-// ── Handle GET: delete quiz ───────────────────────────────────────────────
 if (isset($_GET['delete_quiz'])) {
     $dq = (int) $_GET['delete_quiz'];
     $conn->query("DELETE FROM section_quizzes WHERE id = $dq");
@@ -95,11 +95,7 @@ if (isset($_GET['delete_quiz'])) {
 if (isset($_GET['msg']))
     $message = "Quiz deleted.";
 
-// ── Fetch existing quizzes ────────────────────────────────────────────────
-$quizzes_stmt = $conn->prepare("SELECT sq.*, 
-    (SELECT COUNT(*) FROM section_quiz_questions WHERE section_quiz_id = sq.id) AS q_count,
-    (SELECT COUNT(*) FROM section_quiz_attempts WHERE section_quiz_id = sq.id) AS attempts
-    FROM section_quizzes sq WHERE sq.section_id = ? ORDER BY sq.id");
+$quizzes_stmt = $conn->prepare("SELECT sq.*, (SELECT COUNT(*) FROM section_quiz_questions WHERE section_quiz_id = sq.id) AS q_count, (SELECT COUNT(*) FROM section_quiz_attempts WHERE section_quiz_id = sq.id) AS attempts FROM section_quizzes sq WHERE sq.section_id = ? ORDER BY sq.id");
 $quizzes_stmt->bind_param("i", $section_id);
 $quizzes_stmt->execute();
 $quizzes = $quizzes_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -111,235 +107,257 @@ $quizzes_stmt->close();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Section Quizzes —
-        <?= htmlspecialchars($section['title']) ?>
-    </title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Section Quizzes – <?= htmlspecialchars($section['title']) ?></title>
+    <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        :root {
-            --primary: #1a73e8
-        }
-
+        html,
         body {
-            background: #f8f9fa;
-            font-family: 'Segoe UI', sans-serif
+            height: 100%
         }
 
-        .navbar {
-            background: #fff;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
-            padding: 14px 0
+        .main {
+            height: 100vh;
+            display: flex;
+            flex-direction: column
         }
 
-        .navbar h5 {
-            margin: 0;
-            color: var(--primary);
+        .topbar {
+            flex-shrink: 0
+        }
+
+        .content {
+            flex: 1;
+            padding: 1.25rem 1.75rem;
+            overflow-y: auto
+        }
+
+        .sec-info {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border-radius: 13px;
+            padding: 1rem 1.4rem;
+            margin-bottom: 1.25rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem
+        }
+
+        .sec-info strong {
+            display: block;
+            font-size: .95rem;
             font-weight: 700
         }
 
-        .card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
-            margin-bottom: 20px
+        .sec-info span {
+            font-size: .78rem;
+            opacity: .8
         }
 
-        .card-header {
-            background: var(--primary);
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(255, 255, 255, .18);
+            border: 1px solid rgba(255, 255, 255, .25);
             color: #fff;
-            border-radius: 10px 10px 0 0 !important;
+            text-decoration: none;
+            font-size: .8rem;
             font-weight: 600;
-            padding: 14px 20px
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            transition: background .2s
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, .3);
+            color: #fff
         }
 
         .quiz-item {
             background: #fff;
-            border-radius: 8px;
-            padding: 14px 18px;
-            margin-bottom: 10px;
-            border-left: 4px solid var(--primary);
+            border-radius: 11px;
+            border: 1.5px solid #E6E9FF;
+            padding: 1rem 1.25rem;
+            margin-bottom: .75rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, .06)
+            gap: 1rem;
+            box-shadow: 0 1px 4px rgba(106, 90, 224, .04);
+            transition: all .2s
+        }
+
+        .quiz-item:hover {
+            border-color: #7B61FF;
+            box-shadow: 0 4px 14px rgba(106, 90, 224, .1)
+        }
+
+        .quiz-info h5 {
+            font-size: .9rem;
+            font-weight: 700;
+            color: #14172B;
+            margin: 0 0 .2rem
+        }
+
+        .quiz-info small {
+            font-size: .75rem;
+            color: #9ca3af
+        }
+
+        .qz-actions {
+            display: flex;
+            gap: .5rem;
+            flex-shrink: 0
         }
 
         .quiz-block {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 16px;
-            border: 1px solid #dee2e6
+            background: #FAFAFF;
+            border-radius: 11px;
+            border: 1.5px solid #E6E9FF;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem
         }
 
         .choice-input {
             display: flex;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 8px
+            gap: .5rem;
+            margin-bottom: .5rem
         }
 
-        .choice-input input[type=text] {
-            flex: 1
+        .choice-input input[type=checkbox] {
+            width: 18px;
+            height: 18px;
+            accent-color: #6A5AE0;
+            flex-shrink: 0
         }
 
-        .btn-primary {
-            background: var(--primary);
-            border: none
-        }
-
-        .btn-primary:hover {
-            background: #1557b0
+        .inline-row {
+            display: grid;
+            grid-template-columns: 1fr 160px;
+            gap: .75rem
         }
     </style>
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="container d-flex align-items-center justify-content-between">
-            <a href="/capstone/pages/teacher/lesson_sections.php" class="text-decoration-none text-primary me-3"><i
-                    class="fas fa-arrow-left"></i> Back to Sections</a>
-            <h5><i class="fas fa-question-circle me-2"></i>Section Quizzes</h5>
-            <a href="/capstone/views/section_quiz_scores.php?section_id=<?= $section_id ?>"
-                class="btn btn-sm btn-outline-primary">
-                <i class="fas fa-chart-bar me-1"></i>View Scores
-            </a>
-        </div>
-    </nav>
-
-    <div class="container py-4">
-        <div class="alert alert-info py-2 mb-4">
-            <i class="fas fa-layer-group me-2"></i>
-            Managing quizzes for: <strong>Lesson
-                <?= $section['lesson_number'] ?> → Section
-                <?= $section['section_number'] ?>:
-                <?= htmlspecialchars($section['title']) ?>
-            </strong>
-        </div>
-
-        <?php if ($message): ?>
-            <div class="alert alert-<?= $msg_type ?> alert-dismissible fade show">
-                <?= htmlspecialchars($message) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Section Quizzes</h1>
+                <p>Lesson <?= $section['lesson_number'] ?> › Section <?= $section['section_number'] ?></p>
             </div>
-        <?php endif; ?>
+            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+        <div class="content">
 
-        <!-- Existing Quizzes -->
-        <?php if (!empty($quizzes)): ?>
-            <h5 class="fw-bold mb-3"><i class="fas fa-list me-2 text-primary"></i>Existing Quizzes (
-                <?= count($quizzes) ?>)
-            </h5>
-            <?php foreach ($quizzes as $quiz): ?>
-                <div class="quiz-item">
-                    <div>
-                        <div class="fw-semibold">
-                            <?= htmlspecialchars($quiz['title']) ?>
-                        </div>
-                        <small class="text-muted"><i class="fas fa-question-circle me-1"></i>
-                            <?= $quiz['q_count'] ?> questions &nbsp;|&nbsp; Pass:
-                            <?= $quiz['pass_score'] ?>% &nbsp;|&nbsp; <i class="fas fa-users me-1"></i>
-                            <?= $quiz['attempts'] ?> attempts
-                        </small>
+            <div class="sec-info">
+                <div>
+                    <strong><i class="fas fa-layer-group"
+                            style="margin-right:.4rem"></i>L<?= $section['lesson_number'] ?> ›
+                        S<?= $section['section_number'] ?>: <?= htmlspecialchars($section['title']) ?></strong>
+                    <span>Managing quizzes for this section</span>
+                </div>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                    <a href="/capstone/views/section_quiz_scores.php?section_id=<?= $section_id ?>" class="back-link"><i
+                            class="fas fa-chart-bar"></i> View Scores</a>
+                    <a href="/capstone/pages/teacher/lesson_sections.php" class="back-link"><i
+                            class="fas fa-arrow-left"></i> Back to Sections</a>
+                </div>
+            </div>
+
+            <?php if ($message): ?>
+                <div class="flash <?= $msg_type ?>"><?= htmlspecialchars($message) ?></div>
+            <?php endif; ?>
+
+            <!-- Existing quizzes -->
+            <?php if (!empty($quizzes)): ?>
+                <div class="panel" style="margin-bottom:1.25rem">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-list"></i> Existing Quizzes (<?= count($quizzes) ?>)</h3>
                     </div>
-                    <div class="d-flex gap-2">
-                        <a href="/capstone/views/section_quiz_scores.php?quiz_id=<?= $quiz['id'] ?>"
-                            class="btn btn-sm btn-info"><i class="fas fa-chart-bar"></i></a>
-                        <a href="?section_id=<?= $section_id ?>&delete_quiz=<?= $quiz['id'] ?>" class="btn btn-sm btn-danger"
-                            onclick="return confirm('Delete this quiz and all its questions?')"><i class="fas fa-trash"></i></a>
+                    <div class="panel-body">
+                        <?php foreach ($quizzes as $quiz): ?>
+                            <div class="quiz-item">
+                                <div class="quiz-info">
+                                    <h5><?= htmlspecialchars($quiz['title']) ?></h5>
+                                    <small><i class="fas fa-question-circle"></i> <?= $quiz['q_count'] ?> questions
+                                        &nbsp;|&nbsp; Pass: <?= $quiz['pass_score'] ?>% &nbsp;|&nbsp; <i
+                                            class="fas fa-users"></i> <?= $quiz['attempts'] ?> attempts</small>
+                                </div>
+                                <div class="qz-actions">
+                                    <a href="/capstone/views/section_quiz_scores.php?quiz_id=<?= $quiz['id'] ?>"
+                                        class="btn-secondary btn-sm"><i class="fas fa-chart-bar"></i></a>
+                                    <a href="?section_id=<?= $section_id ?>&delete_quiz=<?= $quiz['id'] ?>"
+                                        class="btn-danger btn-sm"
+                                        onclick="return confirm('Delete this quiz and all its questions?')"><i
+                                            class="fas fa-trash"></i></a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
-            <?php endforeach; ?>
-            <hr>
-        <?php endif; ?>
+            <?php endif; ?>
 
-        <!-- Add Quiz Form -->
-        <div class="card">
-            <div class="card-header"><i class="fas fa-plus me-2"></i>Create New Quiz for This Section</div>
-            <div class="card-body">
-                <form method="POST">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-8">
-                            <label class="form-label fw-semibold">Quiz Title *</label>
-                            <input type="text" name="quiz_title" class="form-control" required
-                                placeholder="e.g. Section 1 Quiz: Installing Visual Studio">
+            <!-- Create quiz -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-plus"></i> Create New Quiz for This Section</h3>
+                </div>
+                <div class="panel-body">
+                    <form method="POST">
+                        <div class="inline-row" style="margin-bottom:.75rem">
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Quiz Title *</label>
+                                <input type="text" name="quiz_title" class="form-control" required
+                                    placeholder="e.g. Section 1 Quiz">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label class="form-label">Passing Score (%)</label>
+                                <input type="number" name="pass_score" class="form-control" value="60" min="1"
+                                    max="100">
+                            </div>
                         </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Passing Score (%)</label>
-                            <input type="number" name="pass_score" class="form-control" value="60" min="1" max="100">
+                        <div id="questions-container"></div>
+                        <div style="display:flex;gap:.75rem;margin-bottom:1rem">
+                            <button type="button" onclick="addQuestion()" class="btn-secondary"><i
+                                    class="fas fa-plus"></i> Add Question</button>
+                            <button type="submit" name="save_quiz" class="btn-primary"><i class="fas fa-save"></i> Save
+                                Quiz</button>
                         </div>
-                    </div>
-
-                    <div id="questions-container"></div>
-                    <button type="button" onclick="addQuestion()" class="btn btn-success mb-3">
-                        <i class="fas fa-plus me-1"></i>Add Question
-                    </button>
-                    <br>
-                    <button type="submit" name="save_quiz" class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i>Save Quiz
-                    </button>
-                </form>
+                    </form>
+                </div>
             </div>
+
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let qCount = 0;
         function addQuestion() {
             qCount++;
             const c = document.getElementById('questions-container');
             const d = document.createElement('div');
-            d.className = 'quiz-block';
-            d.id = 'q-' + qCount;
+            d.className = 'quiz-block'; d.id = 'q-' + qCount;
             d.innerHTML = `
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="mb-0 fw-bold">Question ${qCount}</h6>
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="document.getElementById('q-${qCount}').remove()"><i class="fas fa-trash"></i></button>
-      </div>
-      <div class="row g-2 mb-3">
-        <div class="col-md-3">
-          <label class="form-label">Type</label>
-          <select name="questions[${qCount}][type]" class="form-select" onchange="toggleType(${qCount})">
-            <option value="multiple">Multiple Choice</option>
-            <option value="identification">Identification</option>
-          </select>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+            <strong style="font-size:.88rem;color:#14172B">Question ${qCount}</strong>
+            <button type="button" class="btn-danger btn-sm" onclick="document.getElementById('q-${qCount}').remove()"><i class="fas fa-trash"></i></button>
         </div>
-        <div class="col-md-9">
-          <label class="form-label">Question Text *</label>
-          <input type="text" name="questions[${qCount}][text]" class="form-control" required placeholder="Enter question here">
+        <div style="display:grid;grid-template-columns:180px 1fr;gap:.75rem;margin-bottom:.75rem">
+            <div class="form-group" style="margin:0"><label class="form-label">Type</label><select name="questions[${qCount}][type]" class="form-control" onchange="toggleType(${qCount})"><option value="multiple">Multiple Choice</option><option value="identification">Identification</option></select></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Question Text *</label><input type="text" name="questions[${qCount}][text]" class="form-control" required placeholder="Enter question here"></div>
         </div>
-      </div>
-      <div id="choices-${qCount}">
-        <label class="form-label">Choices <small class="text-muted">(check the correct one)</small></label>
-        ${[1, 2, 3, 4].map(i => `
-        <div class="choice-input">
-          <input type="checkbox" name="questions[${qCount}][correct][]" value="${i}">
-          <input type="text" name="questions[${qCount}][choices][]" class="form-control" placeholder="Choice ${i}" required>
-        </div>`).join('')}
-      </div>
-      <div id="answer-${qCount}" style="display:none">
-        <label class="form-label">Correct Answer</label>
-        <input type="text" name="questions[${qCount}][answer]" class="form-control" placeholder="Type the exact correct answer">
-      </div>
-    `;
+        <div id="choices-${qCount}"><label class="form-label">Choices <span style="color:#9ca3af;font-weight:400;font-size:.75rem">(check the correct one)</span></label>${[1, 2, 3, 4].map(i => `<div class="choice-input"><input type="checkbox" name="questions[${qCount}][correct][]" value="${i}"><input type="text" name="questions[${qCount}][choices][]" class="form-control" placeholder="Choice ${i}" required></div>`).join('')}</div>
+        <div id="answer-${qCount}" style="display:none"><label class="form-label">Correct Answer</label><input type="text" name="questions[${qCount}][answer]" class="form-control" placeholder="Type the exact correct answer"></div>`;
             c.appendChild(d);
         }
         function toggleType(n) {
             const sel = document.querySelector(`select[name="questions[${n}][type]"]`);
-            const cho = document.getElementById('choices-' + n);
-            const ans = document.getElementById('answer-' + n);
-            if (sel.value === 'identification') {
-                cho.style.display = 'none';
-                ans.style.display = 'block';
-                cho.querySelectorAll('input').forEach(i => i.removeAttribute('required'));
-                ans.querySelector('input')?.setAttribute('required', '');
-            } else {
-                cho.style.display = 'block';
-                ans.style.display = 'none';
-                cho.querySelectorAll('input[type=text]').forEach(i => i.setAttribute('required', ''));
-                ans.querySelector('input')?.removeAttribute('required');
-            }
+            const cho = document.getElementById('choices-' + n), ans = document.getElementById('answer-' + n);
+            if (sel.value === 'identification') { cho.style.display = 'none'; ans.style.display = 'block'; }
+            else { cho.style.display = 'block'; ans.style.display = 'none'; }
         }
         window.addEventListener('DOMContentLoaded', addQuestion);
     </script>

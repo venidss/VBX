@@ -10,16 +10,21 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
 $teacher_id = $_SESSION['user_id'];
 $message = "";
 
+// Fetch teacher name
+$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+$uStmt->bind_param("i", $teacher_id);
+$uStmt->execute();
+$uRow = $uStmt->get_result()->fetch_assoc();
+$teacher_name = $uRow['fullname'] ?? 'Teacher';
+
 // Only run course creation logic if the form was submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && isset($_POST['course_name'])) {
     $course_name = trim($_POST['course_name']);
     $code = strtoupper(substr(md5(uniqid(rand(), true)), 0, 6));
 
-    // Check if code already exists
     $stmt = $conn->prepare("SELECT id FROM courses WHERE code = ?");
-    if (!$stmt) {
+    if (!$stmt)
         die("Prepare failed: " . $conn->error);
-    }
     $stmt->bind_param("s", $code);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -32,22 +37,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
         $res = $stmt->get_result();
         $attempt++;
     }
-
     $stmt->close();
 
     $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code) VALUES (?, ?, ?)");
-    if (!$stmt) {
+    if (!$stmt)
         die("Insert failed: " . $conn->error);
-    }
     $stmt->bind_param("iss", $teacher_id, $course_name, $code);
     if ($stmt->execute()) {
-        $message = "Course '$course_name' created with code: $code";
+        $message = "success:Course '$course_name' created with code: $code";
     } else {
-        $message = "Error creating course: " . $stmt->error;
+        $message = "error:Error creating course: " . $stmt->error;
     }
     $stmt->close();
-
-
 }
 
 // Fetch teacher's courses
@@ -56,141 +57,259 @@ $stmt->bind_param("i", $teacher_id);
 $stmt->execute();
 $courses = $stmt->get_result();
 ?>
-
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>VB EXPLORER - Teacher Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Teacher Dashboard – VB Explorer</title>
+    <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
+        html,
         body {
-            background-color: #f8f9fa;
-            padding-top: 60px;
+            height: 100%
         }
 
-        .navbar {
-            background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-            border-bottom: 3px solid #1a73e8;
+        .main {
+            height: 100vh;
+            display: flex;
+            flex-direction: column
         }
 
-        .navbar .navbar-brand {
-            color: #1a73e8 !important;
-            font-weight: 600;
+        .topbar {
+            flex-shrink: 0
         }
 
-        .navbar .nav-link {
-            color: #1f2937 !important;
-            font-weight: 500;
+        .content {
+            flex: 1;
+            padding: 1.25rem 1.75rem;
+            overflow-y: auto
         }
 
-        .navbar .nav-link:hover {
-            color: #1a73e8 !important;
+        /* Stats row */
+        .dash-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 13px;
+            padding: 1.2rem 1.4rem;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, .07);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1.5px solid #E6E9FF
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0
+        }
+
+        .stat-val {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #14172B;
+            line-height: 1
+        }
+
+        .stat-label {
+            font-size: .73rem;
+            color: #9ca3af;
+            margin-top: .25rem;
+            font-weight: 500
+        }
+
+        /* Create course form */
+        .create-card {
+            background: #fff;
+            border-radius: 13px;
+            border: 1.5px solid #E6E9FF;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, .07);
+            padding: 1.4rem;
+            margin-bottom: 1.5rem
+        }
+
+        .create-card h3 {
+            font-size: .95rem;
+            font-weight: 700;
+            color: #14172B;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .create-card h3 i {
+            color: #6A5AE0
+        }
+
+        .create-row {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-end
+        }
+
+        .create-row .form-group {
+            flex: 1;
+            margin-bottom: 0
+        }
+
+        /* Course cards grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem
         }
 
         .course-card {
-            background: white;
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
-            transition: transform 0.2s;
+            background: #fff;
+            border-radius: 13px;
+            border: 1.5px solid #E6E9FF;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, .06);
+            padding: 1.25rem;
+            transition: all .25s;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem
         }
 
         .course-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+            border-color: #7B61FF;
+            box-shadow: 0 8px 24px rgba(106, 90, 224, .15);
+            transform: translateY(-2px)
         }
 
-        .course-code {
-            background: #e9ecef;
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
+        .course-badge {
+            font-size: .7rem;
+            font-weight: 700;
+            background: #F3F0FF;
+            color: #6A5AE0;
+            padding: .25rem .65rem;
+            border-radius: 20px;
             font-family: monospace;
+            letter-spacing: .04em
         }
 
-        .create-course-card {
-            background: white;
-            border-radius: 8px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+        .course-name {
+            font-size: .95rem;
+            font-weight: 700;
+            color: #14172B
+        }
+
+        .section-label {
+            font-size: .9rem;
+            font-weight: 700;
+            color: #14172B;
+            margin-bottom: .75rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+
+        .section-label i {
+            color: #6A5AE0
         }
     </style>
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-        <div class="container"> <a class="navbar-brand" href="#">
-                <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Dashboard
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/teacher/lesson_sections.php">
-                            <i class="fas fa-layer-group"></i> Manage Lessons
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/capstone/views/section_quiz_scores.php">
-                            <i class="fas fa-chart-bar"></i> All Scores
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/auth/logout.php">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </a>
-                    </li>
-                </ul>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Dashboard</h1>
+                <p>Welcome back, <?= htmlspecialchars($teacher_name) ?> 👋</p>
             </div>
+            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-    </nav>
+        <div class="content">
 
-    <div class="container py-4">
-        <div class="create-course-card">
-            <h3><i class="fas fa-plus-circle"></i> Create New Course</h3>
+            <?php
+            $msgType = '';
+            $msgText = '';
+            if ($message) {
+                [$msgType, $msgText] = explode(':', $message, 2);
+            }
+            ?>
             <?php if ($message): ?>
-                <div class="alert alert-<?= strpos($message, 'Error') !== false ? 'danger' : 'success' ?> mt-3">
-                    <?= htmlspecialchars($message) ?>
+                <div class="flash <?= $msgType ?>">
+                    <?= $msgType === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>' ?>
+                    <?= htmlspecialchars($msgText) ?></div>
+            <?php endif; ?>
+
+            <!-- Stats -->
+            <div class="dash-stats">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:#F3F0FF"><i class="fas fa-book-open"
+                            style="color:#6A5AE0"></i></div>
+                    <div>
+                        <div class="stat-val"><?= $courses->num_rows ?></div>
+                        <div class="stat-label">Your Courses</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Course -->
+            <div class="create-card">
+                <h3><i class="fas fa-plus-circle"></i> Create New Course</h3>
+                <form method="POST">
+                    <div class="create-row">
+                        <div class="form-group">
+                            <label class="form-label">Course Name</label>
+                            <input type="text" name="course_name" class="form-control"
+                                placeholder="e.g. Introduction to VB.NET" required>
+                        </div>
+                        <button type="submit" name="create_course" class="btn-primary" style="flex-shrink:0">
+                            <i class="fas fa-plus"></i> Create
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Courses -->
+            <p class="section-label"><i class="fas fa-book"></i> Your Courses</p>
+            <?php
+            // Re-fetch since we may have added
+            $stmt2 = $conn->prepare("SELECT * FROM courses WHERE teacher_id = ? ORDER BY id DESC");
+            $stmt2->bind_param("i", $teacher_id);
+            $stmt2->execute();
+            $allCourses = $stmt2->get_result();
+
+            if ($allCourses->num_rows === 0):
+                ?>
+                <div class="empty-state panel">
+                    <i class="fas fa-book-open"></i>
+                    <p>No courses yet. Create your first course above.</p>
+                </div>
+            <?php else: ?>
+                <div class="courses-grid">
+                    <?php while ($row = $allCourses->fetch_assoc()): ?>
+                        <div class="course-card">
+                            <div>
+                                <span class="course-badge"><?= htmlspecialchars($row['code']) ?></span>
+                            </div>
+                            <div class="course-name"><?= htmlspecialchars($row['course_name']) ?></div>
+                            <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>" class="btn-primary btn-sm">
+                                <i class="fas fa-arrow-right"></i> Open Course
+                            </a>
+                        </div>
+                    <?php endwhile; ?>
                 </div>
             <?php endif; ?>
 
-            <form method="POST" class="mt-3">
-                <div class="mb-3">
-                    <label class="form-label">Course Name</label>
-                    <input type="text" name="course_name" class="form-control" required>
-                </div>
-                <button type="submit" name="create_course" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Create Course
-                </button>
-            </form>
-        </div>
-
-        <h3><i class="fas fa-book"></i> Your Courses</h3>
-        <div class="row">
-            <?php while ($row = $courses->fetch_assoc()): ?>
-                <div class="col-md-6 col-lg-4">
-                    <div class="course-card">
-                        <h4><?= htmlspecialchars($row['course_name']) ?></h4>
-                        <p class="text-muted mb-3">
-                            Code: <span class="course-code"><?= htmlspecialchars($row['code']) ?></span>
-                        </p>
-                        <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>" class="btn btn-primary">
-                            <i class="fas fa-arrow-right"></i> Open Course
-                        </a>
-                    </div>
-                </div>
-            <?php endwhile; ?>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

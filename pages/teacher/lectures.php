@@ -2,7 +2,6 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 
-// Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header("Location: /capstone/pages/auth/login.php");
     exit();
@@ -16,15 +15,19 @@ if (!$course_id) {
     exit();
 }
 
+// Fetch teacher name for sidebar
+$uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
+$uStmt->bind_param("i", $teacher_id);
+$uStmt->execute();
+$teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
+
 // Verify teacher owns the course
 $stmt = $conn->prepare("SELECT * FROM courses WHERE id = ? AND teacher_id = ?");
 $stmt->bind_param("ii", $course_id, $teacher_id);
 $stmt->execute();
 $course = $stmt->get_result()->fetch_assoc();
-
-if (!$course) {
+if (!$course)
     die("Course not found or access denied.");
-}
 
 $message = $_GET['message'] ?? "";
 
@@ -35,12 +38,10 @@ if (isset($_POST['add_lecture'])) {
 
     if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] == 0) {
         $uploadDir = 'uploads/lectures/';
-        if (!is_dir($uploadDir)) {
+        if (!is_dir($uploadDir))
             mkdir($uploadDir, 0777, true);
-        }
         $filename = basename($_FILES['lecture_file']['name']);
         $targetFile = $uploadDir . time() . "_" . preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
-
         if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
             $content = $targetFile;
         } else {
@@ -62,233 +63,244 @@ if (isset($_POST['add_lecture'])) {
     }
 }
 
-// Get all lectures for this course
+// Get all lectures
 $stmt = $conn->prepare("SELECT * FROM lectures WHERE course_id = ? ORDER BY id DESC");
 $stmt->bind_param("i", $course_id);
 $stmt->execute();
 $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Manage Lectures - <?php echo htmlspecialchars($course['title'] ?? 'Course'); ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Lectures – <?= htmlspecialchars($course['course_name'] ?? 'Course') ?></title>
+    <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        :root {
-            --primary: #1a73e8;
-            --success: #34a853;
-            --danger: #ea4335;
-            --light-bg: #f8f9fa;
-        }
+        html,
         body {
-            background: var(--light-bg);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100%
         }
-        .navbar {
-            background: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 15px 0;
-            margin-bottom: 30px;
+
+        .main {
+            height: 100vh;
+            display: flex;
+            flex-direction: column
         }
-        .navbar h5 {
-            margin: 0;
-            color: var(--primary);
-            font-weight: 600;
+
+        .topbar {
+            flex-shrink: 0
         }
-        .back-btn {
-            color: var(--primary);
-            text-decoration: none;
-            font-size: 14px;
+
+        .content {
+            flex: 1;
+            padding: 1.25rem 1.75rem;
+            overflow-y: auto
+        }
+
+        .lec-banner {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border-radius: 13px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem
+        }
+
+        .lec-banner h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0
+        }
+
+        .lec-banner p {
+            font-size: .78rem;
+            opacity: .8;
+            margin: .2rem 0 0
+        }
+
+        .back-link {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-        }
-        .back-btn:hover {
-            color: #1557b0;
-        }
-        .section-header {
-            margin-bottom: 30px;
-        }
-        .section-header h2 {
-            color: var(--primary);
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-        .alert {
-            border-radius: 8px;
-        }
-        .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border-radius: 8px;
-            margin-bottom: 20px;
-            transition: all 0.3s;
-        }
-        .card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        }
-        .card-header {
-            background: var(--light-bg);
-            border-bottom: 1px solid #dee2e6;
-            padding: 15px 20px;
+            gap: .4rem;
+            background: rgba(255, 255, 255, .18);
+            border: 1px solid rgba(255, 255, 255, .25);
+            color: #fff;
+            text-decoration: none;
+            font-size: .8rem;
             font-weight: 600;
-            border-radius: 8px 8px 0 0 !important;
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            transition: background .2s
         }
-        .form-control, .form-select, textarea {
-            border-radius: 6px;
-            border: 1px solid #dee2e6;
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, .3);
+            color: #fff
         }
-        .form-control:focus, .form-select:focus, textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.25);
-        }
-        .btn-primary {
-            background: var(--primary);
-            border: none;
-            border-radius: 6px;
-            padding: 10px 20px;
-        }
-        .btn-primary:hover {
-            background: #1557b0;
-        }
-        .btn-sm {
-            border-radius: 4px;
-            padding: 6px 12px;
-            font-size: 12px;
-        }
+
+        /* Lecture item */
         .lecture-item {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            border-left: 4px solid var(--primary);
+            background: #fff;
+            border-radius: 11px;
+            border: 1.5px solid #E6E9FF;
+            padding: 1rem 1.25rem;
+            margin-bottom: .75rem;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            transition: all 0.3s;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 1px 4px rgba(106, 90, 224, .05);
+            transition: all .2s
         }
+
         .lecture-item:hover {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-color: #7B61FF;
+            box-shadow: 0 4px 14px rgba(106, 90, 224, .12)
         }
-        .lecture-info h5 {
-            margin: 0 0 5px 0;
-            color: #1f2937;
-            font-weight: 600;
+
+        .lec-info h5 {
+            font-size: .9rem;
+            font-weight: 700;
+            color: #14172B;
+            margin: 0 0 .2rem
         }
-        .lecture-info small {
-            color: #6b7280;
+
+        .lec-info small {
+            font-size: .75rem;
+            color: #9ca3af
         }
-        .lecture-actions {
-            display: flex;
-            gap: 8px;
-        }
-        .badge {
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            font-size: .72rem;
+            font-weight: 700;
+            padding: .2rem .6rem;
             border-radius: 20px;
-            font-size: 11px;
-            padding: 4px 10px;
+            margin-top: .3rem
         }
-        .badge-file {
-            background: rgba(59, 130, 246, 0.1);
-            color: #3b82f6;
+
+        .type-file {
+            background: #EDE9FE;
+            color: #6A5AE0
         }
-        .badge-text {
-            background: rgba(34, 197, 94, 0.1);
-            color: #22c55e;
+
+        .type-text {
+            background: #DCFCE7;
+            color: #16a34a
+        }
+
+        .lec-actions {
+            display: flex;
+            gap: .5rem;
+            flex-shrink: 0
         }
     </style>
 </head>
+
 <body>
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="container">
-            <a href="/capstone/pages/teacher/dashboard.php" class="back-btn">
-                <i class="fas fa-arrow-left"></i> Back to Course
-            </a>
-            <h5 style="margin-top: 10px;"><i class="fas fa-book"></i> Manage Lectures - <?php echo htmlspecialchars($course['title'] ?? 'Course'); ?></h5>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Lectures</h1>
+                <p><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></p>
+            </div>
+            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-    </nav>
+        <div class="content">
 
-    <div class="container">
-        <?php if ($message): ?>
-            <div class="alert alert-info alert-dismissible fade show" role="alert">
-                <i class="fas fa-info-circle"></i> <?php echo htmlspecialchars($message); ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-
-        <!-- Add New Lecture -->
-        <div class="card">
-            <div class="card-header">
-                <i class="fas fa-plus"></i> Add New Lecture
-            </div>
-            <div class="card-body">
-                <form method="POST" enctype="multipart/form-data">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Lecture Title</label>
-                            <input type="text" name="lecture_title" class="form-control" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Upload File or Add Text</label>
-                            <div class="input-group">
-                                <input type="file" name="lecture_file" class="form-control" id="lectureFile">
-                            </div>
-                            <small class="text-muted">PDF, Word, PPT, Images, etc.</small>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Or Text Content</label>
-                        <textarea name="lecture_content" class="form-control" rows="6" placeholder="Enter lecture content as text..."></textarea>
-                        <small class="text-muted">Use either file upload OR text content</small>
-                    </div>
-                    <button type="submit" name="add_lecture" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Add Lecture
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- List Lectures -->
-        <div class="section-header">
-            <h2><i class="fas fa-list"></i> All Lectures (<?php echo count($lectures); ?>)</h2>
-        </div>
-
-        <?php if (empty($lectures)): ?>
-            <div class="alert alert-warning">
-                <i class="fas fa-exclamation-triangle"></i> No lectures added yet.
-            </div>
-        <?php else: ?>
-            <?php foreach ($lectures as $lecture): ?>
-                <div class="lecture-item">
-                    <div class="lecture-info">
-                        <h5><?php echo htmlspecialchars($lecture['title']); ?></h5>
-                        <small>Added: <?php echo date('M d, Y', strtotime($lecture['created_at'])); ?></small>
-                        <br>
-                        <?php
-                        $isFile = strpos($lecture['content'], 'uploads/') === 0;
-                        $badge = $isFile ? '<span class="badge badge-file"><i class="fas fa-file"></i> File</span>' : '<span class="badge badge-text"><i class="fas fa-file-alt"></i> Text</span>';
-                        echo $badge;
-                        ?>
-                    </div>
-                    <div class="lecture-actions">
-                        <a href="/capstone/views/view_lecture.php?id=<?php echo $lecture['id']; ?>" class="btn btn-sm btn-info" target="_blank">
-                            <i class="fas fa-eye"></i> View
-                        </a>
-                        <a href="/capstone/views/edit_lecture.php?id=<?php echo $lecture['id']; ?>" class="btn btn-sm btn-warning">
-                            <i class="fas fa-edit"></i> Edit
-                        </a>
-                        <a href="/capstone/handlers/delete_lecture.php?id=<?php echo $lecture['id']; ?>&course_id=<?php echo $course_id; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Delete this lecture?')">
-                            <i class="fas fa-trash"></i> Delete
-                        </a>
-                    </div>
+            <div class="lec-banner">
+                <div>
+                    <h1><i class="fas fa-book" style="margin-right:.4rem"></i>Lectures</h1>
+                    <p><?= htmlspecialchars($course['course_name'] ?? '') ?></p>
                 </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </div>
+                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
+                        class="fas fa-arrow-left"></i> Back to Course</a>
+            </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+            <?php if ($message): ?>
+                <div
+                    class="flash <?= str_contains($message, 'Error') || str_contains($message, 'Failed') ? 'error' : 'success' ?>">
+                    <?= htmlspecialchars($message) ?></div>
+            <?php endif; ?>
+
+            <!-- Add lecture form -->
+            <div id="add-lecture" class="panel" style="margin-bottom:1.25rem">
+                <div class="panel-header">
+                    <h3><i class="fas fa-plus"></i> Add New Lecture</h3>
+                </div>
+                <div class="panel-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label class="form-label">Lecture Title</label>
+                            <input type="text" name="lecture_title" class="form-control"
+                                placeholder="e.g. Introduction to VB.NET" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Upload File <span style="color:#9ca3af;font-weight:400">(PDF,
+                                    Word, PPT, Images…)</span></label>
+                            <input type="file" name="lecture_file" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Or Text Content</label>
+                            <textarea name="lecture_content" class="form-control" rows="5"
+                                placeholder="Enter lecture content as text…"></textarea>
+                        </div>
+                        <button type="submit" name="add_lecture" class="btn-primary"><i class="fas fa-save"></i> Add
+                            Lecture</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-list"></i> All Lectures (<?= count($lectures) ?>)</h3>
+                </div>
+                <div class="panel-body">
+                    <?php if (empty($lectures)): ?>
+                        <div class="empty-state">
+                            <i class="fas fa-book"></i>
+                            <p>No lectures added yet. Use the form above to add one.</p>
+                        </div>
+                    <?php else: ?>
+                        <?php foreach ($lectures as $lecture):
+                            $isFile = strpos($lecture['content'], 'uploads/') === 0;
+                            ?>
+                            <div class="lecture-item">
+                                <div class="lec-info">
+                                    <h5><?= htmlspecialchars($lecture['title']) ?></h5>
+                                    <small>Added: <?= date('M d, Y', strtotime($lecture['created_at'])) ?></small><br>
+                                    <?php if ($isFile): ?>
+                                        <span class="type-badge type-file"><i class="fas fa-file"></i> File</span>
+                                    <?php else: ?>
+                                        <span class="type-badge type-text"><i class="fas fa-file-alt"></i> Text</span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="lec-actions">
+                                    <a href="/capstone/views/view_lecture.php?id=<?= $lecture['id'] ?>"
+                                        class="btn-secondary btn-sm" target="_blank"><i class="fas fa-eye"></i> View</a>
+                                    <a href="/capstone/views/edit_lecture.php?id=<?= $lecture['id'] ?>"
+                                        class="btn-primary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                                    <a href="/capstone/handlers/delete_lecture.php?id=<?= $lecture['id'] ?>&course_id=<?= $course_id ?>"
+                                        class="btn-danger btn-sm" onclick="return confirm('Delete this lecture?')"><i
+                                            class="fas fa-trash"></i> Delete</a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+        </div>
+    </div>
 </body>
+
 </html>
