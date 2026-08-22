@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 session_start();
 include __DIR__ . '/../../config/db.php';
 
@@ -234,6 +234,10 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                             <input type="text" name="quiz_title" class="form-control" placeholder="Enter quiz title"
                                 required>
                         </div>
+                        <div class="form-group">
+                            <label class="form-label">Instructions / Description</label>
+                            <textarea name="instructions" class="form-control" placeholder="Enter instructions for students (optional)" rows="3"></textarea>
+                        </div>
                         <div id="questions-container"></div>
                         <div style="display:flex;gap:.75rem;margin-bottom:1rem">
                             <button type="button" onclick="addQuestion()" class="btn-secondary"><i
@@ -265,6 +269,11 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                             <div class="quiz-item">
                                 <div class="quiz-info">
                                     <h5><?= htmlspecialchars($quiz['title']) ?></h5>
+                                    <?php if (!empty($quiz['instructions'])): ?>
+                                        <p style="font-size:0.8rem; color:#4b5563; margin:0.2rem 0 0.4rem; font-style:italic;">
+                                            <?= htmlspecialchars($quiz['instructions']) ?>
+                                        </p>
+                                    <?php endif; ?>
                                     <small>Created: <?= date('M d, Y', strtotime($quiz['created_at'])) ?></small>
                                     <br><span class="attempt-badge" style="margin-top:.3rem"><i class="fas fa-users"></i>
                                         <?= $attCount ?> attempted</span>
@@ -322,8 +331,24 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             const sel = document.querySelector(`select[name="questions[${num}][type]"]`);
             const cc = document.getElementById('choices-container-' + num);
             const ac = document.getElementById('answer-container-' + num);
-            if (sel.value === 'identification') { cc.style.display = 'none'; ac.style.display = 'block'; }
-            else { cc.style.display = 'block'; ac.style.display = 'none'; }
+            const choiceInputs = cc.querySelectorAll('input[type="text"]');
+            const answerInput = ac.querySelector('input[type="text"]');
+
+            if (sel.value === 'identification') {
+                cc.style.display = 'none';
+                ac.style.display = 'block';
+                // Remove required from hidden choice fields so browser won't block submission
+                choiceInputs.forEach(inp => inp.removeAttribute('required'));
+                // Require the answer field
+                if (answerInput) answerInput.setAttribute('required', 'required');
+            } else {
+                cc.style.display = 'block';
+                ac.style.display = 'none';
+                // Restore required on choice fields
+                choiceInputs.forEach(inp => inp.setAttribute('required', 'required'));
+                // Remove required from hidden answer field
+                if (answerInput) answerInput.removeAttribute('required');
+            }
         }
         window.addEventListener('DOMContentLoaded', addQuestion);
     </script>

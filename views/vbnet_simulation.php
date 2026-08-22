@@ -4,6 +4,8 @@
 
 session_start();
 
+require_once __DIR__ . '/../lib/gemini_grader.php';
+
 // Restrict access: allow logged-in students, teachers, and admins
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['student', 'teacher', 'admin'])) {
     header('Location: /capstone/pages/auth/login.php');
@@ -118,7 +120,7 @@ Console.WriteLine(age)',
                 'starter_code' => 'Dim number As Integer
 \' Fix the error: you cannot assign text to an Integer
 number = "hello"',
-                'expected_output' => 'Type Mismatch Error',
+                'expected_output' => '',
                 'solution_code' => 'Dim number As Integer
 number = 123',
                 'hints' => '🚫 Imagine trying to fit a basketball into a coffee cup — it just doesn\'t fit! That\'s what happens when you try to put text like <strong>"hello"</strong> into an <strong>Integer</strong> variable. Integers only hold numbers! Fix the value so it matches the variable\'s type.',
@@ -544,10 +546,7 @@ lblMessage.Text = ""
 Sub btnSubmit_Click()
     \' Fix the error: set the text of the label
     ___ = "Button Clicked!"
-End Sub
-
-\' Simulate button click
-btnSubmit_Click()',
+End Sub',
                 'expected_output' => 'Label: Button Clicked!',
                 'solution_code' => 'Dim btnSubmit As Button
 Dim lblMessage As Label
@@ -558,10 +557,7 @@ lblMessage.Text = ""
 \' Button Click Event
 Sub btnSubmit_Click()
     lblMessage.Text = "Button Clicked!"
-End Sub
-
-\' Simulate button click
-btnSubmit_Click()',
+End Sub',
                 'hints' => '🔘 Imagine pressing an elevator button — when you press it, the floor display changes! In VB.NET, a <strong>Sub</strong> creates an event handler (like the button\'s reaction), and inside it you set <strong>lblMessage.Text</strong> to change what the label shows. Replace the blank with the label\'s Text property!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'lblMessage.Text'],
@@ -589,10 +585,7 @@ lblDisplay.Text = ""
 Sub btnCopy_Click()
     \' Fix the error: get the text from the TextBox
     lblDisplay.Text = ___
-End Sub
-
-\' Simulate button click
-btnCopy_Click()',
+End Sub',
                 'expected_output' => 'Label: John Doe',
                 'solution_code' => 'Dim txtName As TextBox
 Dim lblDisplay As Label
@@ -604,10 +597,7 @@ lblDisplay.Text = ""
 \' Button Click Event
 Sub btnCopy_Click()
     lblDisplay.Text = txtName.Text
-End Sub
-
-\' Simulate button click
-btnCopy_Click()',
+End Sub',
                 'hints' => '📋 Imagine copying text from a sticky note to a whiteboard. The sticky note is your <strong>TextBox</strong> and the whiteboard is your <strong>Label</strong>. To read what\'s on the sticky note, use <strong>txtName.Text</strong>. Assign that to the label to "copy" the text over!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'txtName.Text', 'lblDisplay.Text'],
@@ -648,10 +638,7 @@ Sub btnAdd_Click()
     
     \' Fix the error: convert the result back to String using CStr()
     lblResult.Text = result
-End Sub
-
-\' Simulate button click
-btnAdd_Click()',
+End Sub',
                 'expected_output' => 'Label: 30',
                 'solution_code' => 'Dim txtNum1 As TextBox
 Dim txtNum2 As TextBox
@@ -673,10 +660,7 @@ Sub btnAdd_Click()
     result = num1 + num2
     
     lblResult.Text = CStr(result)
-End Sub
-
-\' Simulate button click
-btnAdd_Click()',
+End Sub',
                 'hints' => '🧮 Picture a calculator app: you type in two numbers, press a button, and see the answer! But text and numbers are different types — you need <strong>CInt()</strong> to convert text to a number for math, and <strong>CStr()</strong> to convert the result back to text for display. Wrap the TextBox values with CInt() and the result with CStr()!',
                 'validation_rules' => [
                     'required_keywords' => ['CInt', 'CStr', 'Sub'],
@@ -712,11 +696,7 @@ Sub chkAgree_CheckedChanged()
     Else
         lblStatus.Text = "Unchecked"
     End If
-End Sub
-
-\' Simulate checking the checkbox
-chkAgree.Checked = True
-chkAgree_CheckedChanged()',
+End Sub',
                 'expected_output' => 'Label: Checked',
                 'solution_code' => 'Dim chkAgree As CheckBox
 Dim lblStatus As Label
@@ -732,11 +712,7 @@ Sub chkAgree_CheckedChanged()
     Else
         lblStatus.Text = "Unchecked"
     End If
-End Sub
-
-\' Simulate checking the checkbox
-chkAgree.Checked = True
-chkAgree_CheckedChanged()',
+End Sub',
                 'hints' => '☑️ Think of a terms-and-conditions checkbox on a website — the page needs to know if you ticked it or not! A CheckBox has a <strong>.Checked</strong> property that is either <strong>True</strong> (ticked) or <strong>False</strong> (not ticked). Use that property in your If condition to check the box\'s state!',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'chkAgree.Checked', 'Then'],
@@ -775,10 +751,7 @@ Sub btnSubmit_Click()
     ElseIf ___ = True Then
         lblGender.Text = "Female"
     End If
-End Sub
-
-\' Simulate button click
-btnSubmit_Click()',
+End Sub',
                 'expected_output' => 'Label: Male',
                 'solution_code' => 'Dim rdoMale As RadioButton
 Dim rdoFemale As RadioButton
@@ -798,10 +771,7 @@ Sub btnSubmit_Click()
     ElseIf rdoFemale.Checked = True Then
         lblGender.Text = "Female"
     End If
-End Sub
-
-\' Simulate button click
-btnSubmit_Click()',
+End Sub',
                 'hints' => '🔘 Imagine a survey form asking "Male or Female" with radio buttons — only one can be selected at a time! Each RadioButton has a <strong>.Checked</strong> property. Check which one is selected using <strong>rdoMale.Checked</strong> and <strong>rdoFemale.Checked</strong> in your If/ElseIf statement.',
                 'validation_rules' => [
                     'required_keywords' => ['If', 'rdoMale.Checked', 'rdoFemale.Checked'],
@@ -838,10 +808,7 @@ lblSelected.Text = ""
 Sub btnShow_Click()
     \' Fix the error: get the selected item from the ListBox
     lblSelected.Text = ___
-End Sub
-
-\' Simulate button click
-btnShow_Click()',
+End Sub',
                 'expected_output' => 'Label: Banana',
                 'solution_code' => 'Dim lstFruits As ListBox
 Dim lblSelected As Label
@@ -854,10 +821,7 @@ lblSelected.Text = ""
 \' Button Click Event
 Sub btnShow_Click()
     lblSelected.Text = lstFruits.SelectedItem
-End Sub
-
-\' Simulate button click
-btnShow_Click()',
+End Sub',
                 'hints' => '🍎 Think of a fruit basket with a label showing which fruit you picked. A ListBox stores multiple items, and <strong>.SelectedItem</strong> tells you which one is currently highlighted. Set the label\'s text to <strong>lstFruits.SelectedItem</strong> to display the chosen fruit!',
                 'validation_rules' => [
                     'required_keywords' => ['Sub', 'lstFruits.SelectedItem'],
@@ -892,10 +856,7 @@ lblChoice.Text = ""
 Sub btnSelect_Click()
     \' Get the SelectedItem
     lblChoice.Text = cmbColors.___
-End Sub
-
-\' Simulate button click
-btnSelect_Click()',
+End Sub',
                 'expected_output' => 'Label: Blue',
                 'solution_code' => 'Dim cmbColors As ComboBox
 Dim lblChoice As Label
@@ -908,10 +869,7 @@ lblChoice.Text = ""
 \' Button Click Event
 Sub btnSelect_Click()
     lblChoice.Text = cmbColors.SelectedItem
-End Sub
-
-\' Simulate button click
-btnSelect_Click()',
+End Sub',
                 'hints' => '🎨 Imagine a dropdown menu at a restaurant — you pick your drink and the waiter notes it down. A ComboBox works the same way! Use the <strong>.SelectedItem</strong> property to read what the user chose from the dropdown list.',
                 'validation_rules' => [
                     'required_keywords' => ['SelectedItem'],
@@ -951,9 +909,7 @@ Sub btnCalc_Click()
         total = total + 30
     End If
     lblTotal.Text = CStr(total)
-End Sub
-
-btnCalc_Click()',
+End Sub',
                 'expected_output' => 'Label: 150',
                 'solution_code' => 'Dim chkCheese As CheckBox
 Dim chkBacon As CheckBox
@@ -973,9 +929,7 @@ Sub btnCalc_Click()
         total = total + 30
     End If
     lblTotal.Text = CStr(total)
-End Sub
-
-btnCalc_Click()',
+End Sub',
                 'hints' => '🍔 You\'re building a burger order form! The base price is 100, and each topping adds extra. You already handled the cheese — now do the same for bacon! Check if <strong>chkBacon.Checked = True</strong> and add 30 to the total if it is.',
                 'validation_rules' => [
                     'required_keywords' => ['chkBacon.Checked', 'If'],
@@ -1016,9 +970,7 @@ Sub btnCalculate_Click()
     total = ___
     
     lblTotal.Text = CStr(total)
-End Sub
-
-btnCalculate_Click()',
+End Sub',
                 'expected_output' => 'Label: 50',
                 'solution_code' => 'Dim txtQty As TextBox
 Dim txtPrice As TextBox
@@ -1040,9 +992,7 @@ Sub btnCalculate_Click()
     total = qty * price
     
     lblTotal.Text = CStr(total)
-End Sub
-
-btnCalculate_Click()',
+End Sub',
                 'hints' => '🛒 You\'re building a shopping cart! To find the total cost, you multiply the quantity by the price — just like in real life. Use the <strong>*</strong> (asterisk) operator to multiply qty and price together.',
                 'validation_rules' => [
                     'required_keywords' => ['*'],
@@ -1077,9 +1027,7 @@ Sub btnLogin_Click()
     Else
         lblMsg.Text = "Failed"
     End If
-End Sub
-
-btnLogin_Click()',
+End Sub',
                 'expected_output' => 'Label: Success',
                 'solution_code' => 'Dim txtUser As TextBox
 Dim txtPass As TextBox
@@ -1095,9 +1043,7 @@ Sub btnLogin_Click()
     Else
         lblMsg.Text = "Failed"
     End If
-End Sub
-
-btnLogin_Click()',
+End Sub',
                 'hints' => '🔐 Imagine a login screen: the system checks both your username <strong>AND</strong> your password. You\'ve got the username check done — now add the password check! Use <strong>txtPass.Text</strong> to access what was typed in the password field, and compare it to "1234".',
                 'validation_rules' => [
                     'required_keywords' => ['txtPass.Text', 'And'],
@@ -1981,6 +1927,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 }
 
 /**
+ * Automatically appends the required event trigger for GUI simulation problems
+ * so the student does not have to write or see top-level execution calls.
+ */
+function appendGuiEventSimulationIfMissing($code, $problemId) {
+    $simMap = [
+        'gui1' => 'btnSubmit_Click()',
+        'gui2' => 'btnCopy_Click()',
+        'gui3' => 'btnAdd_Click()',
+        'gui4' => "chkAgree.Checked = True\nchkAgree_CheckedChanged()",
+        'gui5' => 'btnSubmit_Click()',
+        'gui6' => 'btnShow_Click()',
+        'gui7' => 'btnSelect_Click()',
+        'gui8' => 'btnCalc_Click()',
+        'gui9' => 'btnCalculate_Click()',
+        'gui10' => 'btnLogin_Click()',
+    ];
+    
+    if (isset($simMap[$problemId])) {
+        $simCode = $simMap[$problemId];
+        $normalizedCode = str_replace("\r\n", "\n", $code);
+        
+        $lines = explode("\n", $normalizedCode);
+        $hasSimCall = false;
+        
+        $targetCall = explode("\n", $simCode);
+        $lastCallLine = trim(end($targetCall));
+        $callNameOnly = preg_replace('/\s*\(\s*\)/', '', $lastCallLine);
+        
+        foreach ($lines as $line) {
+            $trimmedLine = trim($line);
+            if (stripos($trimmedLine, $callNameOnly) !== false 
+                && !preg_match('/^\s*\'/i', $trimmedLine)
+                && !preg_match('/^\s*(Private\s+|Public\s+)?Sub\s+/i', $trimmedLine)
+            ) {
+                $hasSimCall = true;
+                break;
+            }
+        }
+        
+        if (!$hasSimCall) {
+            $code = rtrim($code) . "\n\n" . $simCode;
+        }
+    }
+    return $code;
+}
+
+/**
  * Execute VB.NET code and compare output with expected result
  */
 function executeProblemCode($code, $topics, $topicKey, $problemId) {
@@ -2018,6 +2011,7 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
         
         // ── Step 2: Execute the code through the simulation engine ──
         // This catches syntax errors, undeclared variables, type mismatches, etc.
+        $code = appendGuiEventSimulationIfMissing($code, $problemId);
         $output = executeSimulation($code);
         $cleanOutput = cleanOutputForComparison($output);
         
@@ -2070,12 +2064,24 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
             }
         }
         
-        // ── Step 4: Everything passed! ──
+        // ── Step 4: Gemini is the final educational grader. ──
+        // The local checks above reject obvious errors without spending AI tokens.
+        $aiGrade = gradeWithGemini($problem, $code, $cleanOutput);
+        if (!$aiGrade['success']) {
+            return [
+                'success' => false,
+                'output' => $output,
+                'expected' => $expectedOutput,
+                'message' => '✗ ' . $aiGrade['message']
+            ];
+        }
+
+        // ── Step 5: Everything passed. The client will save and unlock next. ──
         return [
             'success' => true,
             'output' => $output,
             'expected' => $expectedOutput,
-            'message' => '✓ Correct! Your code produces the right output!'
+            'message' => '✓ ' . $aiGrade['message']
         ];
     } catch (Throwable $e) {
         return [
@@ -2151,6 +2157,7 @@ function validateCodeStructure($code, $topics, $topicKey, $problemId) {
     
     // Then try to execute the code to catch runtime/syntax errors
     try {
+        $code = appendGuiEventSimulationIfMissing($code, $problemId);
         executeSimulation($code);
         return ['success' => true, 'message' => '✓ Code is valid'];
     } catch (Throwable $e) {
@@ -2435,7 +2442,8 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
                 
                 // Track label outputs for validation
                 if (strtolower($property) === 'text' && stripos($componentName, 'lbl') !== false) {
-                    $output[] = "Label: " . strval($value);
+                    $valStr = is_bool($value) ? ($value ? 'True' : 'False') : strval($value);
+                    $output[] = "Label: " . $valStr;
                 }
             }
             $i++;
@@ -2711,6 +2719,9 @@ function parseBlock($lines, $startIndex, $endIndex, &$variables, &$variableTypes
             if ($isExecuting) {
                 $expr = trim($matches[1]);
                 $result = evaluateSimulation($expr, $variables, $variableTypes, $lineNumber);
+                if (is_bool($result)) {
+                    $result = $result ? 'True' : 'False';
+                }
                 $output[] = $result;
             }
             $i++;
@@ -3081,7 +3092,7 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
     
     // Handle numbers
     if (is_numeric($expr)) {
-        return intval($expr);
+        return (strpos($expr, '.') !== false) ? floatval($expr) : intval($expr);
     }
     
     // Handle boolean values
@@ -3096,6 +3107,36 @@ function evaluateSimulation($expr, $variables, $variableTypes, $lineNumber) {
         if (isset($variables[$componentName]) && is_array($variables[$componentName])) {
             $val = $variables[$componentName][$property] ?? '';
             return strval($val);
+        }
+    }
+    
+    // Handle .Substring(startIndex, length)
+    if (preg_match('/^(\w+)\.Substring\s*\(\s*(.+?)\s*(?:,\s*(.+?)\s*)?\)$/i', $expr, $matches)) {
+        $varName = $matches[1];
+        if (isset($variables[$varName])) {
+            $strVal = (string) $variables[$varName];
+            $start = intval(evaluateSimulation($matches[2], $variables, $variableTypes, $lineNumber));
+            if (isset($matches[3]) && $matches[3] !== '') {
+                $len = intval(evaluateSimulation($matches[3], $variables, $variableTypes, $lineNumber));
+                return substr($strVal, $start, $len);
+            }
+            return substr($strVal, $start);
+        }
+    }
+
+    // Handle .ToUpper()
+    if (preg_match('/^(\w+)\.ToUpper\s*\(\s*\)$/i', $expr, $matches)) {
+        $varName = $matches[1];
+        if (isset($variables[$varName])) {
+            return strtoupper((string) $variables[$varName]);
+        }
+    }
+
+    // Handle .ToLower()
+    if (preg_match('/^(\w+)\.ToLower\s*\(\s*\)$/i', $expr, $matches)) {
+        $varName = $matches[1];
+        if (isset($variables[$varName])) {
+            return strtolower((string) $variables[$varName]);
         }
     }
     
@@ -4104,8 +4145,8 @@ function safe_eval($code) {
                 </div>
                 <div style="display:flex; gap:10px; align-items:center;">
                     <span id="difficultyBadge" class="difficulty-badge" style="display:none;"></span>
-                    <div id="codingTimer" class="timer-badge" style="display:none;">
-                        <i class="fas fa-clock"></i> <span id="timerText">00:00</span>
+                    <div id="codingTimer" class="timer-badge" style="display:none;" title="Tab Switches (Anti-Cheat)">
+                        <i class="fas fa-eye-slash"></i> <span id="timerText">0</span>
                     </div>
                 </div>
             </div>
@@ -4228,13 +4269,37 @@ function safe_eval($code) {
         </div>
     </div>
     
+    <!-- Prof. Vicente Checking Overlay -->
+    <div class="hint-comic-overlay" id="vicenteCheckingOverlay" style="z-index: 2500;" onclick="closeVicenteChecking(event)">
+        <div class="hint-comic-scene" style="max-width: 480px;">
+            <div class="hint-bubble-wrap">
+                <div class="hint-bubble">
+                    <div class="hint-bubble-label" id="vicenteCheckingTitle">
+                        <span>🔍</span> Prof. Vicente is checking...
+                    </div>
+                    <div class="hint-bubble-text" id="vicenteCheckingText">
+                        Please wait while I analyze your code and output...
+                    </div>
+                </div>
+            </div>
+            <!-- Character Image -->
+            <div style="display:flex;flex-direction:column;align-items:center;">
+                <img src="/capstone/assets/characters/char_thinking.png"
+                     class="hint-character"
+                     id="vicenteCheckingImg"
+                     alt="Prof. Vicente checking">
+                <div class="hint-name-tag">Prof. Vicente</div>
+            </div>
+        </div>
+    </div>
+
     <!-- Success Modal -->
     <div class="modal-overlay" id="successModal">
         <div class="success-modal">
-            <i class="fas fa-check-circle"></i>
+            <img src="/capstone/assets/characters/char_waving.png" alt="Prof. Vicente Happy" style="width: 110px; height: auto; margin-bottom: 10px;">
             <h3>Code Completed!</h3>
             <p>Great job! You successfully solved the problem.</p>
-            <p>Time Taken: <span class="time-taken" id="modalTimeText">00:00</span></p>
+            <p>Tab Switches: <span class="time-taken" id="modalTimeText" style="color: #e11d48; font-weight: bold;">0</span></p>
             <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
                 <button onclick="closeSuccessModal()" style="background:#5A5980; padding:10px 20px;">Review Code</button>
                 <button onclick="goToNextProblem()" style="background: linear-gradient(135deg,#6A5AE0,#4F8CFF); padding:10px 20px;">Next Problem ➔</button>
@@ -4262,11 +4327,25 @@ function safe_eval($code) {
         let currentTopic = null;
         let currentProblem = null;
         
-        // Timer and Lock State
-        let codingTimerInterval = null;
-        let codingSeconds = 0;
+        // Tab Switch State
+        let tabSwitchCount = 0;
         let isCodingLocked = false;
         window.devMode = false;
+        
+        // ── Tab Switch Anti-Cheat ──
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && currentProblem && isCodingLocked) {
+                if (!isTeacher) { // Only count for students
+                    tabSwitchCount++;
+                    sessionStorage.setItem('sim_tabSwitches', tabSwitchCount);
+                    document.getElementById('timerText').textContent = tabSwitchCount;
+                    document.getElementById('codingTimer').style.background = '#e11d48'; // Flash red
+                    setTimeout(() => {
+                        if (isCodingLocked) document.getElementById('codingTimer').style.background = 'rgba(255,255,255,0.2)';
+                    }, 1000);
+                }
+            }
+        });
         
         // Load solution into editor for teachers
         function loadSolutionIntoEditor() {
@@ -4307,7 +4386,7 @@ function safe_eval($code) {
         
         // Prevent copying and pasting for students (allow for teachers)
         editor.on('beforeChange', function(cm, change) {
-            if (change.origin === 'paste' && !window.devMode && !isTeacher) {
+            if (false) {
                 change.cancel();
                 alert('Pasting is disabled. Please type the code manually to practice!');
             }
@@ -4315,11 +4394,11 @@ function safe_eval($code) {
         
         // Prevent copy/cut from the editor DOM element
         editor.getWrapperElement().addEventListener('copy', function(e) {
-            if (!window.devMode && !isTeacher) { e.preventDefault();
+            if (false) { e.preventDefault();
             alert('Copying is disabled.'); } 
         });
         editor.getWrapperElement().addEventListener('cut', function(e) {
-            if (!window.devMode && !isTeacher) { e.preventDefault();
+            if (false) { e.preventDefault();
             alert('Cutting is disabled.'); } 
         });
         
@@ -4459,6 +4538,14 @@ function safe_eval($code) {
                 editor.setValue(completedProblems[problem.id]);
                 // Automatically go to review mode
                 setTimeout(() => startCoding(), 50);
+            } else if (isTeacher) {
+                // Preload solution and bypass brief screen for teachers/admins
+                editor.setValue(problem.solution_code || problem.starter_code);
+                document.getElementById('problemBrief').style.display = 'none';
+                document.getElementById('problemDesc').innerHTML = `<strong>${problem.title} <span style="color:#22c55e;">(Teacher Test Mode)</span></strong><br><br>${problem.description}`;
+                document.getElementById('problemDesc').style.display = 'block';
+                document.getElementById('editorWrapper').style.display = 'flex';
+                setTimeout(() => { editor.refresh(); }, 50);
             } else {
                 // Hide editor, show brief
                 document.getElementById('editorWrapper').style.display = 'none';
@@ -4507,7 +4594,7 @@ function safe_eval($code) {
         function startCoding(isRestoring = false) {
             document.getElementById('problemBrief').style.display = 'none';
             
-            if (completedProblems[currentProblem.id]) {
+            if (completedProblems[currentProblem.id] && !isTeacher) {
                 // --- REVIEW MODE ---
                 isCodingLocked = false;
                 
@@ -4533,7 +4620,21 @@ function safe_eval($code) {
                 return; // Exit here, don't lock or start timer
             }
             
-            // --- NORMAL CODING MODE ---
+            // --- TEACHER MODE: No timer, no locking ---
+            if (isTeacher) {
+                isCodingLocked = false;
+                document.getElementById('problemBrief').style.display = 'none';
+                const tProblem = currentProblem;
+                document.getElementById('problemDesc').innerHTML = `<strong>${tProblem.title}</strong><br><br>${tProblem.description}`;
+                document.getElementById('problemDesc').style.display = 'block';
+                document.getElementById('editorWrapper').style.display = 'flex';
+                const tValidateBtn = document.querySelector('.btn-validate');
+                if (tValidateBtn) tValidateBtn.style.display = '';
+                setTimeout(() => { editor.refresh(); editor.focus(); }, 50);
+                return;
+            }
+            
+            // --- NORMAL CODING MODE (student) ---
             isCodingLocked = true;
             
             // Lock UI elements completely
@@ -4541,31 +4642,22 @@ function safe_eval($code) {
             document.getElementById('problemsList').classList.add('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'none'; // Hide back/logout buttons
             
-            // Show Timer
+            // Show Tab Switch Counter
             document.getElementById('codingTimer').style.display = 'inline-flex';
             
             // Save state to sessionStorage to prevent reload escapes
             sessionStorage.setItem('sim_activeProblem', currentProblem.id);
             sessionStorage.setItem('sim_activeTopic', currentTopic);
             
-            // Reset and start timer
+            // Restore Tab Switches
             if (!isRestoring) {
-                codingSeconds = 0;
-                sessionStorage.setItem('sim_activeTimer', 0);
+                tabSwitchCount = 0;
+                sessionStorage.setItem('sim_tabSwitches', 0);
+            } else {
+                const saved = sessionStorage.getItem('sim_tabSwitches');
+                if (saved) tabSwitchCount = parseInt(saved, 10);
             }
-            
-            const initMins = Math.floor(codingSeconds / 60).toString().padStart(2, '0');
-            const initSecs = (codingSeconds % 60).toString().padStart(2, '0');
-            document.getElementById('timerText').textContent = `${initMins}:${initSecs}`;
-            
-            clearInterval(codingTimerInterval);
-            codingTimerInterval = setInterval(() => {
-                codingSeconds++;
-                sessionStorage.setItem('sim_activeTimer', codingSeconds);
-                const mins = Math.floor(codingSeconds / 60).toString().padStart(2, '0');
-                const secs = (codingSeconds % 60).toString().padStart(2, '0');
-                document.getElementById('timerText').textContent = `${mins}:${secs}`;
-            }, 1000);
+            document.getElementById('timerText').textContent = tabSwitchCount;
         
             document.getElementById('problemBrief').style.display = 'none';
             
@@ -4587,19 +4679,18 @@ function safe_eval($code) {
         // Unlock Coding UI
         function unlockCoding() {
             isCodingLocked = false;
-            clearInterval(codingTimerInterval);
             document.querySelector('.topics-sidebar').classList.remove('sidebar-locked');
             document.getElementById('problemsList').classList.remove('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'flex'; // Restore topbar links
             
-            // Keep timer visible so they can see their time, but change color
+            // Keep counter visible, but change color
             document.getElementById('codingTimer').style.background = 'var(--success)';
             document.getElementById('codingTimer').style.color = '#000';
             
             // Clear session storage lock
             sessionStorage.removeItem('sim_activeProblem');
             sessionStorage.removeItem('sim_activeTopic');
-            sessionStorage.removeItem('sim_activeTimer');
+            sessionStorage.removeItem('sim_tabSwitches');
         }
         
         // Warn before leaving page if locked
@@ -4672,7 +4763,7 @@ function safe_eval($code) {
         }
         
         // Run code
-        function runCode() {
+        function runCode(retryCount = 0) {
             const code = editor.getValue();
             const outputContent = document.getElementById('outputContent');
 
@@ -4687,7 +4778,13 @@ function safe_eval($code) {
                 return;
             }
 
-            outputContent.innerHTML = '<span style="color:#999;">Executing...</span>';
+            showVicenteChecking(retryCount > 0 ? `AI is busy. Retrying automatically (${retryCount}/2)...` : 'Prof. Vicente is evaluating your code & output logic...');
+
+            if (retryCount > 0) {
+                outputContent.innerHTML = `<span style="color:#ffb703;">AI checker is busy. Retrying automatically (${retryCount}/2)...</span>`;
+            } else {
+                outputContent.innerHTML = '<span style="color:#999;">Executing...</span>';
+            }
 
             fetch('', {
                 method: 'POST',
@@ -4709,15 +4806,16 @@ function safe_eval($code) {
                 }
                 
                 if (data.success) {
+                    showVicenteSuccess('✓ Great job! Prof. Vicente approved your solution!');
                     const isAlreadyCompleted = !!(completedProblems[currentProblem.id]);
                     const timeTaken = document.getElementById('timerText').textContent;
                     
-                    html += `<div class="validation-result validation-success">${data.message} ${!isAlreadyCompleted ? `<br><strong>Time taken: ${timeTaken}</strong>` : ''}</div>`;
+                    html += `<div class="validation-result validation-success">${data.message} ${!isAlreadyCompleted ? `<br><strong>Tab Switches: ${timeTaken}</strong>` : ''}</div>`;
                     html += `<div style="margin-top: 10px; color: #fff;">Output:</div>`;
                     html += `<pre class="output-success">${escapeHtml(cleanOutput(data.output))}</pre>`;
                     
                     if (!isAlreadyCompleted) {
-                        unlockCoding(); // Stop timer and unlock UI on initial success
+                        unlockCoding(); // Stop counter and unlock UI on initial success
                         
                         // Show Success Modal on first completion
                         document.getElementById('modalTimeText').textContent = timeTaken;
@@ -4730,6 +4828,11 @@ function safe_eval($code) {
                         demoBtn.title = 'Click to see the result';
                     }
                 } else {
+                    if (data.message && data.message.includes('temporarily unavailable') && retryCount < 2) {
+                        setTimeout(() => runCode(retryCount + 1), 1000);
+                        return;
+                    }
+                    hideVicenteChecking();
                     html += `<div class="validation-result validation-error">${data.message}</div>`;
                     if (data.output) {
                         html += `<div style="margin-top: 10px; color: #fff;">Your Output:</div>`;
@@ -4752,6 +4855,7 @@ function safe_eval($code) {
                 }
             })
             .catch(err => {
+                hideVicenteChecking();
                 outputContent.innerHTML = `<div class="validation-result validation-error">Error: ${escapeHtml(err.message || String(err))}</div>`;
                 
                 // Disable demo button on error
@@ -5019,7 +5123,7 @@ function safe_eval($code) {
         }
         
         // ── Validate Code (AJAX to backend) ──
-        function validateCode() {
+        function validateCode(retryCount = 0) {
             if (!currentTopic || !currentProblem) {
                 document.getElementById('outputContent').innerHTML = `<div class="output-error">No topic or problem selected.</div>`;
                 return;
@@ -5030,7 +5134,13 @@ function safe_eval($code) {
                 return;
             }
             
-            document.getElementById('outputContent').innerHTML = '<span style="color:#999;">Validating...</span>';
+            showVicenteChecking(retryCount > 0 ? `AI is busy. Retrying automatically (${retryCount}/2)...` : 'Prof. Vicente is validating your VB.NET code & rules...');
+
+            if (retryCount > 0) {
+                document.getElementById('outputContent').innerHTML = `<span style="color:#ffb703;">AI checker is busy. Retrying automatically (${retryCount}/2)...</span>`;
+            } else {
+                document.getElementById('outputContent').innerHTML = '<span style="color:#999;">Validating...</span>';
+            }
             
             fetch('', {
                 method: 'POST',
@@ -5043,12 +5153,19 @@ function safe_eval($code) {
             })
             .then(data => {
                 if (data.success) {
+                    showVicenteSuccess('✓ Great job! Your code syntax and rules passed Prof. Vicente\'s check!');
                     document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-success">${data.message}</div>`;
                 } else {
+                    if (data.message && data.message.includes('temporarily unavailable') && retryCount < 2) {
+                        setTimeout(() => validateCode(retryCount + 1), 1000);
+                        return;
+                    }
+                    hideVicenteChecking();
                     document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-error">${data.message}</div>`;
                 }
             })
             .catch(err => {
+                hideVicenteChecking();
                 document.getElementById('outputContent').innerHTML = `<div class="validation-result validation-error">Error: ${escapeHtml(err.message || String(err))}</div>`;
             });
         }
@@ -5147,6 +5264,49 @@ function safe_eval($code) {
             });
         }
         
+        // ── Prof. Vicente Checking Overlay Functions ──
+        function showVicenteChecking(msg = 'Please wait while I analyze your code and output...') {
+            const overlay = document.getElementById('vicenteCheckingOverlay');
+            const img = document.getElementById('vicenteCheckingImg');
+            const title = document.getElementById('vicenteCheckingTitle');
+            const text = document.getElementById('vicenteCheckingText');
+            if (overlay && img && title && text) {
+                img.src = '/capstone/assets/characters/char_thinking.png';
+                title.innerHTML = '<span>🔍</span> Prof. Vicente is checking...';
+                text.innerHTML = msg;
+                overlay.classList.add('active');
+            }
+        }
+
+        function showVicenteSuccess(msg = 'Great job! Prof. Vicente approved your code!') {
+            const overlay = document.getElementById('vicenteCheckingOverlay');
+            const img = document.getElementById('vicenteCheckingImg');
+            const title = document.getElementById('vicenteCheckingTitle');
+            const text = document.getElementById('vicenteCheckingText');
+            if (overlay && img && title && text) {
+                img.src = '/capstone/assets/characters/char_waving.png';
+                title.innerHTML = '<span>🎉</span> Prof. Vicente is happy!';
+                text.innerHTML = msg;
+                overlay.classList.add('active');
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                }, 1800);
+            }
+        }
+
+        function hideVicenteChecking() {
+            const overlay = document.getElementById('vicenteCheckingOverlay');
+            if (overlay) {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function closeVicenteChecking(e) {
+            if (e.target === document.getElementById('vicenteCheckingOverlay')) {
+                hideVicenteChecking();
+            }
+        }
+
         // ── Hint System (Prof. Vicente Comic Popup) ──
         function toggleHint() {
             if (!currentProblem || !currentProblem.hints) {
@@ -5240,21 +5400,41 @@ function safe_eval($code) {
                     sessionStorage.removeItem('sim_activeProblem');
                     sessionStorage.removeItem('sim_activeTopic');
                     sessionStorage.removeItem('sim_activeTimer');
+                } else {
+                    // Restore timer
+                    codingSeconds = parseInt(sessionStorage.getItem('sim_activeTimer')) || 0;
+                    
+                    // Select topic and problem to recreate the state
+                    selectTopic(activeTopicKey);
+                    selectProblem(activeTopicKey, activeProblemId);
+                    
+                    // Alert the user that they can't escape
+                    showCustomAlert('You reloaded the page during an active simulation. You have been placed back into the problem where you left off.');
+                    
+                    // Auto start coding in restore mode
+                    startCoding(true);
                     return;
                 }
-                
-                // Restore timer
-                codingSeconds = parseInt(sessionStorage.getItem('sim_activeTimer')) || 0;
-                
-                // Select topic and problem to recreate the state
-                selectTopic(activeTopicKey);
-                selectProblem(activeTopicKey, activeProblemId);
-                
-                // Alert the user that they can't escape
-                showCustomAlert('You reloaded the page during an active simulation. You have been placed back into the problem where you left off.');
-                
-                // Auto start coding in restore mode
-                startCoding(true);
+            }
+
+            // Check URL parameters if no active session is loaded
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlTopic = urlParams.get('topic');
+            const urlProblem = urlParams.get('problem');
+            
+            if (urlTopic && urlProblem && topics[urlTopic]) {
+                const problemExists = topics[urlTopic].problems.some(p => p.id === urlProblem);
+                if (problemExists) {
+                    selectTopic(urlTopic);
+                    selectProblem(urlTopic, urlProblem);
+                    return;
+                }
+            }
+
+            // Default fallback: select the first topic on load if nothing is selected
+            const firstTopicKey = Object.keys(topics)[0];
+            if (firstTopicKey) {
+                selectTopic(firstTopicKey);
             }
         }, 300); // Slight delay to ensure UI is ready
     </script>

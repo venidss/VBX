@@ -21,7 +21,7 @@ $cs->bind_param("i",$course_id); $cs->execute();
 $course = $cs->get_result()->fetch_assoc();
 
 // Quizzes
-$qs = $conn->prepare("SELECT * FROM quizzes WHERE course_id=? ORDER BY id ASC");
+$qs = $conn->prepare("SELECT * FROM quizzes WHERE course_id=? ORDER BY id DESC");
 $qs->bind_param("i",$course_id); $qs->execute();
 $quizzes = $qs->get_result();
 
@@ -55,32 +55,32 @@ html,body{height:100%}
 .flash-success{background:#F3F0FF;border:1.5px solid #E6E9FF;color:#6A5AE0;border-radius:11px;padding:.85rem 1.1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:600}
 
 /* Quiz card */
-.quiz-card{background:#fff;border-radius:13px;border:1.5px solid #E6E9FF;box-shadow:0 2px 10px rgba(106,90,224,.06);margin-bottom:1rem;overflow:hidden;transition:all .25s}
-.quiz-card:hover{border-color:#7B61FF;box-shadow:0 8px 24px rgba(106,90,224,.15);transform:translateY(-2px)}
+.quiz-card{background:#fff;border-radius:10px;border:1.5px solid #E6E9FF;box-shadow:0 1.5px 6px rgba(106,90,224,.04);margin-bottom:0.75rem;overflow:hidden;transition:all .2s}
+.quiz-card:hover{border-color:#7B61FF;box-shadow:0 4px 14px rgba(106,90,224,.1);transform:translateY(-1px)}
 
 /* Quiz card header */
-.qc-header{padding:1rem 1.25rem;border-bottom:1.5px solid #E6E9FF;display:flex;align-items:center;gap:.85rem}
-.qc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.qc-header{padding:0.75rem 1rem;border-bottom:1.5px solid #E6E9FF;display:flex;align-items:center;gap:0.65rem}
+.qc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
 .qc-icon.done{background:#F3F0FF;color:#6A5AE0}
 .qc-icon.todo{background:#ede9fe;color:#7c3aed}
-.qc-title{font-size:.92rem;font-weight:700;color:#14172B;flex:1}
+.qc-title{font-size:0.85rem;font-weight:700;color:#14172B;flex:1}
 
 /* Score display */
-.score-display{padding:1.25rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
-.score-ring{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;position:relative}
+.score-display{padding:0.75rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.score-ring{width:54px;height:54px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;position:relative}
 .score-ring.excellent{background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff}
 .score-ring.good{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff}
 .score-ring.poor{background:linear-gradient(135deg,#b91c1c,#f87171);color:#fff}
-.score-ring .score-num{font-size:1.5rem;line-height:1}
-.score-ring .score-den{font-size:.7rem;opacity:.85}
-.score-info{flex:1}
-.score-pct{font-size:1.5rem;font-weight:800;color:#14172B;line-height:1}
-.score-label{font-size:.75rem;color:#6b7280;margin-top:.15rem}
-.score-remark{display:inline-block;margin-top:.4rem;font-size:.72rem;font-weight:700;padding:.2rem .65rem;border-radius:20px}
+.score-ring .score-num{font-size:1.15rem;line-height:1}
+.score-ring .score-den{font-size:0.55rem;opacity:.85}
+.score-info{flex:1;display:flex;align-items:center;gap:0.75rem}
+.score-pct{font-size:1.2rem;font-weight:800;color:#14172B;line-height:1}
+.score-label{display:none}
+.score-remark{display:inline-block;font-size:0.68rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:20px}
 .remark-excellent{background:#F3F0FF;color:#6A5AE0}
 .remark-good{background:#dbeafe;color:#2563eb}
 .remark-poor{background:#fee2e2;color:#b91c1c}
-.completed-note{font-size:.78rem;color:#6b7280;padding:.5rem 1.25rem 1rem;display:flex;align-items:center;gap:.35rem}
+.completed-note{font-size:0.72rem;color:#9ca3af;padding:0 1rem 0.75rem;display:flex;align-items:center;gap:.3rem}
 
 /* Quiz form */
 .qc-form{padding:1.1rem 1.25rem}
@@ -160,6 +160,12 @@ html,body{height:100%}
         <span style="font-size:.72rem;font-weight:700;background:#ede9fe;color:#7c3aed;padding:.2rem .65rem;border-radius:20px">Not Taken</span>
         <?php endif; ?>
       </div>
+
+      <?php if (!empty($quiz['instructions'])): ?>
+      <div style="padding: 0.6rem 1rem; font-size: 0.76rem; color: #5a5980; border-bottom: 1.5px solid #E6E9FF; background: #fafaff; line-height: 1.35;">
+        <strong>Instructions:</strong> <?= nl2br(htmlspecialchars($quiz['instructions'])) ?>
+      </div>
+      <?php endif; ?>
 
       <?php if ($attempt): ?>
       <!-- Score display -->

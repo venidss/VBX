@@ -26,7 +26,7 @@ $as = $conn->prepare("
     FROM activities a
     LEFT JOIN activity_submissions s ON a.id=s.activity_id AND s.student_id=?
     WHERE a.course_id=?
-    ORDER BY a.id ASC
+    ORDER BY a.id DESC
 ");
 $as->bind_param("ii",$student_id,$course_id); $as->execute();
 $activities = $as->get_result();

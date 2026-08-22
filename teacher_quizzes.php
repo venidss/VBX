@@ -178,6 +178,32 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             display: flex;
             gap: 8px;
         }
+        .quiz-block {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .choice-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .choice-input input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .choices-section label,
+        .answer-section label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -209,6 +235,10 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <div class="mb-3">
                         <label class="form-label">Quiz Title *</label>
                         <input type="text" name="quiz_title" class="form-control" placeholder="Enter quiz title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Instructions / Description</label>
+                        <textarea name="instructions" class="form-control" placeholder="Enter instructions for students (optional)" rows="3"></textarea>
                     </div>
 
                     <div id="questions-container" class="mb-3">
@@ -248,7 +278,12 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                 <div class="quiz-item">
                     <div class="quiz-info">
                         <h5><?php echo htmlspecialchars($quiz['title']); ?></h5>
-                        <small>Created: <?php echo date('M d, Y', strtotime($quiz['created_at'])); ?> | 
+                        <?php if (!empty($quiz['instructions'])): ?>
+                            <p style="font-size:0.8rem; color:#4b5563; margin:0.2rem 0 0.4rem; font-style:italic;">
+                                <?php echo htmlspecialchars($quiz['instructions']); ?>
+                            </p>
+                        <?php endif; ?>
+                        <small>Created: <?php echo !empty($quiz['created_at']) ? date('M d, Y', strtotime($quiz['created_at'])) : 'N/A'; ?> | 
                         <i class="fas fa-users"></i> <?php echo $attempts_count; ?> student(s) attempted</small>
                     </div>
                     <div class="quiz-actions">
@@ -336,23 +371,21 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             const selectEl = document.querySelector(`select[name="questions[${num}][type]"]`);
             const choicesContainer = document.getElementById('choices-container-' + num);
             const answerContainer = document.getElementById('answer-container-' + num);
+            const choiceInputs = choicesContainer.querySelectorAll('input[type="text"]');
+            const answerInput = answerContainer.querySelector('input[type="text"]');
             
             if (selectEl.value === 'identification') {
                 choicesContainer.style.display = 'none';
                 answerContainer.style.display = 'block';
-                // Disable required on choices
-                choicesContainer.querySelectorAll('input').forEach(input => {
-                    input.removeAttribute('required');
-                });
-                answerContainer.querySelector('input').setAttribute('required', 'required');
+                // Remove required from hidden choice fields to prevent "not focusable" errors
+                choiceInputs.forEach(inp => inp.removeAttribute('required'));
+                if (answerInput) answerInput.setAttribute('required', 'required');
             } else {
                 choicesContainer.style.display = 'block';
                 answerContainer.style.display = 'none';
-                // Enable required on choices
-                choicesContainer.querySelectorAll('input[type="text"]').forEach(input => {
-                    input.setAttribute('required', 'required');
-                });
-                answerContainer.querySelector('input').removeAttribute('required');
+                // Restore required on visible choice fields
+                choiceInputs.forEach(inp => inp.setAttribute('required', 'required'));
+                if (answerInput) answerInput.removeAttribute('required');
             }
         }
 

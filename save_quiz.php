@@ -14,20 +14,54 @@ if (!$course_id) {
     die("No course specified.");
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $quiz_title = trim($_POST['quiz_title'] ?? '');
-    $questions = $_POST['questions'] ?? [];
+// Verify teacher owns the course
+$verifyStmt = $conn->prepare("SELECT id FROM courses WHERE id = ? AND teacher_id = ?");
+$verifyStmt->bind_param("ii", $course_id, $teacher_id);
+$verifyStmt->execute();
+if ($verifyStmt->get_result()->num_rows === 0) {
+    die("Course not found or access denied.");
+}
+$verifyStmt->close();
 
-    if (!$quiz_title || empty($questions)) {
-        die("Quiz title and questions are required.");
+// Ensure per-question answers table exists
+$conn->query("CREATE TABLE IF NOT EXISTS quiz_attempt_answers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    attempt_id INT NOT NULL,
+    question_id INT NOT NULL,
+    student_answer TEXT,
+    is_correct TINYINT(1) DEFAULT 0,
+    correct_answer TEXT,
+    INDEX idx_attempt (attempt_id),
+    INDEX idx_question (question_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $quiz_title   = trim($_POST['quiz_title'] ?? '');
+    $instructions = trim($_POST['instructions'] ?? '');
+    $questions    = $_POST['questions'] ?? [];
+
+    if (!$quiz_title) {
+        die("Quiz title is required.");
+    }
+
+    // Filter out empty question slots
+    $validQuestions = [];
+    foreach ($questions as $q) {
+        if (!empty(trim($q['text'] ?? ''))) {
+            $validQuestions[] = $q;
+        }
+    }
+
+    if (empty($validQuestions)) {
+        die("At least one question is required.");
     }
 
     // Insert into quizzes table
-    $stmt = $conn->prepare("INSERT INTO quizzes (course_id, title) VALUES (?, ?)");
+    $stmt = $conn->prepare("INSERT INTO quizzes (course_id, title, instructions) VALUES (?, ?, ?)");
     if (!$stmt) {
         die("Prepare failed (insert quiz): " . $conn->error);
     }
-    $stmt->bind_param("is", $course_id, $quiz_title);
+    $stmt->bind_param("iss", $course_id, $quiz_title, $instructions);
     if (!$stmt->execute()) {
         die("Execute failed (insert quiz): " . $stmt->error);
     }
@@ -35,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->close();
 
     // Insert each question and choices
-    foreach ($questions as $q) {
+    foreach ($validQuestions as $q) {
         $question_text = trim($q['text'] ?? '');
         $question_type = trim($q['type'] ?? 'multiple');
         if (!$question_text) continue;
@@ -70,6 +104,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $correct_choices = $q['correct'] ?? [];
             $choices = $q['choices'] ?? [];
 
+            // Normalize correct_choices to integers for comparison
+            $correct_choices_int = array_map('intval', $correct_choices);
+
             // Insert choices
             $stmtC = $conn->prepare("INSERT INTO quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, ?)");
             if (!$stmtC) {
@@ -80,8 +117,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $choice_text = trim($choice_text);
                 if (!$choice_text) continue;
 
-                // Check if this choice is correct (checkbox was checked)
-                $is_correct = in_array($idx+1, $correct_choices) ? 1 : 0;
+                // $idx is 0-based, but form sends values 1,2,3,4
+                $is_correct = in_array($idx + 1, $correct_choices_int) ? 1 : 0;
 
                 $stmtC->bind_param("isi", $question_id, $choice_text, $is_correct);
                 if (!$stmtC->execute()) {
@@ -93,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Redirect with success message
-    header("Location: teacher_quizzes.php?course_id=" . $course_id . "&message=Quiz saved successfully");
+    header("Location: teacher_quizzes.php?course_id=" . $course_id . "&message=Quiz+saved+successfully");
     exit();
 } else {
     echo "Invalid request method.";

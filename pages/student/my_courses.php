@@ -8,6 +8,8 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
 $student_id  = $_SESSION['user_id'];
 $sectionError   = '';
 $sectionSuccess = '';
+$courseError    = '';
+$courseSuccess  = '';
 
 // Fetch user info first (to know if they already have a section)
 $u = $conn->prepare("SELECT fullname, grade_section, student_number FROM users WHERE id=?");
@@ -36,6 +38,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['grade_section'])) {
                 $sectionSuccess = "You have been enrolled in Section $newSec!";
             } else {
                 $sectionError = "Failed to enroll. Please try again.";
+            }
+        }
+    }
+}
+
+// Handle course enrollment by course code — strictly only allowed if student has NO enrolled course yet
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
+    $cntStmt = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE student_id = ?");
+    $cntStmt->bind_param("i", $student_id);
+    $cntStmt->execute();
+    $cntRes = $cntStmt->get_result()->fetch_assoc();
+    $currentCourseCount = intval($cntRes['c'] ?? 0);
+
+    if ($currentCourseCount > 0) {
+        $courseError = "You are already enrolled in a course. Multiple course enrollments are not allowed.";
+    } else {
+        $code = strtoupper(trim($_POST['course_code']));
+        if (empty($code)) {
+            $courseError = "Please enter a valid course code.";
+        } else {
+            $cStmt = $conn->prepare("SELECT id, course_name FROM courses WHERE UPPER(code) = ?");
+            $cStmt->bind_param("s", $code);
+            $cStmt->execute();
+            $cRes = $cStmt->get_result();
+
+            if ($cRes->num_rows === 0) {
+                $courseError = "Course code '$code' not found. Please check with your teacher.";
+            } else {
+                $cRow = $cRes->fetch_assoc();
+                $course_id = $cRow['id'];
+
+                $ins = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
+                $ins->bind_param("ii", $student_id, $course_id);
+                if ($ins->execute()) {
+                    $courseSuccess = "Successfully enrolled in course: " . htmlspecialchars($cRow['course_name']);
+                } else {
+                    $courseError = "Failed to enroll. Database error.";
+                }
             }
         }
     }
@@ -93,6 +133,50 @@ $secColors = ['Luna'=>'#dbeafe|#1d4ed8','Rizal'=>'#fef9c3|#92400e','Palma'=>'#fc
     <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
   <div class="content">
+
+    <!-- Course Enrollment Panel (Course Code) -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3><i class="fas fa-key"></i> Course Enrollment (Class Code)</h3>
+        <?php if ($courseCount > 0): ?>
+        <span class="sec-pill" style="background:#fef2f2;color:#991b1b;"><i class="fas fa-lock me-1"></i> Locked (1/1 Course)</span>
+        <?php else: ?>
+        <span style="background:#F3F0FF;color:#6A5AE0;font-size:.72rem;font-weight:700;padding:.2rem .7rem;border-radius:20px">Enter Code</span>
+        <?php endif; ?>
+      </div>
+
+      <?php if ($courseCount > 0): ?>
+        <!-- Already enrolled in a course — show locked state -->
+        <div class="section-enrolled-banner">
+          <div class="sec-lock-icon" style="background:#fee2e2;color:#991b1b"><i class="fas fa-ban"></i></div>
+          <div>
+            <div style="font-size:.88rem;font-weight:600;color:#1a1a2e">Course Enrollment Limit Reached</div>
+            <div style="font-size:.75rem;color:#9ca3af;margin-top:.2rem">You are already enrolled in a course. Multiple course enrollments are not allowed.</div>
+          </div>
+        </div>
+      <?php else: ?>
+        <!-- Not enrolled in any course yet — show course enrollment form -->
+        <div class="panel-body">
+          <?php if ($courseError): ?>
+          <div class="flash error" style="margin-bottom:.85rem"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($courseError) ?></div>
+          <?php elseif ($courseSuccess): ?>
+          <div class="flash success" style="margin-bottom:.85rem"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($courseSuccess) ?></div>
+          <?php endif; ?>
+
+          <form method="POST" action="">
+            <div class="sec-select-row" style="max-width:550px;">
+              <div class="f-group" style="flex:1;">
+                <label>Course / Class Code</label>
+                <input type="text" name="course_code" placeholder="Enter course code (e.g. CS101)" required 
+                       style="width:100%;padding:.62rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s;">
+              </div>
+              <button type="submit" class="btn-green"><i class="fas fa-plus-circle"></i> Enroll Course</button>
+            </div>
+            <p style="font-size:.75rem;color:#9ca3af;margin-top:.6rem"><i class="fas fa-info-circle"></i> Enter the course code provided by your teacher. Once enrolled, you cannot add another course.</p>
+          </form>
+        </div>
+      <?php endif; ?>
+    </div>
 
     <!-- Section Enrollment Panel -->
     <div class="panel section-form-wrap">

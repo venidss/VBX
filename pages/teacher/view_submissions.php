@@ -232,7 +232,7 @@ $submissions = $submissions_stmt->get_result();
 
                                         <?php if ($sub['submission_file']): ?>
                                             <div style="margin-bottom:.75rem">
-                                                <a href="<?= htmlspecialchars($sub['submission_file']) ?>" target="_blank"
+                                                <a href="/capstone/<?= htmlspecialchars($sub['submission_file']) ?>" target="_blank"
                                                     class="btn-secondary btn-sm"><i class="fas fa-paperclip"></i>
                                                     <?= htmlspecialchars(basename($sub['submission_file'])) ?></a>
                                             </div>

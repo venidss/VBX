@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 include __DIR__ . '/../../config/db.php';
 session_start();
 
@@ -152,7 +152,7 @@ if ($submission_id) {
                     <?php if (!empty($submission['submission_file'])): ?>
                         <div style="margin-bottom:1rem">
                             <strong>Attached File:</strong> &nbsp;
-                            <a href="<?= htmlspecialchars($submission['submission_file']) ?>" target="_blank"
+                            <a href="/capstone/<?= htmlspecialchars($submission['submission_file']) ?>" target="_blank"
                                 class="btn-secondary btn-sm"><i class="fas fa-paperclip"></i>
                                 <?= htmlspecialchars(basename($submission['submission_file'])) ?></a>
                         </div>

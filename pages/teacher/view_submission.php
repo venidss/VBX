@@ -195,7 +195,7 @@ if ($return_url) {
 
             <?php if (!empty($submission['submission_file'])): ?>
                 <div class="mt-3">
-                    <a href="<?php echo htmlspecialchars($submission['submission_file']); ?>" target="_blank" class="file-pill">
+                    <a href="/capstone/<?php echo htmlspecialchars($submission['submission_file']); ?>" target="_blank" class="file-pill">
                         <i class="fas fa-paperclip"></i>
                         <?php echo htmlspecialchars(basename($submission['submission_file'])); ?>
                     </a>

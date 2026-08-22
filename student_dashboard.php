@@ -11,21 +11,23 @@ $student_id = $_SESSION['user_id'];
 $enrollError = "";
 $enrollSuccess = "";
 
-// Handle course enrollment
+// Handle course enrollment — strictly allowed only if student has NO enrolled course yet
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['course_code'])) {
-    $code = $_POST['course_code'];
-    $stmt = $conn->prepare("SELECT * FROM courses WHERE code = ?");
-    $stmt->bind_param("s", $code);
-    $stmt->execute();
-    $course = $stmt->get_result()->fetch_assoc();
+    $countStmt = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE student_id = ?");
+    $countStmt->bind_param("i", $student_id);
+    $countStmt->execute();
+    $existingCourses = intval($countStmt->get_result()->fetch_assoc()['c'] ?? 0);
 
-    if ($course) {
-        // Check if already enrolled
-        $check = $conn->prepare("SELECT * FROM enrollments WHERE student_id = ? AND course_id = ?");
-        $check->bind_param("ii", $student_id, $course['id']);
-        $check->execute();
-        $checkResult = $check->get_result();
-        if ($checkResult->num_rows === 0) {
+    if ($existingCourses > 0) {
+        $enrollError = "You are already enrolled in a course. Multiple course enrollments are not allowed.";
+    } else {
+        $code = trim($_POST['course_code']);
+        $stmt = $conn->prepare("SELECT * FROM courses WHERE UPPER(code) = UPPER(?)");
+        $stmt->bind_param("s", $code);
+        $stmt->execute();
+        $course = $stmt->get_result()->fetch_assoc();
+
+        if ($course) {
             $insert = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
             $insert->bind_param("ii", $student_id, $course['id']);
             if ($insert->execute()) {
@@ -34,10 +36,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['course_code'])) {
                 $enrollError = "Enrollment failed.";
             }
         } else {
-            $enrollError = "You are already enrolled in this course.";
+            $enrollError = "Course code not found.";
         }
-    } else {
-        $enrollError = "Course code not found.";
     }
 }
 
@@ -284,20 +284,30 @@ $myAchievements = getUserAchievements($conn, $student_id);
     <div class="row justify-content-center mb-5">
         <div class="col-lg-8">
             <div class="custom-card p-4 animate-fade-in">
-                <form method="post" action="" class="d-flex align-items-center flex-column flex-md-row gap-3">
-                    <div class="flex-grow-1 w-100">
-                        <label class="form-label text-muted small fw-bold text-uppercase ms-3">Have a class code?</label>
-                        <div class="enroll-input-group d-flex align-items-center">
-                            <i class="fas fa-key text-muted ms-3"></i>
-                            <input type="text" class="form-control shadow-none bg-transparent" name="course_code" placeholder="Enter course code to enroll..." required>
+                <?php if ($coursesResult->num_rows > 0): ?>
+                    <div class="text-center py-2">
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold mb-2">
+                            <i class="fas fa-lock me-1"></i> Enrollment Locked
+                        </span>
+                        <h5 class="fw-bold mb-1">Course Enrollment Limit Reached</h5>
+                        <p class="text-muted small m-0">You are already enrolled in a course. Multiple course enrollments are not allowed.</p>
+                    </div>
+                <?php else: ?>
+                    <form method="post" action="" class="d-flex align-items-center flex-column flex-md-row gap-3">
+                        <div class="flex-grow-1 w-100">
+                            <label class="form-label text-muted small fw-bold text-uppercase ms-3">Have a class code?</label>
+                            <div class="enroll-input-group d-flex align-items-center">
+                                <i class="fas fa-key text-muted ms-3"></i>
+                                <input type="text" class="form-control shadow-none bg-transparent" name="course_code" placeholder="Enter course code to enroll..." required>
+                            </div>
                         </div>
-                    </div>
-                    <div class="mt-4 mt-md-0">
-                        <button type="submit" class="btn btn-enroll btn-primary text-white shadow-lg">
-                            <i class="fas fa-plus-circle me-2"></i>Enroll Now
-                        </button>
-                    </div>
-                </form>
+                        <div class="mt-4 mt-md-0">
+                            <button type="submit" class="btn btn-enroll btn-primary text-white shadow-lg">
+                                <i class="fas fa-plus-circle me-2"></i>Enroll Now
+                            </button>
+                        </div>
+                    </form>
+                <?php endif; ?>
                 
                 <?php if ($enrollError): ?>
                     <div class="alert alert-danger mt-3 rounded-pill text-center border-0 bg-danger bg-opacity-10 text-danger fw-bold">

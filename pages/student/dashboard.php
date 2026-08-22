@@ -4,6 +4,8 @@ include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') { header("Location: /capstone/pages/auth/login.php"); exit(); }
 
 $student_id = $_SESSION['user_id'];
+$courseError   = '';
+$courseSuccess = '';
 
 // User info
 $u = $conn->prepare("SELECT fullname, grade_section, student_number FROM users WHERE id=?");
@@ -15,9 +17,46 @@ $student_num  = $uRow['student_number'] ?? '';
 $nameParts    = explode(' ', trim($student_name));
 $initials     = strtoupper(substr($nameParts[0],0,1).(isset($nameParts[1])?substr($nameParts[1],0,1):''));
 
+// Handle course code enrollment — strictly allowed only if student has NO enrolled course
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
+    $cntStmt = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE student_id = ?");
+    $cntStmt->bind_param("i", $student_id);
+    $cntStmt->execute();
+    $cntRes = $cntStmt->get_result()->fetch_assoc();
+    $currentCourseCount = intval($cntRes['c'] ?? 0);
+
+    if ($currentCourseCount > 0) {
+        $courseError = "You are already enrolled in a course. Multiple course enrollments are not allowed.";
+    } else {
+        $code = strtoupper(trim($_POST['course_code']));
+        if (empty($code)) {
+            $courseError = "Please enter a valid course code.";
+        } else {
+            $cStmt = $conn->prepare("SELECT id, course_name FROM courses WHERE UPPER(code) = ?");
+            $cStmt->bind_param("s", $code);
+            $cStmt->execute();
+            $cRes = $cStmt->get_result();
+
+            if ($cRes->num_rows === 0) {
+                $courseError = "Course code '$code' not found. Please check with your teacher.";
+            } else {
+                $cRow = $cRes->fetch_assoc();
+                $course_id = $cRow['id'];
+
+                $ins = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
+                $ins->bind_param("ii", $student_id, $course_id);
+                if ($ins->execute()) {
+                    $courseSuccess = "Successfully enrolled in course: " . htmlspecialchars($cRow['course_name']);
+                } else {
+                    $courseError = "Failed to enroll. Database error.";
+                }
+            }
+        }
+    }
+}
+
 // Counts
 $courseCount = intval($conn->query("SELECT COUNT(*) c FROM enrollments WHERE student_id=$student_id")->fetch_assoc()['c']);
-
 
 ?>
 <!DOCTYPE html><html lang="en"><head>
@@ -29,17 +68,24 @@ $courseCount = intval($conn->query("SELECT COUNT(*) c FROM enrollments WHERE stu
 html,body{height:100%;overflow:hidden}
 .main{height:100vh;overflow:hidden;display:flex;flex-direction:column}
 .topbar{flex-shrink:0}
-.content{flex:1;padding:1.25rem 1.75rem;display:flex;flex-direction:column;gap:1rem;overflow:hidden}
+.content{flex:1;padding:1.25rem 1.75rem;display:flex;flex-direction:column;gap:1rem;overflow:y-auto}
 
 /* Two-column layout fills remaining space */
 .dash-body{display:grid;grid-template-columns:1fr 320px;gap:1rem;flex:1;min-height:0}
 
 /* Left: stat cards stack */
 .left-col{display:flex;flex-direction:column;gap:1rem}
-.stat-card{background:#fff;border-radius:13px;padding:1.2rem 1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:1rem;flex:1}
+.stat-card{background:#fff;border-radius:13px;padding:1.2rem 1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;align-items:center;gap:1rem}
 .stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
 .stat-val{font-size:1.8rem;font-weight:700;color:#14172B;line-height:1}
 .stat-label{font-size:.73rem;color:#9ca3af;margin-top:.25rem;font-weight:500}
+
+.enroll-card{background:#fff;border-radius:13px;padding:1.2rem 1.4rem;box-shadow:0 2px 10px rgba(0,0,0,.05);border:1.5px solid #E6E9FF}
+.enroll-card h4{font-size:.92rem;font-weight:700;color:#14172B;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.enroll-card h4 i{color:#6A5AE0}
+.enroll-input-row{display:flex;gap:.5rem;margin-top:.75rem}
+.enroll-input-row input{flex:1;padding:.55rem .85rem;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;outline:none}
+.enroll-input-row input:focus{border-color:#6A5AE0}
 
 /* Right: profile fills height */
 .profile-panel{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;flex-direction:column;overflow:hidden}
@@ -68,7 +114,7 @@ html,body{height:100%;overflow:hidden}
   <div class="content">
     <div class="dash-body">
 
-      <!-- Left: metric cards -->
+      <!-- Left: metric cards & enroll box -->
       <div class="left-col">
         <div class="stat-card">
           <div class="stat-icon" style="background:#F3F0FF"><i class="fas fa-book-open" style="color:#6A5AE0"></i></div>
@@ -79,10 +125,36 @@ html,body{height:100%;overflow:hidden}
           <div class="stat-icon" style="background:#ede9fe"><i class="fas fa-users" style="color:#7c3aed"></i></div>
           <div><div class="stat-val" style="font-size:1.1rem"><?= htmlspecialchars($student_sec ?: '—') ?></div><div class="stat-label">Section</div></div>
         </div>
+
         <div class="stat-card">
           <div class="stat-icon" style="background:#dbeafe"><i class="fas fa-id-card" style="color:#2563eb"></i></div>
           <div><div class="stat-val" style="font-size:1.1rem"><?= htmlspecialchars($student_num ?: '—') ?></div><div class="stat-label">Student Number</div></div>
         </div>
+
+        <!-- Course Enrollment Card -->
+        <div class="enroll-card">
+          <h4><i class="fas fa-key"></i> Course Enrollment</h4>
+          <?php if ($courseError): ?>
+            <div class="flash error" style="margin-top:.5rem;"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($courseError) ?></div>
+          <?php elseif ($courseSuccess): ?>
+            <div class="flash success" style="margin-top:.5rem;"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($courseSuccess) ?></div>
+          <?php endif; ?>
+
+          <?php if ($courseCount > 0): ?>
+            <div style="font-size:.82rem;color:#6b7280;margin-top:.4rem;display:flex;align-items:center;gap:.4rem;">
+              <i class="fas fa-lock text-danger"></i> <span>You are already enrolled in a course. Multiple course enrollments are not allowed.</span>
+            </div>
+          <?php else: ?>
+            <form method="POST" action="">
+              <div class="enroll-input-row">
+                <input type="text" name="course_code" placeholder="Enter course code to enroll..." required>
+                <button type="submit" class="btn-green"><i class="fas fa-plus-circle"></i> Enroll</button>
+              </div>
+              <p style="font-size:.73rem;color:#9ca3af;margin-top:.5rem;"><i class="fas fa-info-circle"></i> Ask your teacher for your class code. Limit 1 course per student.</p>
+            </form>
+          <?php endif; ?>
+        </div>
+
       </div>
 
       <!-- Right: profile -->
