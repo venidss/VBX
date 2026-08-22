@@ -101,6 +101,18 @@ html,body{height:100%;overflow:hidden}
 .pf-label{color:#9ca3af;font-weight:500}
 .pf-val{font-weight:600;color:#1a1a2e}
 .profile-footer{padding:.85rem 1.25rem;border-top:1px solid #f3f4f6;text-align:center;font-size:.72rem;color:#9ca3af;flex-shrink:0}
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 768px) {
+    html,body{overflow:auto;height:auto}
+    .main{height:auto;overflow:auto}
+    .content{overflow:auto;padding:1rem}
+    .dash-body{grid-template-columns:1fr}
+    .left-col{overflow:visible}
+    .enroll-input-row{flex-direction:column}
+    .enroll-input-row input{width:100%}
+    .profile-panel{margin-top:0}
+    .stat-val{font-size:1.4rem}
+}
 </style>
 </head><body>
 <div class="main">

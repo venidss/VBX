@@ -93,6 +93,13 @@ $message = $_GET['message'] ?? '';
 .sm-label{font-size:.7rem;color:#9ca3af;margin-top:.25rem}
 
 .flash-msg{background:#F3F0FF;border:1px solid #E6E9FF;color:#6A5AE0;border-radius:10px;padding:.7rem 1rem;font-size:.83rem;display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+/* ── MOBILE RESPONSIVE ── */
+@media (max-width: 768px) {
+    .stats-mini{grid-template-columns:repeat(2,1fr)}
+    .nav-cards{grid-template-columns:1fr}
+    .course-banner{padding:1.25rem;border-radius:10px}
+    .course-banner h1{font-size:1.1rem}
+}
 </style>
 </head><body>
 <div class="main">

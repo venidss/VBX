@@ -467,6 +467,23 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
             color: #5A5980;
             flex-shrink: 0;
         }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media (max-width: 768px) {
+            html, body { overflow: auto; height: auto; }
+            .main { height: auto; overflow: auto; }
+            .content { overflow: auto; padding: 1rem; }
+            .dash-body { grid-template-columns: 1fr; }
+            .dash-stats { grid-template-columns: 1fr; }
+            .courses-grid { grid-template-columns: 1fr; }
+            .left-col { overflow: visible; padding-right: 0; }
+            .profile-panel { margin-top: 0; }
+            .create-input-group { flex-direction: column; border-radius: 14px; padding: 0.75rem; gap: 0.5rem; }
+            .create-input-group input { width: 100%; text-align: center; }
+            .btn-create { width: 100%; justify-content: center; border-radius: 10px; }
+            .stat-card { padding: 0.85rem 1rem; }
+            .stat-val { font-size: 1.4rem; }
+        }
     </style>
 </head>
 

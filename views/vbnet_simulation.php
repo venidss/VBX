@@ -4102,6 +4102,62 @@ function safe_eval($code) {
             .problems-list { width: 150px; }
             .output-panel { width: 200px; }
         }
+
+        /* Mobile Layout */
+        @media (max-width: 992px) {
+            .simulator-container { flex-direction: column; }
+            .topics-sidebar { 
+                width: 100%; 
+                height: auto; 
+                border-right: none; 
+                border-bottom: 1px solid var(--border-color); 
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+            }
+            .topics-sidebar h6 { margin-bottom: 5px; }
+            #topicsContainer { 
+                display: flex; 
+                flex-direction: row; 
+                overflow-x: auto; 
+                gap: 10px; 
+                padding-bottom: 5px; 
+                width: 100%;
+            }
+            .topic-btn { 
+                min-width: 150px; 
+                margin-bottom: 0; 
+            }
+            
+            .problems-container { flex-direction: column; }
+            .problems-list { 
+                width: 100%; 
+                height: auto; 
+                border-right: none; 
+                border-bottom: 1px solid var(--border-color);
+                display: flex; 
+                flex-direction: row; 
+                overflow-x: auto; 
+                gap: 10px; 
+                padding-bottom: 5px; 
+            }
+            .problem-btn { 
+                min-width: 150px; 
+                margin-bottom: 0; 
+                white-space: normal; 
+                text-align: left;
+            }
+            
+            .editor-wrapper { flex-direction: column; }
+            .output-panel { width: 100%; height: 250px; }
+            .gui-preview { width: 100%; height: 250px; border-right: none; border-bottom: 1px solid #ccc; }
+            
+            /* Comic / Hint Overlays */
+            .hint-comic-scene { flex-direction: column !important; align-items: center; justify-content: center; transform: none !important; margin-top: 50px; }
+            .hint-bubble-wrap { margin-bottom: 15px; width: 90%; max-width: 400px; }
+            .hint-bubble-wrap::after { display: none; }
+            .hint-character { width: 200px; }
+        }
     </style>
 </head>
 <body>

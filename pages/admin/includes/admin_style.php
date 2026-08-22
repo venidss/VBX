@@ -78,4 +78,35 @@ tbody td{padding:.7rem 1rem;color:#374151;vertical-align:middle}
 .stat-card .value{font-size:1.9rem;font-weight:700;color:#1a1a2e;line-height:1;margin:.3rem 0}
 .stat-card .sub{font-size:.75rem;color:#6b7280}
 .stat-card i{color:#1a5c2a;font-size:1.1rem;margin-bottom:.4rem}
+    /* GLOBAL RESPONSIVE RULES */
+    @media (max-width: 768px) {
+        /* CRITICAL: Force scrolling on mobile */
+        html, body { overflow: auto !important; height: auto !important; }
+        .main { height: auto !important; overflow: auto !important; margin-left: 0 !important; margin-bottom: 65px !important; }
+        .content { overflow: auto !important; padding: 1rem !important; }
+        
+        /* Mobile Bottom Navigation */
+        .sidebar { width: 100%; height: 65px; min-height: auto; top: auto; bottom: 0; flex-direction: row; border-top: 1px solid rgba(255,255,255,0.12); z-index: 9999; overflow: visible; }
+        .sidebar-brand, .sidebar-footer { display: none; }
+        .sidebar nav { padding: 0; flex-direction: row; justify-content: space-around; align-items: center; width: 100%; overflow-x: auto; gap: 0; }
+        .nav-item { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 0.65rem; border-left: none; border-top: 3px solid transparent; flex: 1; text-align: center; justify-content: center; min-width: 70px; }
+        .nav-item i { width: auto; margin-left: 0; font-size: 1.2rem; }
+        .nav-item:hover, .nav-item.active { border-left: none; border-top-color: #86efac; background: rgba(255,255,255,0.1); }
+        
+        /* Topbar */
+        .topbar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 1rem; position: relative; }
+        .topbar-right { width: 100%; display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-start; }
+        
+        /* Convert Grids to single column on mobile */
+        .stat-cards { grid-template-columns: 1fr !important; }
+        
+        /* Tables */
+        table, .tbl-wrap { display: block; overflow-x: auto; white-space: nowrap; width: 100%; }
+        .panel { overflow-x: hidden; }
+        .panel-body { overflow-x: auto; }
+        
+        /* Panel tweaks */
+        .panel-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+        .page-head h1 { font-size: 1rem; }
+    }
 </style>
