@@ -53,6 +53,16 @@ $course_name_value = $course[$name_column] ?? '';
 $course_description_value = $description_supported ? ($course[$description_column] ?? '') : '';
 $course_code_value = $course['code'] ?? '';
 
+// Get section name for this course
+$course_section_name = '';
+if (!empty($course['section_id'])) {
+    $secStmt = $conn->prepare("SELECT name FROM sections WHERE id = ?");
+    $secStmt->bind_param("i", $course['section_id']);
+    $secStmt->execute();
+    $secResult = $secStmt->get_result()->fetch_assoc();
+    $course_section_name = $secResult['name'] ?? '';
+}
+
 $message = $_GET['message'] ?? "";
 $error = $_GET['error'] ?? "";
 
@@ -61,7 +71,7 @@ if (isset($_POST['update_settings'])) {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $code = trim($_POST['code'] ?? '');
-    
+
     if (!$title) {
         $error = "Course title is required.";
     } else {
@@ -99,6 +109,7 @@ if (isset($_POST['update_settings'])) {
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -112,21 +123,25 @@ if (isset($_POST['update_settings'])) {
             --danger: #ea4335;
             --light-bg: #f8f9fa;
         }
+
         body {
             background: var(--light-bg);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
+
         .navbar {
             background: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             padding: 15px 0;
             margin-bottom: 30px;
         }
+
         .navbar h5 {
             margin: 0;
             color: var(--primary);
             font-weight: 600;
         }
+
         .back-btn {
             color: var(--primary);
             text-decoration: none;
@@ -135,30 +150,37 @@ if (isset($_POST['update_settings'])) {
             align-items: center;
             gap: 5px;
         }
+
         .back-btn:hover {
             color: #1557b0;
         }
+
         .section-header {
             margin-bottom: 30px;
         }
+
         .section-header h2 {
             color: var(--primary);
             font-weight: 700;
             margin-bottom: 10px;
         }
+
         .alert {
             border-radius: 8px;
         }
+
         .card {
             border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             border-radius: 8px;
             margin-bottom: 20px;
             transition: all 0.3s;
         }
+
         .card:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
+
         .card-header {
             background: var(--light-bg);
             border-bottom: 1px solid #dee2e6;
@@ -166,28 +188,38 @@ if (isset($_POST['update_settings'])) {
             font-weight: 600;
             border-radius: 8px 8px 0 0 !important;
         }
-        .form-control, .form-select, textarea {
+
+        .form-control,
+        .form-select,
+        textarea {
             border-radius: 6px;
             border: 1px solid #dee2e6;
         }
-        .form-control:focus, .form-select:focus, textarea:focus {
+
+        .form-control:focus,
+        .form-select:focus,
+        textarea:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.25);
         }
+
         .btn-primary {
             background: var(--primary);
             border: none;
             border-radius: 6px;
             padding: 10px 20px;
         }
+
         .btn-primary:hover {
             background: #1557b0;
         }
+
         .form-label {
             font-weight: 600;
             color: #1f2937;
             margin-bottom: 8px;
         }
+
         .info-box {
             background: rgba(26, 115, 232, 0.05);
             border-left: 4px solid var(--primary);
@@ -195,11 +227,13 @@ if (isset($_POST['update_settings'])) {
             border-radius: 4px;
             margin-bottom: 20px;
         }
+
         .info-box strong {
             color: var(--primary);
         }
     </style>
 </head>
+
 <body>
     <!-- Navbar -->
     <nav class="navbar">
@@ -207,7 +241,8 @@ if (isset($_POST['update_settings'])) {
             <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>" class="back-btn">
                 <i class="fas fa-arrow-left"></i> Back to Course
             </a>
-            <h5 style="margin-top: 10px;"><i class="fas fa-cog"></i> Course Settings - <?php echo htmlspecialchars($course_name_value ?: 'Course'); ?></h5>
+            <h5 style="margin-top: 10px;"><i class="fas fa-cog"></i> Course Settings -
+                <?php echo htmlspecialchars($course_name_value ?: 'Course'); ?></h5>
         </div>
     </nav>
 
@@ -230,7 +265,11 @@ if (isset($_POST['update_settings'])) {
 
                 <!-- Course Information -->
                 <div class="info-box">
-                    <i class="fas fa-info-circle"></i> <strong>Course ID:</strong> <?php echo htmlspecialchars($course['id']); ?>
+                    <i class="fas fa-info-circle"></i> <strong>Course ID:</strong>
+                    <?php echo htmlspecialchars($course['id']); ?>
+                    <?php if ($course_section_name): ?>
+                        &nbsp;|&nbsp; <strong>Section:</strong> <?php echo htmlspecialchars($course_section_name); ?>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Course Settings Form -->
@@ -243,26 +282,27 @@ if (isset($_POST['update_settings'])) {
                             <div class="mb-3">
                                 <label class="form-label">Course Title *</label>
                                 <input type="text" name="title" class="form-control"
-                                       value="<?php echo htmlspecialchars($course_name_value); ?>" required>
+                                    value="<?php echo htmlspecialchars($course_name_value); ?>" required>
                                 <small class="text-muted">The name of your course</small>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Course Code</label>
                                 <input type="text" name="code" class="form-control"
-                                       value="<?php echo htmlspecialchars($course_code_value); ?>"
-                                       placeholder="e.g., CS101">
+                                    value="<?php echo htmlspecialchars($course_code_value); ?>"
+                                    placeholder="e.g., CS101">
                                 <small class="text-muted">Optional course code or identifier</small>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Description</label>
                                 <textarea name="description" class="form-control" rows="5"
-                                          placeholder="Enter course description..." <?php echo $description_supported ? '' : 'disabled'; ?>><?php echo htmlspecialchars($course_description_value); ?></textarea>
+                                    placeholder="Enter course description..." <?php echo $description_supported ? '' : 'disabled'; ?>><?php echo htmlspecialchars($course_description_value); ?></textarea>
                                 <?php if ($description_supported): ?>
                                     <small class="text-muted">Describe what students will learn in this course</small>
                                 <?php else: ?>
-                                    <small class="text-muted">Course description field is unavailable because the database has no description column.</small>
+                                    <small class="text-muted">Course description field is unavailable because the database
+                                        has no description column.</small>
                                 <?php endif; ?>
                             </div>
 
@@ -270,7 +310,8 @@ if (isset($_POST['update_settings'])) {
                                 <button type="submit" name="update_settings" class="btn btn-primary">
                                     <i class="fas fa-save"></i> Save Changes
                                 </button>
-                                <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>" class="btn btn-secondary">
+                                <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>"
+                                    class="btn btn-secondary">
                                     <i class="fas fa-times"></i> Cancel
                                 </a>
                             </div>
@@ -298,7 +339,8 @@ if (isset($_POST['update_settings'])) {
                         ?>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <div style="background: rgba(26, 115, 232, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="background: rgba(26, 115, 232, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
                                     <h3 style="color: var(--primary); margin: 0;">
                                         <?php echo $stats['lecture_count'] ?? 0; ?>
                                     </h3>
@@ -306,7 +348,8 @@ if (isset($_POST['update_settings'])) {
                                 </div>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <div style="background: rgba(52, 168, 83, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="background: rgba(52, 168, 83, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
                                     <h3 style="color: var(--success); margin: 0;">
                                         <?php echo $stats['activity_count'] ?? 0; ?>
                                     </h3>
@@ -314,7 +357,8 @@ if (isset($_POST['update_settings'])) {
                                 </div>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <div style="background: rgba(234, 67, 53, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="background: rgba(234, 67, 53, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
                                     <h3 style="color: var(--danger); margin: 0;">
                                         <?php echo $stats['quiz_count'] ?? 0; ?>
                                     </h3>
@@ -322,7 +366,8 @@ if (isset($_POST['update_settings'])) {
                                 </div>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <div style="background: rgba(156, 39, 176, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
+                                <div
+                                    style="background: rgba(156, 39, 176, 0.1); padding: 20px; border-radius: 8px; text-align: center;">
                                     <h3 style="color: #9c27b0; margin: 0;">
                                         <?php echo $stats['student_count'] ?? 0; ?>
                                     </h3>
@@ -340,11 +385,12 @@ if (isset($_POST['update_settings'])) {
                     </div>
                     <div class="card-body">
                         <p style="color: #6b7280; margin-bottom: 15px;">
-                            Deleting a course will permanently remove it and all associated content. This action cannot be undone.
+                            Deleting a course will permanently remove it and all associated content. This action cannot
+                            be undone.
                         </p>
-                        <a href="/capstone/handlers/delete_course.php?course_id=<?php echo $course_id; ?>" 
-                           class="btn btn-danger" 
-                           onclick="return confirm('Are you sure? This will permanently delete the course and all its content.');">
+                        <a href="/capstone/handlers/delete_course.php?course_id=<?php echo $course_id; ?>"
+                            class="btn btn-danger"
+                            onclick="return confirm('Are you sure? This will permanently delete the course and all its content.');">
                             <i class="fas fa-trash"></i> Delete Course
                         </a>
                     </div>
@@ -355,4 +401,5 @@ if (isset($_POST['update_settings'])) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

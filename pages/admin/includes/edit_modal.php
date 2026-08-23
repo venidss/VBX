@@ -3,23 +3,29 @@
   <!-- Backdrop -->
   <div id="editBackdrop" style="position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)"></div>
   <!-- Dialog -->
-  <div style="position:relative;background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s ease;margin:1rem">
+  <div
+    style="position:relative;background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s ease;margin:1rem">
     <!-- Header -->
-    <div style="padding:1.2rem 1.5rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
+    <div
+      style="padding:1.2rem 1.5rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
       <div style="display:flex;align-items:center;gap:.6rem">
-        <div style="width:34px;height:34px;background:#dcfce7;border-radius:9px;display:flex;align-items:center;justify-content:center">
-          <i class="fas fa-user-edit" style="color:#1a5c2a;font-size:.9rem"></i>
+        <div
+          style="width:34px;height:34px;background:#F3F0FF;border-radius:9px;display:flex;align-items:center;justify-content:center">
+          <i class="fas fa-user-edit" style="color:#6A5AE0;font-size:.9rem"></i>
         </div>
         <div>
           <div style="font-weight:700;font-size:.95rem;color:#1a1a2e">Edit User</div>
           <div id="editModalSubtitle" style="font-size:.72rem;color:#9ca3af"></div>
         </div>
       </div>
-      <button onclick="closeEditModal()" style="width:30px;height:30px;border:none;background:#f3f4f6;border-radius:7px;cursor:pointer;font-size:.85rem;color:#6b7280;display:flex;align-items:center;justify-content:center">✕</button>
+      <button onclick="closeEditModal()"
+        style="width:30px;height:30px;border:none;background:#f3f4f6;border-radius:7px;cursor:pointer;font-size:.85rem;color:#6b7280;display:flex;align-items:center;justify-content:center">✕</button>
     </div>
 
     <!-- Flash inside modal -->
-    <div id="modalFlash" style="display:none;margin:1rem 1.5rem 0;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;display:none;align-items:center;gap:.5rem"></div>
+    <div id="modalFlash"
+      style="display:none;margin:1rem 1.5rem 0;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;display:none;align-items:center;gap:.5rem">
+    </div>
 
     <!-- Loading state -->
     <div id="modalLoading" style="padding:3rem;text-align:center;color:#9ca3af">
@@ -34,28 +40,35 @@
 
         <!-- Full Name -->
         <div>
-          <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Full Name</label>
+          <label
+            style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Full
+            Name</label>
           <input type="text" name="fullname" id="edit_fullname" required
             style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
-            onfocus="this.style.borderColor='#1a5c2a'" onblur="this.style.borderColor='#e5e7eb'">
+            onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
         </div>
 
         <!-- Username -->
         <div>
-          <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Username</label>
+          <label
+            style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Username</label>
           <input type="text" name="username" id="edit_username" required
             style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
-            onfocus="this.style.borderColor='#1a5c2a'" onblur="this.style.borderColor='#e5e7eb'">
+            onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
         </div>
 
         <!-- Password -->
         <div>
-          <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">New Password <span style="font-weight:400;color:#9ca3af;text-transform:none;font-size:.7rem">(leave blank to keep current)</span></label>
+          <label
+            style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">New
+            Password <span style="font-weight:400;color:#9ca3af;text-transform:none;font-size:.7rem">(leave blank to
+              keep current)</span></label>
           <div style="position:relative">
             <input type="password" name="password" id="edit_password"
               style="width:100%;padding:.6rem 2.5rem .6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
-              onfocus="this.style.borderColor='#1a5c2a'" onblur="this.style.borderColor='#e5e7eb'">
-            <button type="button" onclick="toggleEditPw()" style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:.85rem">
+              onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
+            <button type="button" onclick="toggleEditPw()"
+              style="position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:.85rem">
               <i class="fas fa-eye" id="editPwIcon"></i>
             </button>
           </div>
@@ -64,21 +77,27 @@
         <!-- Student-only fields -->
         <div id="studentFields" style="display:none;flex-direction:column;gap:.9rem">
           <div>
-            <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Student Number</label>
+            <label
+              style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Student
+              Number</label>
             <input type="text" name="student_number" id="edit_student_number"
               style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
-              onfocus="this.style.borderColor='#1a5c2a'" onblur="this.style.borderColor='#e5e7eb'">
+              onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
           </div>
           <div>
-            <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Section</label>
+            <label
+              style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Section</label>
             <select name="grade_section" id="edit_grade_section"
               style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;appearance:none">
               <option value="">-- Select Section --</option>
-              <option value="Luna">Luna</option>
-              <option value="Rizal">Rizal</option>
-              <option value="Mabini">Mabini</option>
-              <option value="Palma">Palma</option>
-              <option value="Bonifacio">Bonifacio</option>
+              <?php
+              $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
+              if ($resSec) {
+                while ($sRow = $resSec->fetch_assoc()) {
+                  echo '<option value="' . htmlspecialchars($sRow['name']) . '">' . htmlspecialchars($sRow['name']) . '</option>';
+                }
+              }
+              ?>
             </select>
           </div>
         </div>
@@ -91,7 +110,7 @@
           Cancel
         </button>
         <button type="submit" id="editSubmitBtn"
-          style="padding:.6rem 1.4rem;border:none;border-radius:9px;background:#1a5c2a;color:#fff;font-size:.85rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:.4rem">
+          style="padding:.6rem 1.4rem;border:none;border-radius:9px;background:linear-gradient(135deg, #6A5AE0, #4F8CFF);color:#fff;font-size:.85rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:.4rem">
           <i class="fas fa-save"></i> Save Changes
         </button>
       </div>
@@ -100,103 +119,113 @@
 </div>
 
 <style>
-@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(16px)
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0)
+    }
+  }
 </style>
 
 <script>
-function openEditModal(userId) {
-  const modal = document.getElementById('editModal');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
+  function openEditModal(userId) {
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
 
-  // Reset state
-  document.getElementById('modalLoading').style.display = 'block';
-  document.getElementById('editForm').style.display    = 'none';
-  document.getElementById('modalFlash').style.display  = 'none';
-  document.getElementById('edit_password').value       = '';
+    // Reset state
+    document.getElementById('modalLoading').style.display = 'block';
+    document.getElementById('editForm').style.display = 'none';
+    document.getElementById('modalFlash').style.display = 'none';
+    document.getElementById('edit_password').value = '';
 
-  // Fetch user data
-  fetch('/capstone/handlers/get_user.php?id=' + userId)
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) { showModalFlash(data.error, 'error'); return; }
+    // Fetch user data
+    fetch('/capstone/handlers/get_user.php?id=' + userId)
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) { showModalFlash(data.error, 'error'); return; }
 
-      document.getElementById('edit_id').value          = data.id;
-      document.getElementById('edit_fullname').value    = data.fullname;
-      document.getElementById('edit_username').value    = data.username;
-      document.getElementById('editModalSubtitle').textContent = data.role.charAt(0).toUpperCase()+data.role.slice(1) + ' — ID #' + data.id;
+        document.getElementById('edit_id').value = data.id;
+        document.getElementById('edit_fullname').value = data.fullname;
+        document.getElementById('edit_username').value = data.username;
+        document.getElementById('editModalSubtitle').textContent = data.role.charAt(0).toUpperCase() + data.role.slice(1) + ' — ID #' + data.id;
 
-      const sf = document.getElementById('studentFields');
-      if (data.role === 'student') {
-        sf.style.display = 'flex';
-        document.getElementById('edit_student_number').value = data.student_number || '';
-        document.getElementById('edit_grade_section').value  = data.grade_section  || '';
-      } else {
-        sf.style.display = 'none';
-      }
+        const sf = document.getElementById('studentFields');
+        if (data.role === 'student') {
+          sf.style.display = 'flex';
+          document.getElementById('edit_student_number').value = data.student_number || '';
+          document.getElementById('edit_grade_section').value = data.grade_section || '';
+        } else {
+          sf.style.display = 'none';
+        }
 
-      document.getElementById('modalLoading').style.display = 'none';
-      document.getElementById('editForm').style.display     = 'flex';
-      document.getElementById('editForm').style.flexDirection = 'column';
-      document.getElementById('edit_fullname').focus();
+        document.getElementById('modalLoading').style.display = 'none';
+        document.getElementById('editForm').style.display = 'flex';
+        document.getElementById('editForm').style.flexDirection = 'column';
+        document.getElementById('edit_fullname').focus();
+      })
+      .catch(() => showModalFlash('Failed to load user data', 'error'));
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  function submitEditForm(e) {
+    e.preventDefault();
+    const btn = document.getElementById('editSubmitBtn');
+    const form = document.getElementById('editForm');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+
+    fetch('/capstone/pages/admin/update_user.php', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: new FormData(form)
     })
-    .catch(() => showModalFlash('Failed to load user data', 'error'));
-}
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          showModalFlash(data.message, 'success');
+          setTimeout(() => { closeEditModal(); location.reload(); }, 1200);
+        } else {
+          showModalFlash(data.message || 'An error occurred', 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        }
+      })
+      .catch(() => {
+        showModalFlash('Network error, please try again', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+      });
+  }
 
-function closeEditModal() {
-  document.getElementById('editModal').style.display = 'none';
-  document.body.style.overflow = '';
-}
+  function showModalFlash(msg, type) {
+    const el = document.getElementById('modalFlash');
+    el.style.display = 'flex';
+    el.style.background = type === 'success' ? '#F3F0FF' : '#fef2f2';
+    el.style.border = type === 'success' ? '1px solid #E6E9FF' : '1px solid #fecaca';
+    el.style.color = type === 'success' ? '#6A5AE0' : '#b91c1c';
+    el.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '"></i> ' + msg;
+    document.getElementById('modalLoading').style.display = 'none';
+  }
 
-function submitEditForm(e) {
-  e.preventDefault();
-  const btn  = document.getElementById('editSubmitBtn');
-  const form = document.getElementById('editForm');
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+  function toggleEditPw() {
+    const inp = document.getElementById('edit_password');
+    const icon = document.getElementById('editPwIcon');
+    if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+  }
 
-  fetch('/capstone/pages/admin/update_user.php', {
-    method: 'POST',
-    headers: {'X-Requested-With': 'XMLHttpRequest'},
-    body: new FormData(form)
-  })
-  .then(r => r.json())
-  .then(data => {
-    if (data.success) {
-      showModalFlash(data.message, 'success');
-      setTimeout(() => { closeEditModal(); location.reload(); }, 1200);
-    } else {
-      showModalFlash(data.message || 'An error occurred', 'error');
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
-    }
-  })
-  .catch(() => {
-    showModalFlash('Network error, please try again', 'error');
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
-  });
-}
-
-function showModalFlash(msg, type) {
-  const el = document.getElementById('modalFlash');
-  el.style.display = 'flex';
-  el.style.background = type === 'success' ? '#f0fdf4' : '#fef2f2';
-  el.style.border     = type === 'success' ? '1px solid #bbf7d0' : '1px solid #fecaca';
-  el.style.color      = type === 'success' ? '#166534' : '#b91c1c';
-  el.innerHTML = '<i class="fas fa-' + (type==='success'?'check-circle':'exclamation-circle') + '"></i> ' + msg;
-  document.getElementById('modalLoading').style.display = 'none';
-}
-
-function toggleEditPw() {
-  const inp  = document.getElementById('edit_password');
-  const icon = document.getElementById('editPwIcon');
-  if (inp.type === 'password') { inp.type = 'text';     icon.className = 'fas fa-eye-slash'; }
-  else                         { inp.type = 'password'; icon.className = 'fas fa-eye'; }
-}
-
-// Close on backdrop click
-document.getElementById('editBackdrop').addEventListener('click', closeEditModal);
-// Close on Escape
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
+  // Close on backdrop click
+  document.getElementById('editBackdrop').addEventListener('click', closeEditModal);
+  // Close on Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditModal(); });
 </script>

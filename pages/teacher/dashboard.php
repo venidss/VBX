@@ -17,8 +17,15 @@ $uStmt->execute();
 $uRow = $uStmt->get_result()->fetch_assoc();
 $teacher_name = $uRow['fullname'] ?? 'Teacher';
 $teacher_uname = $uRow['username'] ?? '';
-$nameParts    = explode(' ', trim($teacher_name));
-$initials     = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+$nameParts = explode(' ', trim($teacher_name));
+$initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
+
+// Fetch sections for dropdown
+$sectionsResult = $conn->query("SELECT id, name FROM sections ORDER BY name ASC");
+$allSections = [];
+while ($sRow = $sectionsResult->fetch_assoc()) {
+    $allSections[] = $sRow;
+}
 
 // Handle course creation
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && isset($_POST['course_name'])) {
@@ -26,7 +33,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
     $code = strtoupper(substr(md5(uniqid(rand(), true)), 0, 6));
 
     $stmt = $conn->prepare("SELECT id FROM courses WHERE code = ?");
-    if (!$stmt) die("Prepare failed: " . $conn->error);
+    if (!$stmt)
+        die("Prepare failed: " . $conn->error);
     $stmt->bind_param("s", $code);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -41,9 +49,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
     }
     $stmt->close();
 
-    $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code) VALUES (?, ?, ?)");
-    if (!$stmt) die("Insert failed: " . $conn->error);
-    $stmt->bind_param("iss", $teacher_id, $course_name, $code);
+    $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code, section_id) VALUES (?, ?, ?, ?)");
+    if (!$stmt) {
+        die("Insert failed: " . $conn->error);
+    }
+    $section_id = intval($_POST['section_id'] ?? 0) ?: null;
+    $stmt->bind_param("issi", $teacher_id, $course_name, $code, $section_id);
     if ($stmt->execute()) {
         $message = "success:Course '$course_name' created with code: $code";
     } else {
@@ -53,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
 }
 
 // Fetch stats and courses
-$coursesStmt = $conn->prepare("SELECT c.*, (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) as student_count FROM courses c WHERE c.teacher_id = ? ORDER BY c.id DESC");
+$coursesStmt = $conn->prepare("SELECT c.*, s.name AS section_name, (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) as student_count FROM courses c LEFT JOIN sections s ON s.id = c.section_id WHERE c.teacher_id = ? ORDER BY c.id DESC");
 $coursesStmt->bind_param("i", $teacher_id);
 $coursesStmt->execute();
 $allCourses = $coursesStmt->get_result();
@@ -80,7 +91,8 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
     <title>Teacher Dashboard | VB EXPLORER</title>
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        html, body {
+        html,
+        body {
             height: 100%;
             overflow: hidden;
             background: #FAFAFF;
@@ -470,19 +482,69 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
 
         /* ── MOBILE RESPONSIVE ── */
         @media (max-width: 768px) {
-            html, body { overflow: auto; height: auto; }
-            .main { height: auto; overflow: auto; }
-            .content { overflow: auto; padding: 1rem; }
-            .dash-body { grid-template-columns: 1fr; }
-            .dash-stats { grid-template-columns: 1fr; }
-            .courses-grid { grid-template-columns: 1fr; }
-            .left-col { overflow: visible; padding-right: 0; }
-            .profile-panel { margin-top: 0; }
-            .create-input-group { flex-direction: column; border-radius: 14px; padding: 0.75rem; gap: 0.5rem; }
-            .create-input-group input { width: 100%; text-align: center; }
-            .btn-create { width: 100%; justify-content: center; border-radius: 10px; }
-            .stat-card { padding: 0.85rem 1rem; }
-            .stat-val { font-size: 1.4rem; }
+
+            html,
+            body {
+                overflow: auto;
+                height: auto;
+            }
+
+            .main {
+                height: auto;
+                overflow: auto;
+            }
+
+            .content {
+                overflow: auto;
+                padding: 1rem;
+            }
+
+            .dash-body {
+                grid-template-columns: 1fr;
+            }
+
+            .dash-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .left-col {
+                overflow: visible;
+                padding-right: 0;
+            }
+
+            .profile-panel {
+                margin-top: 0;
+            }
+
+            .create-input-group {
+                flex-direction: column;
+                border-radius: 14px;
+                padding: 0.75rem;
+                gap: 0.5rem;
+            }
+
+            .create-input-group input {
+                width: 100%;
+                text-align: center;
+            }
+
+            .btn-create {
+                width: 100%;
+                justify-content: center;
+                border-radius: 10px;
+            }
+
+            .stat-card {
+                padding: 0.85rem 1rem;
+            }
+
+            .stat-val {
+                font-size: 1.4rem;
+            }
         }
     </style>
 </head>
@@ -492,7 +554,9 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
         <div class="topbar">
             <div class="topbar-left">
                 <h1>Dashboard</h1>
-                <p>Welcome back, <?= htmlspecialchars($teacher_name) ?> 👋</p>
+                <p>Welcome back,
+                    <?= htmlspecialchars($teacher_name) ?> 👋
+                </p>
             </div>
             <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
@@ -502,137 +566,181 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
 
                 <!-- Left Column: Stats, Create Form, Courses Grid -->
                 <div class="left-col">
-                    <?php
-                    $msgType = '';
-                    $msgText = '';
-                    if ($message) {
-                        [$msgType, $msgText] = explode(':', $message, 2);
-                    }
-                    ?>
-                    <?php if ($message): ?>
-                        <div class="flash <?= $msgType ?>">
-                            <?= $msgType === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>' ?>
-                            <?= htmlspecialchars($msgText) ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <!-- Stats Row -->
-                    <div class="dash-stats">
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
-                                <i class="fas fa-book-open"></i>
-                            </div>
-                            <div>
-                                <div class="stat-val"><?= $total_courses ?></div>
-                                <div class="stat-label">Active Courses</div>
-                            </div>
-                        </div>
-
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div>
-                                <div class="stat-val" style="color:#16a34a;"><?= $total_students ?></div>
-                                <div class="stat-label">Enrolled Students</div>
-                            </div>
-                        </div>
-
-                        <div class="stat-card">
-                            <div class="stat-icon" style="background:#DBEAFE; color:#2563eb;">
-                                <i class="fas fa-question-circle"></i>
-                            </div>
-                            <div>
-                                <div class="stat-val" style="color:#2563eb;"><?= $total_quizzes ?></div>
-                                <div class="stat-label">Published Quizzes</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Create New Course Card -->
-                    <div class="create-course-card">
-                        <form method="POST">
-                            <label style="font-size: 0.78rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">
-                                <i class="fas fa-plus-circle" style="color:#6A5AE0; margin-right:0.3rem;"></i> Create New Course
-                            </label>
-                            <div class="create-input-group">
-                                <i class="fas fa-book-open" style="color: #9CA3AF; font-size: 1rem;"></i>
-                                <input type="text" name="course_name" placeholder="Enter course title (e.g. Visual Basic Programming)..." required>
-                                <button type="submit" name="create_course" class="btn-create">
-                                    <i class="fas fa-plus"></i> Create Course
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Courses Grid -->
-                    <div>
-                        <div class="section-header-title">
-                            <i class="fas fa-layer-group" style="color:#6A5AE0;"></i> Managed Courses
-                        </div>
-
-                        <?php if ($total_courses === 0): ?>
-                            <div style="background:#fff; border-radius:16px; border:1.5px solid #E6E9FF; padding:2.5rem; text-align:center; color:#5A5980;">
-                                <i class="fas fa-chalkboard-teacher" style="font-size: 2.5rem; color: #CBD5E1; margin-bottom: 0.75rem; display: block;"></i>
-                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #14172B; margin-bottom: 0.35rem;">No courses created yet</h3>
-                                <p style="font-size: 0.85rem; margin: 0;">Use the form above to create your first class and generate enrollment codes for your students.</p>
-                            </div>
-                        <?php else: ?>
-                            <div class="courses-grid">
-                                <?php while ($row = $allCourses->fetch_assoc()): ?>
-                                    <div class="course-card-premium">
-                                        <div class="course-header-bg">
-                                            <i class="fas fa-chalkboard" style="opacity:0.6;"></i>
-                                        </div>
-                                        <div class="course-body">
-                                            <div class="course-title"><?= htmlspecialchars($row['course_name']) ?></div>
-                                            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                                                <span class="course-code-badge">
-                                                    <i class="fas fa-key"></i> CODE: <?= htmlspecialchars($row['code']) ?>
-                                                </span>
-                                                <span class="student-count-badge">
-                                                    <i class="fas fa-user-graduate"></i> <?= $row['student_count'] ?> Students
-                                                </span>
-                                            </div>
-                                            <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>" class="btn-view-course">
-                                                Manage Course <i class="fas fa-arrow-right"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                <?php endwhile; ?>
+                        <?php
+                        $msgType = '';
+                        $msgText = '';
+                        if ($message) {
+                            [$msgType, $msgText] = explode(':', $message, 2);
+                        }
+                        ?>
+                        <?php if ($message): ?>
+                            <div class="flash <?= $msgType ?>">
+                                <?= $msgType === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>' ?>
+                                <?= htmlspecialchars($msgText) ?>
                             </div>
                         <?php endif; ?>
-                    </div>
-                </div>
 
-                <!-- Right Column: Profile Panel (Matching Student Dashboard) -->
-                <div class="profile-panel">
-                    <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile</div>
-                    <div class="profile-avatar-block">
-                        <div class="big-avatar"><?= $initials ?></div>
-                        <div class="profile-name"><?= htmlspecialchars($teacher_name) ?></div>
-                        <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course Instructor</div>
+                        <!-- Stats Row -->
+                        <div class="dash-stats">
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-val">
+                                        <?= $total_courses ?>
+                                    </div>
+                                    <div class="stat-label">Active Courses</div>
+
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-val" style="color:#16a34a;">
+                                        <?= $total_students ?>
+                                    </div>
+                                    <div class="stat-label">Enrolled Students</div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <div class="stat-icon" style="background:#DBEAFE; color:#2563eb;">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <div>
+                                    <div class="stat-val" style="color:#2563eb;">
+                                        <?= $total_quizzes ?>
+                                    </div>
+                                    <div class="stat-label">Published Quizzes</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Create New Course Card -->
+                        <div class="create-course-card">
+                            <form method="POST">
+                                <label
+                                    style="font-size: 0.78rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">
+                                    <i class="fas fa-plus-circle" style="color:#6A5AE0; margin-right:0.3rem;"></i>
+                                    Create New Course
+                                </label>
+                                <div class="create-input-group" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <i class="fas fa-book-open" style="color: #9CA3AF; font-size: 1.1rem; line-height: 2.2;"></i>
+                                    <input type="text" name="course_name"
+                                        placeholder="Enter course title (e.g. Visual Basic Programming)..." required style="flex:1;">
+                                    <select name="section_id" required style="padding: 0.5rem 0.8rem; border: 1px solid #E6E9FF; border-radius: 8px; font-size: 0.82rem; font-family:'Inter',sans-serif; outline:none; background:#fff; color:#5A5980; min-width: 160px; height: 42px;">
+                                        <option value="">-- Select Section --</option>
+                                        <?php foreach ($allSections as $sec): ?>
+                                            <option value="<?= $sec['id'] ?>"><?= htmlspecialchars($sec['name']) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button type="submit" name="create_course" class="btn-create">
+                                        <i class="fas fa-plus"></i> Create Course
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Courses Grid -->
+                        <div>
+                            <div class="section-header-title">
+                                <i class="fas fa-layer-group" style="color:#6A5AE0;"></i> Managed Courses
+                            </div>
+
+                            <?php if ($total_courses === 0): ?>
+                                <div
+                                    style="background:#fff; border-radius:16px; border:1.5px solid #E6E9FF; padding:2.5rem; text-align:center; color:#5A5980;">
+                                    <i class="fas fa-chalkboard-teacher"
+                                        style="font-size: 2.5rem; color: #CBD5E1; margin-bottom: 0.75rem; display: block;"></i>
+                                    <h3
+                                        style="font-size: 1.05rem; font-weight: 700; color: #14172B; margin-bottom: 0.35rem;">
+                                        No courses created yet</h3>
+                                    <p style="font-size: 0.85rem; margin: 0;">Use the form above to create your first class
+                                        and generate enrollment codes for your students.</p>
+                                </div>
+                            <?php else: ?>
+                                <div class="courses-grid">
+                                    <?php while ($row = $allCourses->fetch_assoc()): ?>
+                                        <div class="course-card-premium">
+                                            <div class="course-header-bg">
+                                                <i class="fas fa-chalkboard" style="opacity:0.6;"></i>
+                                            </div>
+                                            <div class="course-body">
+                                                <div class="course-title">
+                                                    <?= htmlspecialchars($row['course_name']) ?>
+                                                </div>
+                                                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                                                    <span class="course-code-badge">
+                                                        <i class="fas fa-key"></i> CODE:
+                                                        <?= htmlspecialchars($row['code']) ?>
+                                                    </span>
+                                                    <span class="student-count-badge">
+                                                        <i class="fas fa-user-graduate"></i>
+                                                        <?= $row['student_count'] ?> Students
+                                                    </span>
+                                                    <?php if (!empty($row['section_name'])): ?>
+                                                        <span class="student-count-badge" style="background:#ede9fe; color:#7c3aed;">
+                                                            <i class="fas fa-users"></i> <?= htmlspecialchars($row['section_name']) ?>
+                                                        </span>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>"
+                                                    class="btn-view-course">
+                                                    Manage Course <i class="fas fa-arrow-right"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    <?php endwhile; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                    <div class="profile-fields">
-                        <div class="pf-row">
-                            <span class="pf-label">Full Name</span>
-                            <span class="pf-val"><?= htmlspecialchars($teacher_name) ?></span>
+
+                    <!-- Right Column: Profile Panel (Matching Student Dashboard) -->
+                    <div class="profile-panel">
+                        <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile</div>
+                        <div class="profile-avatar-block">
+                            <div class="big-avatar">
+                                <?= $initials ?>
+                            </div>
+                            <div class="profile-name">
+                                <?= htmlspecialchars($teacher_name) ?>
+                            </div>
+                            <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course
+                                Instructor</div>
                         </div>
-                        <div class="pf-row">
-                            <span class="pf-label">Username</span>
-                            <span class="pf-val">@<?= htmlspecialchars($teacher_uname ?: 'teacher') ?></span>
+                        <div class="profile-fields">
+                            <div class="pf-row">
+                                <span class="pf-label">Full Name</span>
+                                <span class="pf-val">
+                                    <?= htmlspecialchars($teacher_name) ?>
+                                </span>
+                            </div>
+                            <div class="pf-row">
+                                <span class="pf-label">Username</span>
+                                <span class="pf-val">@
+                                    <?= htmlspecialchars($teacher_uname ?: 'teacher') ?>
+                                </span>
+                            </div>
+                            <div class="pf-row">
+                                <span class="pf-label">Active Courses</span>
+                                <span class="pf-val">
+                                    <?= $total_courses ?>
+                                </span>
+                            </div>
+                            <div class="pf-row">
+                                <span class="pf-label">Total Students</span>
+                                <span class="pf-val">
+                                    <?= $total_students ?>
+                                </span>
+                            </div>
                         </div>
-                        <div class="pf-row">
-                            <span class="pf-label">Active Courses</span>
-                            <span class="pf-val"><?= $total_courses ?></span>
-                        </div>
-                        <div class="pf-row">
-                            <span class="pf-label">Total Students</span>
-                            <span class="pf-val"><?= $total_students ?></span>
-                        </div>
+                        <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
                     </div>
-                    <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
-                </div>
 
             </div>
         </div>

@@ -6,10 +6,10 @@ $message = "";
 $messageType = "success";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $fullname      = trim($_POST['fullname']);
+    $fullname = trim($_POST['fullname']);
     $student_number = trim($_POST['student_number']);
-    $username      = trim($_POST['username']);
-    $password      = $_POST['password'];
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
     $grade_section = $_POST['grade_section'];
 
     if (empty($fullname) || empty($student_number) || empty($username) || empty($password) || empty($grade_section)) {
@@ -42,6 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +50,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -81,7 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: #fff;
             letter-spacing: -1px;
             margin-bottom: 0.75rem;
-            box-shadow: 0 4px 16px rgba(106,90,224,0.35);
+            box-shadow: 0 4px 16px rgba(106, 90, 224, 0.35);
         }
 
         .brand-header h2 {
@@ -107,7 +114,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             padding: 2.25rem 2.25rem;
             width: 100%;
             max-width: 440px;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
         }
 
         .auth-card .card-title {
@@ -136,9 +143,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             gap: 0.5rem;
         }
 
-        .alert-msg.error   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
-        .alert-msg.success { background: #F3F0FF; border: 1px solid #E6E9FF; color: #6A5AE0; }
-        .alert-msg a       { color: inherit; font-weight: 600; }
+        .alert-msg.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .alert-msg.success {
+            background: #F3F0FF;
+            border: 1px solid #E6E9FF;
+            color: #6A5AE0;
+        }
+
+        .alert-msg a {
+            color: inherit;
+            font-weight: 600;
+        }
 
         /* ── Field ── */
         .field-group {
@@ -155,7 +175,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             margin-bottom: 0.45rem;
         }
 
-        .field-label i { color: #4b5563; font-size: 0.85rem; }
+        .field-label i {
+            color: #4b5563;
+            font-size: 0.85rem;
+        }
 
         .input-wrap {
             position: relative;
@@ -179,19 +202,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             -webkit-appearance: none;
         }
 
-        .input-wrap input::placeholder { color: #9ca3af; }
+        .input-wrap input::placeholder {
+            color: #9ca3af;
+        }
 
         .input-wrap input:focus,
         .input-wrap select:focus {
             border-color: #6A5AE0;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(106,90,224,0.12);
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
         }
 
         /* select arrow */
-        .select-wrap { position: relative; }
+        .select-wrap {
+            position: relative;
+        }
 
-        .select-wrap select { padding-right: 2.5rem; }
+        .select-wrap select {
+            padding-right: 2.5rem;
+        }
 
         .select-wrap .select-arrow {
             position: absolute;
@@ -216,7 +245,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             transition: color 0.2s;
         }
 
-        .input-wrap .toggle-pw:hover { color: #374151; }
+        .input-wrap .toggle-pw:hover {
+            color: #374151;
+        }
 
         .field-hint {
             font-size: 0.78rem;
@@ -244,8 +275,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-register:hover  { opacity: 0.88; }
-        .btn-register:active { transform: scale(0.98); }
+        .btn-register:hover {
+            opacity: 0.88;
+        }
+
+        .btn-register:active {
+            transform: scale(0.98);
+        }
 
         /* ── Login link ── */
         .login-row {
@@ -261,7 +297,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             text-decoration: none;
         }
 
-        .login-row a:hover { text-decoration: underline; }
+        .login-row a:hover {
+            text-decoration: underline;
+        }
 
         /* ── Footer ── */
         footer {
@@ -274,6 +312,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     </style>
 </head>
+
 <body>
 
     <!-- Brand header -->
@@ -301,10 +340,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="field-group">
                 <div class="field-label"><i class="fas fa-user"></i> Full Name</div>
                 <div class="input-wrap">
-                    <input type="text" name="fullname" id="fullname"
-                           placeholder="Enter your full name" required
-                           pattern="[A-Za-z\s]+"
-                           title="Letters and spaces only">
+                    <input type="text" name="fullname" id="fullname" placeholder="Enter your full name" required
+                        pattern="[A-Za-z\s]+" title="Letters and spaces only">
                 </div>
             </div>
 
@@ -312,8 +349,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="field-group">
                 <div class="field-label"><i class="fas fa-id-badge"></i> Student Number</div>
                 <div class="input-wrap">
-                    <input type="text" name="student_number" id="student_number"
-                           placeholder="Enter your student number" required>
+                    <input type="text" name="student_number" id="student_number" placeholder="Enter your student number"
+                        required>
                 </div>
             </div>
 
@@ -321,11 +358,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="field-group">
                 <div class="field-label"><i class="fas fa-at"></i> Username</div>
                 <div class="input-wrap">
-                    <input type="text" name="username" id="username"
-                           placeholder="Choose a username" required
-                           pattern="[A-Za-z0-9_]+"
-                           title="Letters, numbers, and underscores only"
-                           autocomplete="username">
+                    <input type="text" name="username" id="username" placeholder="Choose a username" required
+                        pattern="[A-Za-z0-9_]+" title="Letters, numbers, and underscores only" autocomplete="username">
                 </div>
             </div>
 
@@ -333,9 +367,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="field-group">
                 <div class="field-label"><i class="fas fa-lock"></i> Password</div>
                 <div class="input-wrap">
-                    <input type="password" name="password" id="password"
-                           placeholder="Enter your password" required
-                           minlength="8" autocomplete="new-password">
+                    <input type="password" name="password" id="password" placeholder="Enter your password" required
+                        minlength="8" autocomplete="new-password">
                     <button type="button" class="toggle-pw" id="togglePassword" aria-label="Toggle password">
                         <i class="fas fa-eye" id="toggleIcon"></i>
                     </button>
@@ -349,11 +382,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <div class="input-wrap select-wrap">
                     <select name="grade_section" id="grade_section" required>
                         <option value="">-- Select Section --</option>
-                        <option value="Luna">Luna</option>
-                        <option value="Rizal">Rizal</option>
-                        <option value="Mabini">Mabini</option>
-                        <option value="Palma">Palma</option>
-                        <option value="Bonifacio">Bonifacio</option>
+                        <?php
+                        $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
+                        if ($resSec) {
+                            while ($sRow = $resSec->fetch_assoc()) {
+                                echo '<option value="' . htmlspecialchars($sRow['name']) . '">' . htmlspecialchars($sRow['name']) . '</option>';
+                            }
+                        }
+                        ?>
                     </select>
                     <i class="fas fa-chevron-down select-arrow"></i>
                 </div>
@@ -377,7 +413,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Toggle password visibility
         document.getElementById('togglePassword').addEventListener('click', function () {
             const input = document.getElementById('password');
-            const icon  = document.getElementById('toggleIcon');
+            const icon = document.getElementById('toggleIcon');
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.classList.replace('fa-eye', 'fa-eye-slash');
@@ -403,4 +439,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         });
     </script>
 </body>
+
 </html>

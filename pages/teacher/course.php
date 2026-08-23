@@ -49,6 +49,19 @@ $studentCount = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE course_
 $studentCount->bind_param("i", $course_id);
 $studentCount->execute();
 $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
+
+// Pending leave requests
+$lrQuery = $conn->prepare("
+    SELECT lr.id, lr.reason, lr.requested_at, u.fullname, u.student_number
+    FROM leave_requests lr
+    JOIN users u ON u.id = lr.student_id
+    WHERE lr.course_id = ? AND lr.status = 'pending'
+    ORDER BY lr.requested_at DESC
+");
+$lrQuery->bind_param("i", $course_id);
+$lrQuery->execute();
+$leaveRequests = $lrQuery->get_result();
+$leaveCount = $leaveRequests->num_rows;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -59,7 +72,8 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
     <title><?= htmlspecialchars($course['course_name'] ?? 'Course') ?> | VB EXPLORER</title>
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        html, body {
+        html,
+        body {
             height: 100%;
         }
 
@@ -100,7 +114,10 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
         .course-banner::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
             opacity: 0.4;
         }
@@ -327,6 +344,94 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
             color: #fff;
             transform: scale(1.02);
         }
+
+        /* Leave request rows */
+        .lr-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .9rem 1.1rem;
+            border: 1.5px solid #fecaca;
+            border-radius: 11px;
+            background: #fff;
+            margin-bottom: .65rem;
+        }
+
+        .lr-row:last-child {
+            margin-bottom: 0
+        }
+
+        .lr-info {
+            flex: 1
+        }
+
+        .lr-name {
+            font-size: .88rem;
+            font-weight: 700;
+            color: #14172B
+        }
+
+        .lr-num {
+            font-size: .72rem;
+            color: #9ca3af;
+            margin-bottom: .35rem
+        }
+
+        .lr-reason {
+            font-size: .82rem;
+            color: #374151;
+            line-height: 1.5
+        }
+
+        .lr-date {
+            font-size: .7rem;
+            color: #9ca3af;
+            margin-top: .3rem
+        }
+
+        .lr-actions {
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+            flex-shrink: 0
+        }
+
+        .btn-approve {
+            padding: .45rem .9rem;
+            border: none;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #16a34a;
+            font-size: .8rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn-approve:hover {
+            background: #16a34a;
+            color: #fff
+        }
+
+        .btn-reject {
+            padding: .45rem .9rem;
+            border: none;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: .8rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn-reject:hover {
+            background: #dc2626;
+            color: #fff
+        }
     </style>
 </head>
 
@@ -346,8 +451,11 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
                 <!-- Course Banner -->
                 <div class="course-banner">
                     <div>
-                        <h1><i class="fas fa-book-open" style="margin-right:0.5rem"></i><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></h1>
-                        <p>Student Enrollment Code: <span class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+                        <h1><i class="fas fa-book-open"
+                                style="margin-right:0.5rem"></i><?= htmlspecialchars($course['course_name'] ?? 'Course') ?>
+                        </h1>
+                        <p>Student Enrollment Code: <span
+                                class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
                     </div>
                     <a href="/capstone/pages/teacher/dashboard.php" class="back-link">
                         <i class="fas fa-arrow-left"></i> Back to Dashboard
@@ -392,7 +500,8 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
                         <div class="stat-action">Manage →</div>
                     </a>
 
-                    <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures" class="stat-card">
+                    <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures"
+                        class="stat-card">
                         <div class="stat-icon" style="background:#FEF3C7; color:#F59E0B;">
                             <i class="fas fa-star"></i>
                         </div>
@@ -411,34 +520,42 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
                         <div class="qa-list">
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-file-pdf"></i> Add New Lecture Material</div>
-                                <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture" class="btn-primary-custom">
+                                <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture"
+                                    class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Add Lecture
                                 </a>
                             </div>
 
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-tasks"></i> Create Classroom Activity</div>
-                                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity" class="btn-primary-custom">
+                                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity"
+                                    class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Create Activity
                                 </a>
                             </div>
 
                             <div class="qa-item">
-                                <div class="qa-label"><i class="fas fa-question-circle"></i> Create Assessment Quiz</div>
-                                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz" class="btn-primary-custom">
+                                <div class="qa-label"><i class="fas fa-question-circle"></i> Create Assessment Quiz
+                                </div>
+                                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz"
+                                    class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Create Quiz
                                 </a>
                             </div>
 
                             <div class="qa-item">
-                                <div class="qa-label"><i class="fas fa-key" style="background:#DCFCE7; color:#16a34a;"></i> VB.NET Simulation Right Answer Keys</div>
-                                <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary-custom" style="background: #22c55e;">
+                                <div class="qa-label"><i class="fas fa-key"
+                                        style="background:#DCFCE7; color:#16a34a;"></i> VB.NET Simulation Right Answer
+                                    Keys</div>
+                                <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary-custom"
+                                    style="background: #22c55e;">
                                     <i class="fas fa-key"></i> View Answer Keys
                                 </a>
                             </div>
 
                             <div class="qa-item">
-                                <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson Sections</div>
+                                <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson
+                                    Sections</div>
                                 <a href="/capstone/pages/teacher/lesson_sections.php" class="btn-primary-custom">
                                     <i class="fas fa-arrow-right"></i> Manage Sections
                                 </a>
@@ -446,7 +563,9 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
 
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>
-                                <a href="/capstone/views/course_settings.php?course_id=<?= $course_id ?>" class="btn-primary-custom" style="background: #F3F0FF; color: #6A5AE0; border: 1px solid #E6E9FF;">
+                                <a href="/capstone/views/course_settings.php?course_id=<?= $course_id ?>"
+                                    class="btn-primary-custom"
+                                    style="background: #F3F0FF; color: #6A5AE0; border: 1px solid #E6E9FF;">
                                     <i class="fas fa-edit"></i> Edit Settings
                                 </a>
                             </div>
@@ -455,8 +574,76 @@ $studentCount = $studentCount->get_result()->fetch_assoc()['c'];
                 </div>
 
             </div>
+            <!-- Leave Requests Panel -->
+            <?php if ($leaveCount > 0): ?>
+                <div class="panel" style="margin-top:1.25rem;border:1.5px solid #fecaca">
+                    <div class="panel-header" style="background:#fff5f5">
+                        <h3><i class="fas fa-door-open" style="color:#dc2626"></i> Leave Requests</h3>
+                        <span
+                            style="background:#fee2e2;color:#dc2626;font-size:.72rem;font-weight:700;padding:.2rem .7rem;border-radius:20px"><?= $leaveCount ?>
+                            Pending</span>
+                    </div>
+                    <div class="panel-body">
+                        <?php while ($lr = $leaveRequests->fetch_assoc()): ?>
+                            <div class="lr-row" id="lr-<?= $lr['id'] ?>">
+                                <div class="lr-info">
+                                    <div class="lr-name"><?= htmlspecialchars($lr['fullname']) ?></div>
+                                    <div class="lr-num"><?= htmlspecialchars($lr['student_number'] ?? '') ?></div>
+                                    <div class="lr-reason"><strong>Reason:</strong>
+                                        <?= nl2br(htmlspecialchars($lr['reason'])) ?>
+                                    </div>
+                                    <div class="lr-date"><i class="fas fa-clock"></i>
+                                        <?= date('M d, Y g:i A', strtotime($lr['requested_at'])) ?>
+                                    </div>
+                                </div>
+                                <div class="lr-actions">
+                                    <button class="btn-approve" onclick="handleLeave(<?= $lr['id'] ?>, 'approve')"><i
+                                            class="fas fa-check"></i> Approve</button>
+                                    <button class="btn-reject" onclick="handleLeave(<?= $lr['id'] ?>, 'reject')"><i
+                                            class="fas fa-times"></i> Reject</button>
+                                </div>
+                            </div>
+                        <?php endwhile; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
+
+    <script>
+        function handleLeave(requestId, action) {
+            const label = action === 'approve' ? 'approve (unenroll student)' : 'reject';
+            if (!confirm('Are you sure you want to ' + label + ' this leave request?')) return;
+
+            const row = document.getElementById('lr-' + requestId);
+            if (row) row.style.opacity = '0.5';
+
+            const fd = new FormData();
+            fd.append('request_id', requestId);
+            fd.append('action', action);
+
+            fetch('/capstone/handlers/handle_leave_request.php', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        if (row) {
+                            row.innerHTML = '<div style="padding:.5rem;color:#16a34a;font-size:.82rem;font-weight:600"><i class="fas fa-check-circle"></i> ' + data.message + '</div>';
+                            row.style.opacity = '1';
+                            row.style.borderColor = '#86efac';
+                            row.style.background = '#f0fdf4';
+                            setTimeout(() => { row.remove(); location.reload(); }, 1500);
+                        }
+                    } else {
+                        alert(data.message || 'Error processing request.');
+                        if (row) row.style.opacity = '1';
+                    }
+                })
+                .catch(() => {
+                    alert('Network error. Please try again.');
+                    if (row) row.style.opacity = '1';
+                });
+        }
+    </script>
 </body>
 
 </html>
