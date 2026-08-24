@@ -325,11 +325,50 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         }
 
         .content {
-            padding: 1rem;
+            padding: 0.85rem !important;
         }
 
-        .dash-body, .dash-stats, .dashboard-stats, .grid-container, .courses-grid, .nav-cards, .badges-grid {
+        .dash-body, .dash-stats, .dashboard-stats, .grid-container, .courses-grid, .nav-cards, .badges-grid, .top-panels-grid, .stats-row {
             grid-template-columns: 1fr !important;
+        }
+
+        .sec-select-row, .enroll-input-row, .create-input-group {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+            gap: 0.65rem !important;
+        }
+
+        .sec-select-row .f-group, .enroll-input-row input, .btn-green, .btn-primary, .cbc-btn-enter, .cbc-btn-leave {
+            width: 100% !important;
+        }
+
+        .btn-green, .btn-primary, .cbc-btn-enter, .cbc-btn-leave {
+            display: flex !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
+
+        .course-banner-card {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1rem !important;
+            padding: 1rem !important;
+        }
+
+        .cbc-left {
+            width: 100% !important;
+            gap: 0.85rem !important;
+        }
+
+        .cbc-right {
+            width: 100% !important;
+            flex-direction: column !important;
+            gap: 0.5rem !important;
+        }
+
+        .pf-row {
+            word-break: break-word;
         }
 
         table, .table-wrap {
@@ -368,7 +407,6 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         </div>
     </div>
     <nav class="sb-nav">
-        <a href="/capstone/pages/student/profile.php"       class="nav-item <?= $current_page==='profile.php'?'active':'' ?>"><i class="fas fa-user-circle"></i> <span>My Profile</span></a>
         <a href="/capstone/pages/student/dashboard.php"     class="nav-item <?= $current_page==='dashboard.php'?'active':'' ?>"><i class="fas fa-th-large"></i> <span>Dashboard</span></a>
         <a href="/capstone/pages/student/my_courses.php"    class="nav-item <?= $current_page==='my_courses.php'?'active':'' ?>"><i class="fas fa-book-open"></i> <span>My Section</span></a>
     </nav>

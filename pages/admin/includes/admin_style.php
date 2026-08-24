@@ -69,12 +69,16 @@
         display: flex;
         flex-direction: column;
         opacity: 0;
-        transition: opacity 0.2s;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
     }
 
     .sidebar:hover .sb-brand-text {
         opacity: 1;
-        transition-delay: 0.1s;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0.05s;
     }
 
     .sb-brand h2 {
@@ -117,12 +121,16 @@
         display: flex;
         flex-direction: column;
         opacity: 0;
-        transition: opacity 0.2s;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
     }
 
     .sidebar:hover .sb-pinfo {
         opacity: 1;
-        transition-delay: 0.1s;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0.05s;
     }
 
     .sb-pname {
@@ -179,12 +187,16 @@
 
     .nav-item span {
         opacity: 0;
-        transition: opacity 0.2s;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
     }
 
     .sidebar:hover .nav-item span {
         opacity: 1;
-        transition-delay: 0.1s;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0.05s;
     }
 
     .sb-footer {
@@ -211,12 +223,16 @@
 
     .sb-footer a span {
         opacity: 0;
-        transition: opacity 0.2s;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
     }
 
     .sidebar:hover .sb-footer a span {
         opacity: 1;
-        transition-delay: 0.1s;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0.05s;
     }
 
     .sb-footer a:hover {
@@ -666,6 +682,10 @@
       font-size: 1.1rem;
       margin-bottom: .4rem
    }
+
+    .mobile-topbar-header {
+        display: none;
+    }
 
     /* ── Modern Mobile Responsive Dropdown Accordion Menu (<= 768px) ── */
     @media (max-width: 768px) {

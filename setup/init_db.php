@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 session_start();
-include __DIR__ . '/../config/db.php';
+include 'db.php';
 
 // Enable error reporting
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -85,5 +85,5 @@ if (isset($_GET['course_id'])) {
 
 echo "<br><hr>";
 echo "<a href='javascript:location.reload()'>Refresh</a> | ";
-echo "<a href='/capstone/pages/teacher/dashboard.php'>Back to Dashboard</a>";
+echo "<a href='teacher_dashboard.php'>Back to Dashboard</a>";
 ?>

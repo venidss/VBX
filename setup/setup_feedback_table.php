@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 session_start();
-include __DIR__ . '/../config/db.php';
+include 'db.php';
 
 // Enable error reporting
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -96,5 +96,5 @@ if ($result) {
 }
 
 echo "<br><hr>";
-echo "<a href='/capstone/pages/student/lectures.php'>Back to Lectures</a>";
+echo "<a href='student_lectures.php'>Back to Lectures</a>";
 ?>

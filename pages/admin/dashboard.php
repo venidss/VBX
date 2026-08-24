@@ -230,18 +230,12 @@ $bar_max = max(array_column($bar_data, 'cnt') ?: [1]);
   <?php include __DIR__ . '/includes/sidebar.php'; ?>
   <div class="main">
     <div class="topbar">
-      <div style="font-size:.95rem;font-weight:700;color:#14172B">Admin Dashboard</div>
-      <div class="topbar-right">
-        <div class="admin-info"><strong>Admin User</strong><span>System Administrator</span></div>
-        <div class="av">A</div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      <div class="topbar-left">
+        <h1 style="font-size:1.2rem;font-weight:700;color:#14172B;margin:0;">Admin Dashboard</h1>
+        <p style="font-size:.82rem;color:#5A5980;margin-top:.15rem;margin-bottom:0;">Welcome back to VB Explorer Academic Management Portal 👋</p>
       </div>
     </div>
     <div class="content">
-      <div class="page-head">
-        <h1>Admin Dashboard</h1>
-        <p>Welcome back to VB Explorer Academic Management Portal.</p>
-      </div>
 
       <!-- ── ROW 1: Stat cards (left) + Bar graph (right) ── -->
       <div class="dash-top">

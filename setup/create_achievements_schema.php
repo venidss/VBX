@@ -1,5 +1,5 @@
-﻿<?php
-include __DIR__ . '/../config/db.php';
+<?php
+include 'db.php';
 
 // Enable error reporting
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -85,8 +85,6 @@ try {
         $check->bind_param("s", $badge['title']);
         $check->execute();
         if ($check->get_result()->num_rows == 0) {
-            $stmt->bind_param("sssisih", $badge['title'], $badge['description'], $badge['icon'], $badge['points'], $badge['criteria_type'], $badge['criteria_value']); // Wait, bind_param types: s s s i s i. 
-            // Correct bind string: sssisi
              $stmt->bind_param("sssisi", 
                 $badge['title'], 
                 $badge['description'], 
@@ -108,5 +106,5 @@ try {
     echo "✗ Error: " . $e->getMessage();
 }
 
-echo "<br><a href='/capstone/pages/student/dashboard.php'>Go to Dashboard</a>";
+echo "<br><a href='student_dashboard.php'>Go to Dashboard</a>";
 ?>

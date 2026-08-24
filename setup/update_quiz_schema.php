@@ -1,5 +1,5 @@
-﻿<?php
-include __DIR__ . '/../config/db.php';
+<?php
+include 'db.php';
 
 echo "<h2>Updating Quiz Schema</h2>";
 
@@ -34,5 +34,5 @@ while ($row = $result->fetch_assoc()) {
 }
 echo "</table>";
 
-echo "<br><a href='/capstone/pages/teacher/dashboard.php'>Back to Dashboard</a>";
+echo "<br><a href='teacher_dashboard.php'>Back to Dashboard</a>";
 ?>
