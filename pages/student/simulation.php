@@ -110,6 +110,7 @@ if (!$videoUrl && $course_param) {
             flex: 1;
             min-width: 320px;
             box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            width: 100%;
         }
         .panel {
             width: 360px;
@@ -118,6 +119,21 @@ if (!$videoUrl && $course_param) {
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,.08);
             border: 1px solid #e5e7eb;
+        }
+        @media (max-width: 768px) {
+            .sim-wrap {
+                flex-direction: column !important;
+            }
+            #simCanvas {
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+            .panel {
+                width: 100% !important;
+            }
+            .page-header {
+                padding: 1rem !important;
+            }
         }
         .controls {
             display: flex;

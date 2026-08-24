@@ -126,9 +126,109 @@ while ($lr = $lrResult->fetch_assoc())
   <title>My Section – VB Explorer</title>
   <?php include __DIR__ . '/includes/sidebar.php'; ?>
   <style>
+    /* Panel Containers */
+    .panel {
+      background: #ffffff;
+      border: 1px solid #E6E9FF;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(106, 90, 224, 0.05);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.35rem;
+      border-bottom: 1px solid #F0F2FE;
+      background: #FAFAFF;
+    }
+    .panel-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #14172B;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin: 0;
+    }
+    .panel-header h3 i {
+      color: #6A5AE0;
+    }
+    .panel-body {
+      padding: 1.25rem 1.35rem;
+    }
+
+    /* Section & Course Enrolled Banner (Locked State) */
+    .section-enrolled-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1.1rem 1.35rem;
+      background: #FFF5F5;
+      border-left: 4px solid #EF4444;
+      margin: 1rem 1.35rem;
+      border-radius: 10px;
+    }
+    .sec-lock-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #FEE2E2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #DC2626;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Flash Notices */
+    .flash {
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .flash.error {
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      color: #991B1B;
+    }
+    .flash.success {
+      background: #F0FDF4;
+      border: 1px solid #86EFAC;
+      color: #166534;
+    }
+
+    .btn-green {
+      padding: 0.62rem 1.25rem;
+      border: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-green:hover {
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      transform: translateY(-1px);
+    }
+
     /* Section enroll form */
     .section-form-wrap {
-      max-width: 480px
+      max-width: 100%;
     }
 
     .sec-select-row {
@@ -170,41 +270,159 @@ while ($lr = $lrResult->fetch_assoc())
       box-shadow: 0 0 0 3px rgba(106, 90, 224, .1)
     }
 
-    /* Already enrolled badge */
-    .section-enrolled-banner {
-      display: flex;
-      align-items: center;
-      gap: .85rem;
-      padding: 1rem 1.25rem
-    }
-
     .sec-pill {
-      display: inline-block;
-      padding: .35rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: .35rem 0.85rem;
       border-radius: 20px;
-      font-size: .85rem;
+      font-size: .78rem;
       font-weight: 700
     }
 
-    .sec-lock-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #F3F0FF;
+    /* Top Panels Grid (2 equal columns) */
+    .top-panels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+      align-items: stretch;
+    }
+
+    .top-panels-grid .panel {
+      margin-bottom: 0;
+      height: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .top-panels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Course Banner Card (Full Width - Zero Wasted Space) */
+    .courses-list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+
+    .course-banner-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      background: #ffffff;
+      border: 1.5px solid #E6E9FF;
+      border-radius: 14px;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 10px rgba(106, 90, 224, 0.04);
+    }
+
+    .course-banner-card:hover {
+      border-color: #7B61FF;
+      box-shadow: 0 8px 24px rgba(106, 90, 224, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .cbc-left {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .cbc-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #6A5AE0;
-      font-size: 1rem;
-      flex-shrink: 0
+      font-size: 1.75rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
 
-    /* Courses grid */
-    .courses-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 1rem;
-      padding: 1.25rem
+    .cbc-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #14172B;
+      margin: 0 0 0.35rem 0;
+    }
+
+    .cbc-code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #F3F0FF;
+      color: #6A5AE0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .cbc-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .cbc-btn-enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.35rem;
+      background: linear-gradient(135deg, #6A5AE0, #7B61FF);
+      color: #ffffff !important;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 10px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(106, 90, 224, 0.25);
+    }
+
+    .cbc-btn-enter:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    .cbc-btn-leave {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1rem;
+      background: #FFF5F5;
+      border: 1px solid #FCA5A5;
+      color: #DC2626;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cbc-btn-leave:hover {
+      background: #FEE2E2;
+    }
+
+    @media (max-width: 768px) {
+      .course-banner-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .cbc-right {
+        width: 100%;
+        flex-direction: column;
+      }
+      .cbc-btn-enter, .cbc-btn-leave {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .course-card {
@@ -573,8 +791,10 @@ while ($lr = $lrResult->fetch_assoc())
       <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
+      <!-- Top Row: Course Enrollment & Section Enrollment (2 Columns) -->
+      <div class="top-panels-grid">
 
-      <<<<<<< Updated upstream <!-- Course Enrollment Panel (Course Code) -->
+      <!-- Course Enrollment Panel (Course Code) -->
         <div class="panel">
           <div class="panel-header">
             <h3><i class="fas fa-key"></i> Course Enrollment (Class Code)</h3>
@@ -593,9 +813,8 @@ while ($lr = $lrResult->fetch_assoc())
             <div class="section-enrolled-banner">
               <div class="sec-lock-icon" style="background:#fee2e2;color:#991b1b"><i class="fas fa-ban"></i></div>
               <div>
-                <div style="font-size:.88rem;font-weight:600;color:#1a1a2e">Course Enrollment Limit Reached</div>
-                <div style="font-size:.75rem;color:#9ca3af;margin-top:.2rem">You are already enrolled in a course.
-                  Multiple course enrollments are not allowed.</div>
+                <div style="font-size:.88rem;font-weight:600;color:#1a1a2e">Course Enrollment Locked</div>
+                <div style="font-size:.75rem;color:#6b7280;margin-top:.2rem">You are already enrolled in a course. Enrolling in multiple courses is not allowed.</div>
               </div>
             </div>
           <?php else: ?>
@@ -688,6 +907,7 @@ while ($lr = $lrResult->fetch_assoc())
             </div>
           <?php endif; ?>
         </div>
+      </div><!-- /.top-panels-grid -->
 
         <!-- Join Course by Code -->
         <?php if (!empty($student_sec) && $courseCount === 0): ?>
@@ -721,45 +941,48 @@ while ($lr = $lrResult->fetch_assoc())
           </div>
           <?php if ($courseCount > 0):
             $gi = 0; ?>
-            <div class="courses-grid">
+            <div class="courses-list-wrap">
               <?php while ($c = $coursesResult->fetch_assoc()):
                 $g = $grads[$gi % count($grads)];
                 $ic = $icons_c[$gi++ % count($icons_c)]; ?>
-                <div class="course-card">
-                  <div class="cc-top" style="background:<?= $g ?>">
-                    <?= $ic ?>
-                  </div>
-                  <div class="cc-body">
-                    <div class="cc-name">
-                      <?= htmlspecialchars($c['course_name']) ?>
+                <div class="course-banner-card">
+                  <div class="cbc-left">
+                    <div class="cbc-icon" style="background:<?= $g ?>">
+                      <?= $ic ?>
                     </div>
-                    <div class="cc-code"><span>#
-                        <?= htmlspecialchars($c['code']) ?>
-                      </span></div>
-                    <a href="/capstone/pages/student/course_view.php?id=<?= $c['id'] ?>" class="btn-enter">
-                      Enter Classroom <i class="fas fa-arrow-right" style="font-size:.75rem;margin-left:.3rem"></i>
+                    <div class="cbc-info">
+                      <h4 class="cbc-title"><?= htmlspecialchars($c['course_name']) ?></h4>
+                      <span class="cbc-code-badge"><i class="fas fa-hashtag"></i> <?= htmlspecialchars($c['code']) ?></span>
+                    </div>
+                  </div>
+                  <div class="cbc-right">
+                    <a href="/capstone/pages/student/course_view.php?id=<?= $c['id'] ?>" class="cbc-btn-enter">
+                      Enter Classroom <i class="fas fa-arrow-right"></i>
                     </a>
                     <?php if (in_array($c['id'], $pendingLeave)): ?>
                       <div class="pending-badge"><i class="fas fa-clock"></i> Leave Pending Approval</div>
                     <?php else: ?>
-                      <button class="btn-leave"
-                        onclick="openLeaveModal(<?= $c['id'] ?>, '<?= htmlspecialchars(addslashes($c['course_name'])) ?>')"><i
-                          class="fas fa-sign-out-alt"></i> Leave Classroom</button>
+                      <button class="cbc-btn-leave"
+                        onclick="openLeaveModal(<?= $c['id'] ?>, '<?= htmlspecialchars(addslashes($c['course_name'])) ?>')">
+                        <i class="fas fa-sign-out-alt"></i> Leave Classroom
+                      </button>
                     <?php endif; ?>
                   </div>
                 </div>
               <?php endwhile; ?>
             </div>
           <?php else: ?>
-            <div class="empty-state">
-              <i class="fas fa-book-open"></i>
-              <strong style="display:block;color:#374151;margin-bottom:.3rem">No courses yet</strong>
-              <p>
+            <div class="empty-state" style="padding:2.5rem 1rem;text-align:center;">
+              <i class="fas fa-book-open" style="font-size:2.2rem;color:#9ca3af;margin-bottom:0.6rem;display:block;"></i>
+              <strong style="display:block;color:#374151;margin-bottom:.3rem;font-size:1rem;">No courses yet</strong>
+              <p style="font-size:0.85rem;color:#6b7280;margin:0;">
                 <?= empty($student_sec) ? 'Enroll in a section first, then your teacher will assign courses.' : 'Your teacher will assign courses to your section.' ?>
               </p>
             </div>
           <?php endif; ?>
         </div>
+
+    </div>
 
     </div>
   </div>

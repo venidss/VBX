@@ -118,7 +118,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
 <!-- Topbar -->
 <div class="topbar">
   <div class="tb-left">
-    <div class="tb-logo">VB</div>
+    <img src="/capstone/assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
     <div>
       <div class="tb-title"><?= htmlspecialchars($activity['title']) ?></div>
       <div class="tb-course"><i class="fas fa-graduation-cap" style="font-size:.65rem"></i> <?= htmlspecialchars($course_name) ?></div>

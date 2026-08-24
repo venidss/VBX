@@ -558,13 +558,45 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                     <?= htmlspecialchars($teacher_name) ?> 👋
                 </p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
 
         <div class="content">
             <div class="dash-body">
 
-                <!-- Left Column: Stats, Create Form, Courses Grid -->
+                <!-- Profile Panel at Top -->
+                <div class="profile-panel">
+                    <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile</div>
+                    <div class="profile-avatar-block">
+                        <div class="big-avatar">
+                            <?= $initials ?>
+                        </div>
+                        <div class="profile-name">
+                            <?= htmlspecialchars($teacher_name) ?>
+                        </div>
+                        <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course Instructor</div>
+                    </div>
+                    <div class="profile-fields">
+                        <div class="pf-row">
+                            <span class="pf-label">Full Name</span>
+                            <span class="pf-val"><?= htmlspecialchars($teacher_name) ?></span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-label">Username</span>
+                            <span class="pf-val">@<?= htmlspecialchars($teacher_uname ?: 'teacher') ?></span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-label">Active Courses</span>
+                            <span class="pf-val"><?= $total_courses ?></span>
+                        </div>
+                        <div class="pf-row">
+                            <span class="pf-label">Total Students</span>
+                            <span class="pf-val"><?= $total_students ?></span>
+                        </div>
+                    </div>
+                    <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
+                </div>
+
+                <!-- Stats, Create Form, Courses Grid -->
                 <div class="left-col">
                         <?php
                         $msgType = '';
@@ -695,56 +727,12 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                                             </div>
                                         </div>
                                     <?php endwhile; ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-
-                    <!-- Right Column: Profile Panel (Matching Student Dashboard) -->
-                    <div class="profile-panel">
-                        <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile</div>
-                        <div class="profile-avatar-block">
-                            <div class="big-avatar">
-                                <?= $initials ?>
-                            </div>
-                            <div class="profile-name">
-                                <?= htmlspecialchars($teacher_name) ?>
-                            </div>
-                            <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course
-                                Instructor</div>
-                        </div>
-                        <div class="profile-fields">
-                            <div class="pf-row">
-                                <span class="pf-label">Full Name</span>
-                                <span class="pf-val">
-                                    <?= htmlspecialchars($teacher_name) ?>
-                                </span>
-                            </div>
-                            <div class="pf-row">
-                                <span class="pf-label">Username</span>
-                                <span class="pf-val">@
-                                    <?= htmlspecialchars($teacher_uname ?: 'teacher') ?>
-                                </span>
-                            </div>
-                            <div class="pf-row">
-                                <span class="pf-label">Active Courses</span>
-                                <span class="pf-val">
-                                    <?= $total_courses ?>
-                                </span>
-                            </div>
-                            <div class="pf-row">
-                                <span class="pf-label">Total Students</span>
-                                <span class="pf-val">
-                                    <?= $total_students ?>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
                     </div>
 
             </div>
         </div>
     </div>
+    <?php endif; ?>
 </body>
 
 </html>

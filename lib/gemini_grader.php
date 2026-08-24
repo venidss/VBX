@@ -106,7 +106,7 @@ function gradeWithGroq(array $problem, string $code, string $actualOutput): arra
 }
 
 /**
- * Secondary Fallback AI Grader using Gemini 3.6 Flash
+ * Secondary Fallback AI Grader using Gemini 2.5 Flash
  */
 function gradeWithGeminiDirect(array $problem, string $code, string $actualOutput): array {
     $apiKey = geminiApiKey();
@@ -141,7 +141,7 @@ function gradeWithGeminiDirect(array $problem, string $code, string $actualOutpu
         ],
     ];
 
-    $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent');
+    $curl = curl_init('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent');
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $apiKey],

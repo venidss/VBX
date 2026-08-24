@@ -4103,90 +4103,236 @@ function safe_eval($code) {
             .output-panel { width: 200px; }
         }
 
-        /* Mobile Layout */
+        /* ── Pure Mobile Responsiveness Layout Engine (<= 992px) ── */
         @media (max-width: 992px) {
-            .simulator-container { flex-direction: column; }
-            .topics-sidebar { 
-                width: 100%; 
-                height: auto; 
-                border-right: none; 
-                border-bottom: 1px solid var(--border-color); 
-                padding: 10px;
-                display: flex;
-                flex-direction: column;
+            html, body {
+                height: auto !important;
+                min-height: 100vh !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
             }
-            .topics-sidebar h6 { margin-bottom: 5px; }
+            .main {
+                height: auto !important;
+                min-height: 100vh !important;
+            }
+            .content {
+                overflow: visible !important;
+            }
+            .simulator-container {
+                flex-direction: column !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            
+            /* Navigation Links inside Sidebar on Mobile */
+            #topbarLinks {
+                flex-direction: row !important;
+                gap: 8px !important;
+                margin-bottom: 8px !important;
+                padding-bottom: 8px !important;
+                width: 100% !important;
+            }
+            #topbarLinks a {
+                flex: 1 !important;
+                justify-content: center !important;
+                padding: 6px 10px !important;
+                font-size: 11px !important;
+                white-space: nowrap !important;
+            }
+
+            /* Topics Sidebar on Mobile */
+            .topics-sidebar { 
+                width: 100% !important; 
+                height: auto !important; 
+                border-right: none !important; 
+                border-bottom: 1px solid var(--border-color) !important; 
+                padding: 10px 12px !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            .topics-sidebar h6 { 
+                margin-bottom: 6px !important; 
+                font-size: 11px !important;
+                letter-spacing: 1px !important;
+            }
             #topicsContainer { 
-                display: flex; 
-                flex-direction: row; 
-                overflow-x: auto; 
-                gap: 10px; 
-                padding-bottom: 5px; 
-                width: 100%;
+                display: flex !important; 
+                flex-direction: row !important; 
+                overflow-x: auto !important; 
+                gap: 8px !important; 
+                padding-bottom: 6px !important; 
+                width: 100% !important;
+                -webkit-overflow-scrolling: touch;
             }
             .topic-btn { 
-                min-width: 150px; 
-                margin-bottom: 0; 
+                flex: 0 0 auto !important;
+                min-width: 140px !important;
+                padding: 8px 12px !important;
+                margin-bottom: 0 !important; 
+                font-size: 12px !important;
+                border-radius: 8px !important;
             }
             
-            .problems-container { flex-direction: column; }
+            /* Problems Bar on Mobile */
+            .problems-container { 
+                flex-direction: column !important; 
+                height: auto !important;
+                overflow: visible !important;
+            }
             .problems-list { 
-                width: 100%; 
-                height: auto; 
-                border-right: none; 
-                border-bottom: 1px solid var(--border-color);
-                display: flex; 
-                flex-direction: row; 
-                overflow-x: auto; 
-                gap: 10px; 
-                padding-bottom: 5px; 
+                width: 100% !important; 
+                height: auto !important; 
+                max-height: 140px !important;
+                border-right: none !important; 
+                border-bottom: 1px solid var(--border-color) !important;
+                display: flex !important; 
+                flex-direction: row !important; 
+                overflow-x: auto !important; 
+                gap: 8px !important; 
+                padding: 8px 12px !important; 
+                -webkit-overflow-scrolling: touch;
             }
-            .problem-btn { 
-                min-width: 150px; 
-                margin-bottom: 0; 
-                white-space: normal; 
-                text-align: left;
+            .problem-btn, .problem-item { 
+                flex: 0 0 auto !important;
+                min-width: 140px !important; 
+                padding: 8px 10px !important;
+                margin-bottom: 0 !important; 
+                white-space: normal !important; 
+                text-align: left !important;
+                border-radius: 8px !important;
+            }
+
+            /* Main Content & Headers */
+            .main-content {
+                width: 100% !important;
+                height: auto !important;
+            }
+            .header {
+                padding: 12px 15px !important;
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+            }
+            .header h3 {
+                font-size: 16px !important;
+            }
+            .problem-description {
+                padding: 12px 15px !important;
+                font-size: 12px !important;
             }
             
-            .editor-wrapper { flex-direction: column; }
-            .output-panel { width: 100%; height: 250px; }
-            .gui-preview { width: 100%; height: 250px; border-right: none; border-bottom: 1px solid #ccc; }
+            /* Editor Panel Stack on Mobile */
+            .editor-panel {
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .editor-wrapper { 
+                flex-direction: column !important; 
+                height: auto !important;
+                gap: 12px !important;
+                padding: 10px !important;
+            }
+
+            .gui-preview { 
+                width: 100% !important; 
+                height: auto !important; 
+                min-height: 250px !important;
+                border-right: none !important; 
+                border: 1px solid var(--border-color) !important;
+                border-radius: 8px !important;
+            }
+            .code-editor {
+                width: 100% !important;
+                height: 320px !important;
+                border-radius: 8px !important;
+            }
+            .CodeMirror {
+                height: 320px !important;
+                font-size: 13px !important;
+            }
+            .output-panel { 
+                width: 100% !important; 
+                height: 250px !important; 
+                border-radius: 8px !important;
+            }
+            .button-group {
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+                padding: 8px !important;
+            }
+            .btn-sm {
+                padding: 8px 12px !important;
+                font-size: 12px !important;
+                border-radius: 6px !important;
+                min-height: 38px !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 4px !important;
+            }
             
-            /* Comic / Hint Overlays */
-            .hint-comic-scene { flex-direction: column !important; align-items: center; justify-content: center; transform: none !important; margin-top: 50px; }
-            .hint-bubble-wrap { margin-bottom: 15px; width: 90%; max-width: 400px; }
-            .hint-bubble-wrap::after { display: none; }
-            .hint-character { width: 200px; }
+            /* Brief Card & Overlays */
+            .problem-brief-container {
+                padding: 15px 10px !important;
+            }
+            .problem-brief-card {
+                padding: 18px 12px !important;
+            }
+            .problem-brief-title {
+                font-size: 1.2rem !important;
+            }
+            .problem-brief-desc {
+                font-size: 0.88rem !important;
+            }
+
+            .hint-comic-overlay {
+                padding: 15px !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            .hint-comic-scene { 
+                flex-direction: column !important; 
+                align-items: center !important; 
+                justify-content: center !important; 
+                transform: none !important; 
+                margin-top: 0 !important;
+                max-height: 90vh !important;
+                overflow-y: auto !important;
+                width: 100% !important;
+            }
+            .hint-bubble-wrap { 
+                margin-bottom: 12px !important; 
+                width: 95% !important; 
+                max-width: 360px !important; 
+                padding: 16px !important;
+            }
+            .hint-bubble-wrap::after { display: none !important; }
+            .hint-character { 
+                width: 240px !important; 
+                max-width: 85vw !important;
+                height: auto !important;
+            }
         }
     </style>
 </head>
 <body>
 <div class="main">
-  <!-- Sticky Topbar -->
-  <div class="topbar" style="background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%); padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,0.2);z-index:100;">
-    <div style="display:flex;align-items:center;gap:0.75rem;">
-      <div style="background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#6A5AE0;flex-shrink:0;">VB</div>
-      <div>
-        <div style="font-size:0.92rem;font-weight:700;color:#fff;">
-          VB.NET Simulator <?= $is_teacher ? '<span style="background:#22c55e; color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:12px; margin-left:6px;"><i class="fas fa-key"></i> Teacher Answer Key Mode</span>' : '' ?>
-        </div>
-        <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);margin-top:0.05rem;"><i class="fas fa-graduation-cap" style="font-size:0.65rem"></i> <?= htmlspecialchars($course['course_name'] ?? 'Simulation') ?></div>
-      </div>
-    </div>
-    <div id="topbarLinks" style="display:flex;gap:0.5rem">
-      <?php if ($is_teacher): ?>
-        <a href="<?= $course_id ? '/capstone/pages/teacher/course.php?id=' . $course_id : '/capstone/pages/teacher/dashboard.php' ?>" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-arrow-left"></i> Back to Teacher Portal</a>
-      <?php else: ?>
-        <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-arrow-left"></i> Back to Course</a>
-      <?php endif; ?>
-      <a href="/capstone/pages/auth/logout.php" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;text-decoration:none;font-size:0.8rem;font-weight:600;padding:0.4rem 0.85rem;border-radius:8px;transition:background 0.2s;"><i class="fas fa-sign-out-alt"></i> Logout</a>
-    </div>
-  </div>
+
 
   <div class="content">
     <div class="simulator-container">
         <!-- Sidebar with Topics -->
         <div class="topics-sidebar">
+            <div id="topbarLinks" style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
+                <?php if ($is_teacher): ?>
+                    <a href="<?= $course_id ? '/capstone/pages/teacher/course.php?id=' . $course_id : '/capstone/pages/teacher/dashboard.php' ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
+                        <i class="fas fa-arrow-left"></i> Back to Teacher Portal
+                    </a>
+                <?php else: ?>
+                    <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
+                        <i class="fas fa-arrow-left"></i> Back to Course
+                    </a>
+                <?php endif; ?>
+            </div>
             <h6>Topics</h6>
             <div id="topicsContainer"></div>
         </div>
@@ -4247,7 +4393,6 @@ function safe_eval($code) {
                         </div>
                     </div>
 
-                    <!-- Actual Code Editor View -->
                     <div class="editor-wrapper" id="editorWrapper" style="display:none;">
                         <!-- GUI Preview Panel -->
                         <div class="gui-preview" id="guiPreview">
@@ -4280,8 +4425,6 @@ function safe_eval($code) {
                                 Ready to execute...
                             </div>
                             <div class="button-group">
-                                <button class="btn-sm" onclick="toggleDevMode()" id="devModeBtn" style="display:none; background:#5A5980; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🛠️ Dev Mode: OFF</button>
-                                <button class="btn-sm" onclick="resetCode()" id="resetBtn" style="display:none; background:#ef4444; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;">🔄 Reset</button>
                                 <?php if ($is_teacher): ?>
                                 <button class="btn-sm" onclick="loadSolutionIntoEditor()" style="background:#22c55e; color:white; border:none; padding:8px 12px; border-radius:4px; font-weight:bold; cursor:pointer;" title="Load the official correct answer"><i class="fas fa-key"></i> Right Answer</button>
                                 <?php endif; ?>
@@ -4724,6 +4867,9 @@ function safe_eval($code) {
             
             // Show the editor wrapper
             document.getElementById('editorWrapper').style.display = 'flex';
+            if (window.innerWidth <= 992) {
+                switchMobileTab('editor');
+            }
             
             // Refresh CodeMirror to fix rendering issues when initialized while hidden
             setTimeout(() => {
@@ -5378,7 +5524,8 @@ function safe_eval($code) {
         }
         
         function hideHintComic() {
-            document.getElementById('hintComicOverlay').classList.remove('active');
+            const overlay = document.getElementById('hintComicOverlay');
+            if (overlay) overlay.classList.remove('active');
         }
         
         function closeHintComic(event) {
@@ -5386,60 +5533,6 @@ function safe_eval($code) {
             if (event.target === document.getElementById('hintComicOverlay')) {
                 hideHintComic();
             }
-        }
-        
-        // ── Developer / Test Functions ──
-        function toggleDevMode() {
-            window.devMode = !window.devMode;
-            const btn = document.getElementById('devModeBtn');
-            if (window.devMode) {
-                btn.innerHTML = '🛠️ Dev Mode: ON';
-                btn.style.background = '#10b981'; // Green
-                showCustomAlert('Dev Mode Enabled. You can now copy/paste freely.');
-            } else {
-                btn.innerHTML = '🛠️ Dev Mode: OFF';
-                btn.style.background = '#5A5980'; // Default gray-purple
-                showCustomAlert('Dev Mode Disabled. Copy/paste is restricted again.');
-            }
-        }
-        
-        function resetCode() {
-            if (!currentProblem) {
-                showCustomAlert('Please select a problem first.');
-                return;
-            }
-            
-            // Optimistic Instant Reset
-            editor.setValue(currentProblem.starter_code);
-            editor.setOption("readOnly", false); // Unlock editor if it was in review mode
-            
-            // Clear the output panel
-            const outputContent = document.getElementById('outputContent');
-            if (outputContent) {
-                outputContent.innerHTML = 'Ready to execute...';
-            }
-            
-            // Delete from backend in the background
-            fetch('', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `action=reset_code&problem_id=${encodeURIComponent(currentProblem.id)}`
-            })
-            .then(r => r.json())
-            .then(data => {
-                // Remove from completion state
-                if (completedProblems[currentProblem.id]) {
-                    delete completedProblems[currentProblem.id];
-                    // Re-render UI to enforce locks
-                    refreshTopicsSidebar();
-                    if (currentTopic) {
-                        refreshProblemsList(currentTopic);
-                    }
-                }
-            })
-            .catch(err => {
-                console.error('Reset error:', err);
-            });
         }
         
         // Initialize on load

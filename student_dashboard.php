@@ -289,8 +289,8 @@ $myAchievements = getUserAchievements($conn, $student_id);
                         <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold mb-2">
                             <i class="fas fa-lock me-1"></i> Enrollment Locked
                         </span>
-                        <h5 class="fw-bold mb-1">Course Enrollment Limit Reached</h5>
-                        <p class="text-muted small m-0">You are already enrolled in a course. Multiple course enrollments are not allowed.</p>
+                        <h5 class="fw-bold mb-1">Course Enrollment Locked</h5>
+                        <p class="text-muted small m-0">You are already enrolled in a course. Enrolling in multiple courses is not allowed.</p>
                     </div>
                 <?php else: ?>
                     <form method="post" action="" class="d-flex align-items-center flex-column flex-md-row gap-3">

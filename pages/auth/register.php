@@ -317,7 +317,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <!-- Brand header -->
     <div class="brand-header">
-        <div class="vb-badge">VB</div>
+        <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge" style="object-fit: contain; background: transparent; box-shadow: none; border-radius: 16px;">
         <h2>VB Explorer</h2>
         <span>E-Learning Platform</span>
     </div>
