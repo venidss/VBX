@@ -229,6 +229,185 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         flex: 1;
     }
 
+    /* ── Common UI Components (Panels, Forms, Buttons, Alerts) ── */
+    .panel {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1.5px solid #E6E9FF;
+        box-shadow: 0 4px 20px rgba(106, 90, 224, 0.05);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+    .panel-header {
+        padding: 1.1rem 1.5rem;
+        border-bottom: 1.5px solid #E6E9FF;
+        background: #FAFAFF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .panel-header h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #14172B;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .panel-header h3 i {
+        color: #6A5AE0;
+    }
+    .panel-body {
+        padding: 1.5rem;
+    }
+
+    /* Forms */
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+    .form-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.45rem;
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.88rem;
+        color: #14172B;
+        background: #FAFAFF;
+        border: 1.5px solid #E6E9FF;
+        border-radius: 10px;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+    .form-control:focus {
+        background: #ffffff;
+        border-color: #6A5AE0;
+        box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
+    }
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.65rem 1.25rem;
+        background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+        color: #ffffff !important;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(106, 90, 224, 0.2);
+    }
+    .btn-primary:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1rem;
+        background: #F3F0FF;
+        color: #6A5AE0 !important;
+        border: 1.5px solid #E6E9FF;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+        background: #6A5AE0;
+        color: #ffffff !important;
+        border-color: #6A5AE0;
+    }
+
+    .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.55rem 1rem;
+        background: #FEE2E2;
+        color: #DC2626 !important;
+        border: 1.5px solid #FECACA;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .btn-danger:hover {
+        background: #DC2626;
+        color: #ffffff !important;
+        border-color: #DC2626;
+    }
+
+    .btn-sm {
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.78rem !important;
+        border-radius: 8px !important;
+    }
+
+    /* Flash Alerts */
+    .flash {
+        padding: 0.85rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .flash.success {
+        background: #F0FDF4;
+        border: 1.5px solid #BBF7D0;
+        color: #16A34A;
+    }
+    .flash.error {
+        background: #FEF2F2;
+        border: 1.5px solid #FECACA;
+        color: #DC2626;
+    }
+
+    /* Empty States */
+    .empty-state {
+        padding: 2.5rem 1rem;
+        text-align: center;
+        color: #9CA3AF;
+    }
+    .empty-state i {
+        font-size: 2.2rem;
+        color: #CBD5E1;
+        margin-bottom: 0.6rem;
+        display: block;
+    }
+    .empty-state p {
+        font-size: 0.9rem;
+        color: #6B7280;
+        margin: 0;
+    }
+
     /* Mobile Header Button & Header */
     .mobile-topbar-header {
         display: none;
