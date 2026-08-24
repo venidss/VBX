@@ -2,7 +2,7 @@
 session_start();
 // Redirect to dashboard if already logged in
 if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
-    header("Location: /capstone/views/dashboard.php");
+    header("Location: /capstone/dashboard.php");
     exit();
 }
 ?>
