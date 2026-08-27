@@ -8,14 +8,23 @@ $messageType = "success";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $fullname = trim($_POST['fullname']);
     $student_number = trim($_POST['student_number']);
+    $email = trim($_POST['email']);
     $username = trim($_POST['username']);
     $password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'] ?? '';
     $grade_section = $_POST['grade_section'];
 
-    if (empty($fullname) || empty($student_number) || empty($username) || empty($password) || empty($grade_section)) {
+    if (empty($fullname) || empty($student_number) || empty($email) || empty($username) || empty($password) || empty($confirm_password) || empty($grade_section)) {
         $message = "All fields are required.";
         $messageType = "error";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $message = "Invalid email format.";
+        $messageType = "error";
+    } elseif ($password !== $confirm_password) {
+        $message = "Passwords do not match.";
+        $messageType = "error";
     } else {
+        // Check if username is taken
         $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
         $stmt->bind_param("s", $username);
         $stmt->execute();
@@ -23,19 +32,45 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if ($stmt->num_rows > 0) {
             $message = "Username already taken. Please choose another.";
             $messageType = "error";
+            $stmt->close();
         } else {
-            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, student_number, grade_section) VALUES (?, ?, 'student', ?, ?, ?)");
-            $stmt->bind_param("sssss", $username, $hashed_password, $fullname, $student_number, $grade_section);
-            if ($stmt->execute()) {
-                $message = "Account created successfully! <a href='login.php'>Login here</a>";
-                $messageType = "success";
-            } else {
-                $message = "Error: " . $stmt->error;
+            $stmt->close();
+            // Check if email is registered
+            $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+            $stmt->bind_param("s", $email);
+            $stmt->execute();
+            $stmt->store_result();
+            if ($stmt->num_rows > 0) {
+                $message = "Email already registered. Please login or use another email.";
                 $messageType = "error";
+                $stmt->close();
+            } else {
+                $stmt->close();
+                
+                // Generate 6-digit verification code
+                $code = strval(rand(100000, 999999));
+                
+                $_SESSION['pending_register'] = [
+                    'fullname' => $fullname,
+                    'student_number' => $student_number,
+                    'email' => $email,
+                    'username' => $username,
+                    'password' => $password,
+                    'grade_section' => $grade_section
+                ];
+                $_SESSION['verification_code'] = $code;
+                $_SESSION['verification_expires'] = time() + 600; // 10 minutes
+                
+                require_once __DIR__ . '/../../lib/email_helper.php';
+                if (send_verification_email($email, $code)) {
+                    header("Location: verify.php");
+                    exit();
+                } else {
+                    $message = "Failed to send verification email. Please check your configuration.";
+                    $messageType = "error";
+                }
             }
         }
-        $stmt->close();
         $conn->close();
     }
 }
@@ -354,6 +389,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             </div>
 
+            <!-- Email Address -->
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-envelope"></i> Email Address</div>
+                <div class="input-wrap">
+                    <input type="email" name="email" id="email" placeholder="Enter your email address" required
+                        autocomplete="email">
+                </div>
+            </div>
+
             <!-- Username -->
             <div class="field-group">
                 <div class="field-label"><i class="fas fa-at"></i> Username</div>
@@ -374,6 +418,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </button>
                 </div>
                 <div class="field-hint">Password must be at least 8 characters long</div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-shield-alt"></i> Confirm Password</div>
+                <div class="input-wrap">
+                    <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm your password" required
+                        minlength="8" autocomplete="new-password">
+                    <button type="button" class="toggle-pw" id="toggleConfirmPassword" aria-label="Toggle confirm password">
+                        <i class="fas fa-eye" id="toggleConfirmIcon"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Section -->
@@ -423,7 +479,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         });
 
-        // Basic client-side validation
+        // Toggle confirm password visibility
+        document.getElementById('toggleConfirmPassword').addEventListener('click', function () {
+            const input = document.getElementById('confirm_password');
+            const icon = document.getElementById('toggleConfirmIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Client-side validation
         document.getElementById('registerForm').addEventListener('submit', function (e) {
             const fields = this.querySelectorAll('[required]');
             let valid = true;
@@ -435,6 +504,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     f.style.borderColor = '';
                 }
             });
+
+            // Match passwords check
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirm_password');
+            if (password.value !== confirmPassword.value) {
+                password.style.borderColor = '#ef4444';
+                confirmPassword.style.borderColor = '#ef4444';
+                alert('Passwords do not match.');
+                valid = false;
+            }
+
             if (!valid) e.preventDefault();
         });
     </script>

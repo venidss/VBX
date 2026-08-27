@@ -269,6 +269,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         <?php endif; ?>
 
+        <?php 
+        if (isset($_SESSION['register_success'])) {
+            echo '<div style="background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; border-radius:10px; padding:0.75rem 1rem; font-size:0.875rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.5rem;"><i class="fas fa-check-circle"></i><span>' . htmlspecialchars($_SESSION['register_success']) . '</span></div>';
+            unset($_SESSION['register_success']);
+        }
+        ?>
+
         <form method="POST" action="" id="loginForm">
             <!-- Username -->
             <div class="field-group">
