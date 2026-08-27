@@ -34,6 +34,17 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
         UNIQUE KEY idx_student_problem (student_id, problem_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     $conn->query($createSql);
+
+    // Ensure attempts table exists for active focus-loss counts
+    $createAttemptsSql = "CREATE TABLE IF NOT EXISTS vbnet_simulation_attempts (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        student_id INT NOT NULL,
+        problem_id VARCHAR(50) NOT NULL,
+        tab_switches INT DEFAULT 0,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY idx_student_problem_attempt (student_id, problem_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+    $conn->query($createAttemptsSql);
     
     // Quick migration: only add columns if they don't already exist
     $colCheck = $conn->query("SHOW COLUMNS FROM vbnet_simulations LIKE 'problem_id'");
@@ -71,6 +82,18 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
         $res = $compQ->get_result();
         while($row = $res->fetch_assoc()) {
             $completedProblems[$row['problem_id']] = $row['code'];
+        }
+    }
+
+    // Fetch in-progress simulation attempts
+    $simulationAttempts = [];
+    $attQ = $conn->prepare("SELECT problem_id, tab_switches FROM vbnet_simulation_attempts WHERE student_id = ?");
+    if ($attQ) {
+        $attQ->bind_param("i", $student_id);
+        $attQ->execute();
+        $res = $attQ->get_result();
+        while($row = $res->fetch_assoc()) {
+            $simulationAttempts[$row['problem_id']] = (int)$row['tab_switches'];
         }
     }
 }
@@ -1895,6 +1918,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $ins->bind_param('issi', $student_id, $problem_id, $code, $tab_switches);
                     $ok = $ins->execute();
                     $ins->close();
+                    
+                    // Delete temporary active attempt record
+                    $delAtt = $conn->prepare('DELETE FROM vbnet_simulation_attempts WHERE student_id = ? AND problem_id = ?');
+                    if ($delAtt) {
+                        $delAtt->bind_param('is', $student_id, $problem_id);
+                        $delAtt->execute();
+                        $delAtt->close();
+                    }
+                    
                     echo json_encode(['ok' => $ok]);
                     exit;
                 }
@@ -1968,6 +2000,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $del->bind_param('is', $student_id, $problem_id);
                     $ok = $del->execute();
                     $del->close();
+                    
+                    // Also delete temporary active attempt record
+                    $delAtt = $conn->prepare('DELETE FROM vbnet_simulation_attempts WHERE student_id = ? AND problem_id = ?');
+                    if ($delAtt) {
+                        $delAtt->bind_param('is', $student_id, $problem_id);
+                        $delAtt->execute();
+                        $delAtt->close();
+                    }
+                    
                     echo json_encode(['ok' => $ok]);
                     exit;
                 }
@@ -1976,6 +2017,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             exit;
         } catch (Exception $e) {
             echo json_encode(['ok' => false, 'message' => 'Reset failed: ' . $e->getMessage()]);
+            exit;
+        }
+    } elseif ($action === 'update_attempt') {
+        $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
+        $tab_switches = isset($_POST['tab_switches']) ? (int) $_POST['tab_switches'] : 0;
+        header('Content-Type: application/json');
+        
+        if ($problem_id === '') {
+            echo json_encode(['ok' => false, 'message' => 'Missing problem_id']);
+            exit;
+        }
+        
+        try {
+            if (isset($conn)) {
+                $stmt = $conn->prepare("INSERT INTO vbnet_simulation_attempts (student_id, problem_id, tab_switches) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tab_switches = VALUES(tab_switches)");
+                if ($stmt) {
+                    $stmt->bind_param("isi", $student_id, $problem_id, $tab_switches);
+                    $ok = $stmt->execute();
+                    $stmt->close();
+                    echo json_encode(['ok' => $ok]);
+                    exit;
+                }
+            }
+            echo json_encode(['ok' => false, 'message' => 'Database unavailable']);
+            exit;
+        } catch (Exception $e) {
+            echo json_encode(['ok' => false, 'message' => $e->getMessage()]);
             exit;
         }
     }
@@ -2067,6 +2135,17 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
             ];
         }
         
+        // Also check if they are trying to cheat by hardcoding the output
+        $bypassCheck = checkHardcodedBypass($code, $problem);
+        if (!$bypassCheck['success']) {
+            return [
+                'success' => false,
+                'output' => '',
+                'expected' => $expectedOutput,
+                'message' => $bypassCheck['message']
+            ];
+        }
+        
         // ── Step 2: Execute the code through the simulation engine ──
         // This catches syntax errors, undeclared variables, type mismatches, etc.
         $code = appendGuiEventSimulationIfMissing($code, $problemId);
@@ -2090,6 +2169,64 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
         // based on the problem description, expected behavior, and validation rules.
         // This replaces rigid output-matching which fails on edge cases.
         $aiGrade = gradeWithGemini($problem, $code, $cleanOutput);
+        
+        // Check if the AI returned a failure message indicating the API is down, offline, or unconfigured.
+        $isAiError = (!$aiGrade['success'] && (
+            strpos($aiGrade['message'], 'unconfigured') !== false ||
+            strpos($aiGrade['message'], 'failed') !== false ||
+            strpos($aiGrade['message'], 'unavailable') !== false ||
+            strpos($aiGrade['message'], 'invalid') !== false ||
+            strpos($aiGrade['message'], 'contact your teacher') !== false
+        ));
+        
+        if ($isAiError) {
+            // Run local checker fallback (Same as the original checker before AI was added)
+            $isGuiProblem = (stripos($expectedOutput, 'Label:') === 0);
+            
+            // Normalize outputs for comparison
+            $normalizedActual = normalizeOutputForComparison($cleanOutput);
+            $normalizedExpected = normalizeOutputForComparison($expectedOutput);
+            
+            if ($isGuiProblem) {
+                // GUI problems: extract "Label: xxx" from output
+                $labelOutput = '';
+                foreach (explode("\n", $cleanOutput) as $line) {
+                    $line = trim($line);
+                    if (stripos($line, 'Label:') === 0) {
+                        $labelOutput = $line;
+                    }
+                }
+                $normalizedActual = normalizeOutputForComparison($labelOutput);
+                
+                if ($normalizedActual !== $normalizedExpected) {
+                    return [
+                        'success' => false,
+                        'output' => $cleanOutput,
+                        'expected' => $expectedOutput,
+                        'message' => "✗ Output mismatch! Your label shows \"" . trim($labelOutput) . "\" but expected \"" . trim($expectedOutput) . "\". Check your logic and try again! (AI Offline Fallback)"
+                    ];
+                }
+            } else {
+                // Console problems: compare output directly
+                if ($normalizedActual !== $normalizedExpected) {
+                    return [
+                        'success' => false,
+                        'output' => $cleanOutput,
+                        'expected' => $expectedOutput,
+                        'message' => "✗ Almost there! Your code output doesn't match what's expected. Compare your output carefully and try again! (AI Offline Fallback)"
+                    ];
+                }
+            }
+            
+            // Everything passed!
+            return [
+                'success' => true,
+                'output' => $output,
+                'expected' => $expectedOutput,
+                'message' => '✓ Correct! Your code produces the right output! (AI Offline Fallback)'
+            ];
+        }
+        
         if (!$aiGrade['success']) {
             // Show the student's output and expected output for context
             return [
@@ -2115,6 +2252,46 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
             'message' => '⚠ ' . $e->getMessage()
         ];
     }
+}
+
+/**
+ * Detects if a student has hardcoded the expected result value inside the code
+ * to cheat/bypass the actual calculations or logic (e.g. loops or math).
+ */
+function checkHardcodedBypass($code, $problem) {
+    $problemId = $problem['id'] ?? '';
+    
+    // Define expected static output values for math, calculation, and loop problems
+    $mathProblems = [
+        'loop2' => '15',
+        'gui3'  => '30',
+        'gui8'  => '50',
+        'gui9'  => '100',
+    ];
+    
+    if (isset($mathProblems[$problemId])) {
+        $val = $mathProblems[$problemId];
+        
+        // Match things like Console.WriteLine(15), Console.WriteLine("15"), 
+        // lblResult.Text = 30, lblResult.Text = "30", result = 30, sum = 15, etc.
+        $patterns = [
+            '/\bConsole\.WriteLine\s*\(\s*["\']?' . $val . '["\']?\s*\)/i',
+            '/[\.\w]+\.Text\s*=\s*["\']?' . $val . '["\']?/i',
+            '/\b(result|interest|area|sum)\s*=\s*["\']?' . $val . '["\']?/i',
+            '/\bDim\s+(result|interest|area|sum)\b.*?=\s*["\']?' . $val . '["\']?/i'
+        ];
+        
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $code)) {
+                return [
+                    'success' => false,
+                    'message' => '✗ Cheating detected: Please use variables and calculations instead of hardcoding the expected output value "' . $val . '" directly!'
+                ];
+            }
+        }
+    }
+    
+    return ['success' => true];
 }
 
 /**
@@ -4599,6 +4776,7 @@ function safe_eval($code) {
             </div>
             <pre id="studentCodeContent" style="flex: 1; overflow-y: auto; background: #0f0f1e; color: #00ff66; padding: 15px; border-radius: 6px; border: 1px solid #3f3f5a; font-family: 'Consolas', monospace; font-size: 13px; margin: 0; white-space: pre-wrap; word-break: break-all;"></pre>
         </div>
+    </div>
     <!-- Custom Alert Modal -->
     <div class="modal-overlay" id="customAlertOverlay" style="z-index: 3000;">
         <div class="success-modal" style="max-width: 400px;">
@@ -4614,6 +4792,7 @@ function safe_eval($code) {
     <script>
         const topics = <?php echo json_encode($topics); ?>;
         const completedProblems = <?php echo json_encode($completedProblems ?? []); ?>;
+        const simulationAttempts = <?php echo json_encode($simulationAttempts ?? []); ?>;
         const isTeacher = <?php echo $is_teacher ? 'true' : 'false'; ?>;
         let editor;
         let currentTopic = null;
@@ -4682,9 +4861,14 @@ function safe_eval($code) {
         
         // ── Tab Switch / Focus Loss Anti-Cheat ──
         let lastFocusLossTime = 0;
+        let isUnloading = false;
+        
+        window.addEventListener('beforeunload', function() {
+            isUnloading = true;
+        });
         
         function recordFocusLoss() {
-            if (!currentProblem || !isCodingLocked || isTeacher) return;
+            if (!currentProblem || !isCodingLocked || isTeacher || isUnloading) return;
             
             const now = Date.now();
             // Prevent double-trigger within 1.5 seconds (cooldown)
@@ -4693,6 +4877,16 @@ function safe_eval($code) {
             
             tabSwitchCount++;
             sessionStorage.setItem('sim_tabSwitches', tabSwitchCount);
+            
+            // Sync attempt tab switches with database in real-time
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=update_attempt&problem_id=${encodeURIComponent(currentProblem.id)}&tab_switches=${tabSwitchCount}`
+            });
+            
+            // Keep local simulationAttempts in sync
+            simulationAttempts[currentProblem.id] = tabSwitchCount;
             
             const timerTxtEl = document.getElementById('timerText');
             if (timerTxtEl) timerTxtEl.textContent = tabSwitchCount;
@@ -4739,6 +4933,9 @@ function safe_eval($code) {
         }
         function closeCustomAlert() {
             document.getElementById('customAlertOverlay').classList.remove('active');
+            if (typeof editor !== 'undefined' && editor) {
+                editor.focus();
+            }
         }
 
         // Teacher Submissions Modal Control and Fetching
@@ -4980,14 +5177,16 @@ function safe_eval($code) {
         }
         
         // Select problem
-        function selectProblem(topicKey, problemId) {
+        function selectProblem(topicKey, problemId, isRestoring = false) {
             if (isCodingLocked) return;
             
-            // Reset tab switches count for the new problem
-            tabSwitchCount = 0;
-            sessionStorage.setItem('sim_tabSwitches', 0);
-            const timerText = document.getElementById('timerText');
-            if (timerText) timerText.textContent = '0';
+            // Reset tab switches count for the new problem (only if not restoring session)
+            if (!isRestoring) {
+                tabSwitchCount = simulationAttempts[problemId] || 0;
+                sessionStorage.setItem('sim_tabSwitches', tabSwitchCount);
+                const timerText = document.getElementById('timerText');
+                if (timerText) timerText.textContent = tabSwitchCount;
+            }
             
             const topic = topics[topicKey];
             const problem = topic.problems.find(p => p.id === problemId);
@@ -5882,7 +6081,7 @@ function safe_eval($code) {
                     
                     // Select topic and problem to recreate the state
                     selectTopic(activeTopicKey);
-                    selectProblem(activeTopicKey, activeProblemId);
+                    selectProblem(activeTopicKey, activeProblemId, true);
                     
                     // Alert the user that they can't escape
                     showCustomAlert('You reloaded the page during an active simulation. You have been placed back into the problem where you left off.');
