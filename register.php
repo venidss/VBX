@@ -1,4 +1,4 @@
 <?php
-header("Location: /capstone/pages/auth/register.php");
+header("Location: pages/auth/register.php");
 exit();
 

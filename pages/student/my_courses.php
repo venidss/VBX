@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 
@@ -788,7 +788,7 @@ while ($lr = $lrResult->fetch_assoc())
         <h1>My Section</h1>
         <p>Your section and enrolled courses.</p>
       </div>
-      <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
       <!-- Top Row: Course Enrollment & Section Enrollment (2 Columns) -->
@@ -956,7 +956,7 @@ while ($lr = $lrResult->fetch_assoc())
                     </div>
                   </div>
                   <div class="cbc-right">
-                    <a href="/capstone/pages/student/course_view.php?id=<?= $c['id'] ?>" class="cbc-btn-enter">
+                    <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $c['id'] ?>" class="cbc-btn-enter">
                       Enter Classroom <i class="fas fa-arrow-right"></i>
                     </a>
                     <?php if (in_array($c['id'], $pendingLeave)): ?>
@@ -1056,7 +1056,7 @@ while ($lr = $lrResult->fetch_assoc())
       fd.append('course_id', _leaveCourseId);
       fd.append('reason', reason);
 
-      fetch('/capstone/handlers/submit_leave_request.php', { method: 'POST', body: fd })
+      fetch('<?= BASE_URL ?>handlers/submit_leave_request.php', { method: 'POST', body: fd })
         .then(r => r.json())
         .then(data => {
           if (data.success) {
@@ -1099,7 +1099,7 @@ while ($lr = $lrResult->fetch_assoc())
       const fd = new FormData();
       fd.append('course_code', code);
 
-      fetch('/capstone/handlers/enroll_course.php', {
+      fetch('<?= BASE_URL ?>handlers/enroll_course.php', {
         method: 'POST',
         body: fd,
         headers: { 'X-Requested-With': 'XMLHttpRequest' }

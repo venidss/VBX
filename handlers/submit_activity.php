@@ -3,20 +3,20 @@ include __DIR__ . '/../config/db.php';
 session_start();
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header('Location: /capstone/pages/auth/login.php'); exit();
+    header('Location: ' . BASE_URL . 'pages/auth/login.php'); exit();
 }
 
 $student_id  = $_SESSION['user_id'];
 $activity_id = intval($_GET['activity_id'] ?? 0);
 
-if (!$activity_id) { header('Location: /capstone/pages/student/dashboard.php'); exit(); }
+if (!$activity_id) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
 
 // Fetch activity + course info
 $stmt = $conn->prepare("SELECT a.*, c.course_name, c.id AS course_id FROM activities a JOIN courses c ON a.course_id=c.id WHERE a.id=?");
 $stmt->bind_param("i",$activity_id); $stmt->execute();
 $activity = $stmt->get_result()->fetch_assoc();
 
-if (!$activity) { header('Location: /capstone/pages/student/dashboard.php'); exit(); }
+if (!$activity) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
 
 $course_id   = $activity['course_id'];
 $course_name = $activity['course_name'];
@@ -24,7 +24,7 @@ $course_name = $activity['course_name'];
 // Check enrollment
 $e = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
 $e->bind_param("ii",$student_id,$course_id); $e->execute();
-if ($e->get_result()->num_rows === 0) { header('Location: /capstone/pages/student/dashboard.php'); exit(); }
+if ($e->get_result()->num_rows === 0) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
 
 // Existing submission
 $ss = $conn->prepare("SELECT * FROM activity_submissions WHERE activity_id=? AND student_id=?");
@@ -118,13 +118,13 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
 <!-- Topbar -->
 <div class="topbar">
   <div class="tb-left">
-    <img src="/capstone/assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
+    <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
     <div>
       <div class="tb-title"><?= htmlspecialchars($activity['title']) ?></div>
       <div class="tb-course"><i class="fas fa-graduation-cap" style="font-size:.65rem"></i> <?= htmlspecialchars($course_name) ?></div>
     </div>
   </div>
-  <a href="/capstone/pages/student/activities.php?course_id=<?= $course_id ?>" class="tb-btn">
+  <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="tb-btn">
     <i class="fas fa-arrow-left"></i> Back to Activities
   </a>
 </div>
@@ -207,14 +207,14 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
         </div>
       </div>
       <?php endif; ?>
-      <a href="/capstone/pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
+      <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
         <i class="fas fa-arrow-left"></i> Back to Activities
       </a>
     </div>
 
     <?php else: ?>
     <!-- ACTIVE: editable form -->
-    <form action="/capstone/handlers/handle_activity_submission.php" method="POST" enctype="multipart/form-data">
+    <form action="<?= BASE_URL ?>handlers/handle_activity_submission.php" method="POST" enctype="multipart/form-data">
       <input type="hidden" name="activity_id" value="<?= htmlspecialchars($activity_id) ?>">
 
       <div class="form-section">
@@ -245,7 +245,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
             <i class="fas fa-<?= $submission ? 'sync' : 'paper-plane' ?>"></i>
             <?= $submission ? 'Update Submission' : 'Submit Activity' ?>
           </button>
-          <a href="/capstone/pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
+          <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
             <i class="fas fa-times"></i> Cancel
           </a>
         </div>

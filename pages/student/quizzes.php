@@ -3,17 +3,17 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php"); exit();
+    header("Location: " . BASE_URL . "pages/auth/login.php"); exit();
 }
 
 $student_id = $_SESSION['user_id'];
 $course_id  = $_GET['course_id'] ?? null;
-if (!$course_id) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+if (!$course_id) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 
 // Enrollment check
 $stmt = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
 $stmt->bind_param("ii",$student_id,$course_id); $stmt->execute();
-if ($stmt->get_result()->num_rows === 0) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+if ($stmt->get_result()->num_rows === 0) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 
 // Course info
 $cs = $conn->prepare("SELECT course_name FROM courses WHERE id=?");
@@ -112,7 +112,7 @@ html,body{height:100%}
       <h1>Quizzes</h1>
       <p><?= htmlspecialchars($course['course_name']) ?></p>
     </div>
-    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
   <div class="content">
 
@@ -122,7 +122,7 @@ html,body{height:100%}
         <h1><i class="fas fa-question-circle" style="margin-right:.4rem"></i>Quizzes</h1>
         <p><?= htmlspecialchars($course['course_name']) ?> &mdash; <?= $quizzes->num_rows ?> quiz<?= $quizzes->num_rows !== 1 ? 'zes' : '' ?></p>
       </div>
-      <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="qz-back"><i class="fas fa-arrow-left"></i> Back to Course</a>
+      <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="qz-back"><i class="fas fa-arrow-left"></i> Back to Course</a>
     </div>
 
     <!-- Quiz completed flash -->
@@ -184,7 +184,7 @@ html,body{height:100%}
 
       <?php else: ?>
       <!-- Quiz form -->
-      <form method="POST" action="/capstone/handlers/submit_quiz.php" class="qc-form">
+      <form method="POST" action="<?= BASE_URL ?>handlers/submit_quiz.php" class="qc-form">
         <input type="hidden" name="quiz_id" value="<?= $quiz['id'] ?>">
         <?php
         $qsmt = $conn->prepare("SELECT * FROM quiz_questions WHERE quiz_id=?");

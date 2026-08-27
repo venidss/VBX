@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
             $_SESSION['fullname'] = $user['fullname'];
-            header("Location: /capstone/views/dashboard.php");
+            header("Location: ../../dashboard.php");
             exit();
         } else {
             $error = "Invalid username or password";
@@ -309,7 +309,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <hr class="card-divider">
 
         <div class="register-row">
-            Don't have an account? <a href="/capstone/pages/auth/register.php">Register now</a>
+            Don't have an account? <a href="register.php">Register now</a>
         </div>
     </div>
 

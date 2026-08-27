@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -248,7 +248,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
             <h1>My Profile</h1>
             <p>Manage your account settings & personal information</p>
         </div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout" style="background:#EF4444;color:#fff;padding:.4rem .9rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout" style="background:#EF4444;color:#fff;padding:.4rem .9rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
 
     <div class="content">

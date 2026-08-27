@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['student','teacher'])) {
-    header("Location: /capstone/pages/auth/login.php"); exit();
+    header("Location: " . BASE_URL . "pages/auth/login.php"); exit();
 }
 
 $lecture_id = $_GET['id'] ?? null;
@@ -11,7 +11,7 @@ $role       = $_SESSION['role'];
 $user_id    = $_SESSION['user_id'];
 
 if (!$lecture_id) {
-    header("Location: " . ($role==='teacher' ? '/capstone/pages/teacher/dashboard.php' : '/capstone/pages/student/dashboard.php'));
+    header("Location: " . ($role==='teacher' ? BASE_URL . 'pages/teacher/dashboard.php' : BASE_URL . 'pages/student/dashboard.php'));
     exit();
 }
 
@@ -19,7 +19,7 @@ if (!$lecture_id) {
 $stmt = $conn->prepare("SELECT l.*, c.course_name, c.id as cid, c.teacher_id FROM lectures l JOIN courses c ON l.course_id=c.id WHERE l.id=?");
 $stmt->bind_param("i",$lecture_id); $stmt->execute();
 $result = $stmt->get_result();
-if ($result->num_rows === 0) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+if ($result->num_rows === 0) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 $lecture   = $result->fetch_assoc();
 $course_id = $lecture['cid'];
 
@@ -27,9 +27,9 @@ $course_id = $lecture['cid'];
 if ($role === 'student') {
     $e = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
     $e->bind_param("ii",$user_id,$course_id); $e->execute();
-    if ($e->get_result()->num_rows === 0) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+    if ($e->get_result()->num_rows === 0) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 } elseif ($role === 'teacher' && $lecture['teacher_id'] != $user_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php"); exit();
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php"); exit();
 }
 
 // File detection
@@ -40,7 +40,7 @@ if (!empty($lecture['content'])) {
         if (file_exists($abs)) {
             $is_file  = true;
             $file_ext = strtolower(pathinfo($lecture['content'], PATHINFO_EXTENSION));
-            $web_path = '/capstone/' . ltrim(str_replace('./','', $lecture['content']), '/');
+            $web_path = BASE_URL . ltrim(str_replace('./','', $lecture['content']), '/');
         }
     }
 }
@@ -136,7 +136,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
 <!-- Topbar -->
 <div class="topbar">
   <div class="tb-left">
-    <img src="/capstone/assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
+    <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
     <div>
       <div class="tb-title"><?= htmlspecialchars($lecture['title']) ?></div>
       <div class="tb-course"><i class="fas fa-graduation-cap" style="font-size:.65rem"></i> <?= htmlspecialchars($lecture['course_name']) ?></div>
@@ -144,11 +144,11 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
   </div>
   <div class="tb-right">
     <?php if ($role === 'student'): ?>
-    <a href="/capstone/pages/student/lectures.php?course_id=<?= $course_id ?>" class="tb-btn">
+    <a href="<?= BASE_URL ?>pages/student/lectures.php?course_id=<?= $course_id ?>" class="tb-btn">
       <i class="fas fa-arrow-left"></i> Back
     </a>
     <?php else: ?>
-    <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="tb-btn">
+    <a href="<?= BASE_URL ?>pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="tb-btn">
       <i class="fas fa-arrow-left"></i> Back
     </a>
     <?php endif; ?>

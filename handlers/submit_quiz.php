@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -28,7 +28,7 @@ $check_stmt->bind_param("ii", $student_id, $quiz_id);
 $check_stmt->execute();
 if ($check_stmt->get_result()->num_rows > 0) {
     // Already attempted – send back to quiz page
-    header("Location: /capstone/pages/student/quizzes.php?course_id={$course_id}&error=already_attempted");
+    header("Location: " . BASE_URL . "pages/student/quizzes.php?course_id={$course_id}&error=already_attempted");
     exit();
 }
 $check_stmt->close();
@@ -135,6 +135,6 @@ if ($attempt_id && !empty($answered_questions)) {
 }
 
 // Redirect back to quiz list
-header("Location: /capstone/pages/student/quizzes.php?course_id={$course_id}&quiz_done=1");
+header("Location: " . BASE_URL . "pages/student/quizzes.php?course_id={$course_id}&quiz_done=1");
 exit();
 ?>

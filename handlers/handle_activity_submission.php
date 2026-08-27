@@ -4,7 +4,7 @@ session_start();
 
 // Check if user is logged in and is a student
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header('Location: /capstone/pages/auth/login.php');
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
 
@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // BLOCK update if already graded
         if ($submission['status'] === 'graded') {
-            header("Location: /capstone/handlers/submit_activity.php?activity_id=" . $activity_id . "&locked=1");
+            header("Location: " . BASE_URL . "handlers/submit_activity.php?activity_id=" . $activity_id . "&locked=1");
             exit();
         }
 
@@ -67,12 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $course = $course_result->fetch_assoc();
         $course_id = $course['course_id'];
         
-        header("Location: /capstone/pages/student/course_view.php?id=" . $course_id . "&message=Submission successful!");
+        header("Location: " . BASE_URL . "pages/student/course_view.php?id=" . $course_id . "&message=Submission successful!");
     } else {
-        header("Location: /capstone/handlers/submit_activity.php?activity_id=" . $activity_id . "&error=1");
+        header("Location: " . BASE_URL . "handlers/submit_activity.php?activity_id=" . $activity_id . "&error=1");
     }
     exit();
 }
 
-header("Location: /capstone/pages/student/course_view.php");
+header("Location: " . BASE_URL . "pages/student/course_view.php");
 exit();

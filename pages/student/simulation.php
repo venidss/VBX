@@ -233,14 +233,14 @@ if (!$videoUrl && $course_param) {
 <body>
     <nav class="navbar navbar-expand-lg fixed-top">
         <div class="container">
-            <a class="navbar-brand" href="/capstone/pages/student/dashboard.php">
+            <a class="navbar-brand" href="<?= BASE_URL ?>pages/student/dashboard.php">
                 <i class="fas fa-graduation-cap"></i> VB EXPLORER Student Portal
             </a>
             <div class="ms-auto d-flex gap-2">
-                <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="btn btn-light">
+                <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="btn btn-light">
                     <i class="fas fa-arrow-left"></i> Back to Course
                 </a>
-                <a href="/capstone/pages/auth/logout.php" class="btn btn-light">
+                <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn btn-light">
                     <i class="fas fa-sign-out-alt"></i> Logout
                 </a>
             </div>

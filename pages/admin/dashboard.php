@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 

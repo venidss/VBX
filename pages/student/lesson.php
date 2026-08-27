@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -56,7 +56,7 @@ $unlocked_ids = array_unique($unlocked_ids);
 
 // Guard: if student tries to access a locked section, redirect to first
 if (!in_array($current_section_id, $unlocked_ids)) {
-    header("Location: /capstone/pages/student/lesson.php?lesson=$lesson_number&section=" . $all_sections[0]['section_number']);
+    header("Location: " . BASE_URL . "pages/student/lesson.php?lesson=$lesson_number&section=" . $all_sections[0]['section_number']);
     exit();
 }
 
@@ -812,7 +812,7 @@ foreach ($all_sections as $s) {
                     }
                     ?>
                     <?php if ($is_unlocked): ?>
-                        <a href="/capstone/pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>"
+                        <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>"
                             class="sec-item <?= $is_active ? 'active' : 'unlocked' ?>">
                             <div class="sec-icon <?= $is_active ? 'si-active' : ($qdone ? 'si-done' : 'si-open') ?>">
                                 <?php if ($qdone && !$is_active): ?>
@@ -860,11 +860,11 @@ foreach ($all_sections as $s) {
                     </h1>
                 </div>
                 <div style="display:flex;gap:8px">
-                    <a href="/capstone/pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
                         class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-arrow-left me-1"></i>Chapters
                     </a>
-                    <a href="/capstone/pages/auth/logout.php" class="btn btn-sm btn-outline-danger">
+                    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn btn-sm btn-outline-danger">
                         <i class="fas fa-sign-out-alt"></i>
                     </a>
                 </div>
@@ -927,7 +927,7 @@ foreach ($all_sections as $s) {
                                     <?= round($prev_attempt['score'] / $prev_attempt['total_questions'] * 100) ?>%)
                                 </div>
                                 <?php if ($next_section): ?>
-                                    <a href="/capstone/pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
                                         class="btn-next-sec" style="display:inline-flex">
                                         <i class="fas fa-arrow-right"></i> Continue to
                                         <?= htmlspecialchars($next_section['title']) ?>
@@ -939,7 +939,7 @@ foreach ($all_sections as $s) {
                                         <p class="text-muted">You have completed all sections of Lesson
                                             <?= $lesson_number ?>.
                                         </p>
-                                        <a href="/capstone/pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
                                             class="btn-next-sec" style="display:inline-flex">
                                             <i class="fas fa-book-open"></i> Back to Chapters
                                         </a>
@@ -996,13 +996,13 @@ foreach ($all_sections as $s) {
 
                                 <!-- Next section button (shown on pass) -->
                                 <?php if ($next_section): ?>
-                                    <a href="/capstone/pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
                                         class="btn-next-sec" id="nextBtn">
                                         <i class="fas fa-arrow-right"></i> Continue to
                                         <?= htmlspecialchars($next_section['title']) ?>
                                     </a>
                                 <?php else: ?>
-                                    <a href="/capstone/pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
                                         class="btn-next-sec" id="nextBtn">
                                         <i class="fas fa-trophy"></i> Lesson Complete — Back to Chapters
                                     </a>
@@ -1023,7 +1023,7 @@ foreach ($all_sections as $s) {
                     <?php if ($next_section && in_array((int) $next_section['id'], $unlocked_ids)): ?>
                         <div class="section-card" style="padding:20px 24px">
                             <p class="text-muted mb-3" style="font-size:.85rem">No quiz for this section.</p>
-                            <a href="/capstone/pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
                                 class="btn-next-sec" style="display:inline-flex">
                                 <i class="fas fa-arrow-right"></i> Next:
                                 <?= htmlspecialchars($next_section['title']) ?>
@@ -1083,7 +1083,7 @@ foreach ($all_sections as $s) {
                 <?php endif; ?>
             <?php endforeach; ?>
 
-            fetch('/capstone/handlers/submit_section_quiz.php', { method: 'POST', body: fd })
+            fetch('<?= BASE_URL ?>handlers/submit_section_quiz.php', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(data => {
                     if (data.error) { alert(data.error); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; return; }
@@ -1136,7 +1136,7 @@ foreach ($all_sections as $s) {
 
         // ── PDF Overlay ───────────────────────────────────────────────────────────
         function openPdf(src, title) {
-            const absPath = '/capstone/' + src.replace(/^\.?\//, '');
+            const absPath = '<?= BASE_URL ?>' + src.replace(/^\.?\//, '');
             document.getElementById('pdfTitle').textContent = title;
             const frame = document.getElementById('pdfFrame');
             frame.style.display = 'none';

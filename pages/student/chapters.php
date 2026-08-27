@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -11,7 +11,7 @@ $student_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/student/dashboard.php");
+    header("Location: " . BASE_URL . "pages/student/dashboard.php");
     exit();
 }
 
@@ -22,7 +22,7 @@ $stmt->execute();
 $enrollment = $stmt->get_result();
 
 if ($enrollment->num_rows === 0) {
-    header("Location: /capstone/pages/student/dashboard.php");
+    header("Location: " . BASE_URL . "pages/student/dashboard.php");
     exit();
 }
 
@@ -411,7 +411,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 <h1>Course Chapters</h1>
                 <p><?= htmlspecialchars($course['course_name']) ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
         <div class="content">
 
@@ -421,7 +421,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                     <h1><i class="fas fa-book-open" style="margin-right:.4rem"></i>Course Chapters</h1>
                     <p><?= htmlspecialchars($course['course_name']) ?></p>
                 </div>
-                <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="ch-back"><i
+                <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="ch-back"><i
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
 
@@ -439,7 +439,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 <div class="chapter-body" id="chapter1">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/student/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
@@ -447,7 +447,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022
                                         <span
@@ -477,7 +477,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                     <ul class="topic-list">
                         <!-- Lesson 2 — Sectioned -->
                         <li class="topic-item">
-                            <a href="/capstone/pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -485,7 +485,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions
                                         <span
@@ -519,7 +519,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                         </li>
                         <!-- Lesson 3 — Sectioned (uses lesson=2, section=2 since it's the 2nd section of lesson 2) -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -527,7 +527,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 3: Basic Controls and Their Properties
                                         <span
@@ -614,7 +614,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                     <ul class="topic-list">
                         <!-- Lesson 4 — Sectioned -->
                         <li class="topic-item">
-                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -622,7 +622,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 4: Variable and Constant Declaration
                                         <span
@@ -693,7 +693,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
                         <!-- Lesson 5 (Maps to Section 2 of Lesson 3 internally) -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -701,7 +701,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats
                                         <span
@@ -772,7 +772,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
                         <!-- Lesson 6 (Maps to Section 3 of Lesson 3 internally) -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -780,7 +780,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 6: Exception Handling
                                         <span
@@ -852,7 +852,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                     <ul class="topic-list">
                         <!-- Lesson 4, Section 1 -->
                         <li class="topic-item">
-                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -860,7 +860,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 7: Relational Operators and Logical Operators
                                         <span
@@ -895,7 +895,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
                         <!-- Lesson 4, Section 2 -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -903,7 +903,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 8: The If Statement
                                         <span
@@ -952,7 +952,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
                         <!-- Lesson 4, Section 3 -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -960,7 +960,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">If/ElseIf/Else Statement
                                         <span
@@ -1009,7 +1009,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
                         <!-- Lesson 4, Section 4 -->
                         <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
                                     style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -1017,7 +1017,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 </div>
                             </a>
                             <div class="d-inline-block">
-                                <a href="/capstone/pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Select Case Conditional Statement
                                         <span
@@ -1077,7 +1077,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                         <ul class="topic-list">
                             <!-- Lesson 11 / Section 1 -->
                             <li class="topic-item">
-                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
                                         style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -1085,7 +1085,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </div>
                                 </a>
                                 <div class="d-inline-block">
-                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 11: Introduction to Arrays
                                             <span
@@ -1100,7 +1100,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <!-- Lesson 12 / Section 2 -->
                             <li class="topic-item"
                                 style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
                                         style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -1108,7 +1108,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </div>
                                 </a>
                                 <div class="d-inline-block">
-                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 12: 2D Arrays — Detailed Lesson
                                             <span
@@ -1123,7 +1123,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <!-- Lesson 13 / Section 3 -->
                             <li class="topic-item"
                                 style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
                                         style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -1131,7 +1131,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </div>
                                 </a>
                                 <div class="d-inline-block">
-                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 13: Static vs. Dynamic Arrays
                                             <span
@@ -1146,7 +1146,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <!-- Lesson 14 / Section 4 -->
                             <li class="topic-item"
                                 style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                                <a href="/capstone/pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
                                         style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
@@ -1154,7 +1154,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </div>
                                 </a>
                                 <div class="d-inline-block">
-                                    <a href="/capstone/pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 14: ListBox with Arrays
                                             <span
@@ -1225,7 +1225,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 var titleEl = document.getElementById('pdfTitle');
 
                 function openPdf(src, title) {
-                    var absoluteSrc = '/capstone/' + src.replace(/^\.?\//, '');
+                    var absoluteSrc = '<?= BASE_URL ?>' + src.replace(/^\.?\//, '');
                     titleEl.textContent = title;
                     frame.src = '';
                     frame.style.display = 'none';

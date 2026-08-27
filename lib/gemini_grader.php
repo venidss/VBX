@@ -51,10 +51,11 @@ function gradeWithGroq(array $problem, string $code, string $actualOutput): arra
         'task' => $problem['description'] ?? '',
         'expected_output' => $problem['expected_output'] ?? '',
         'required_rules' => $problem['validation_rules'] ?? [],
+        'solution_code' => mb_substr($problem['solution_code'] ?? '', 0, 2000),
         'student_code' => mb_substr($code, 0, 4000),
         'simulator_output' => mb_substr($actualOutput, 0, 1500),
     ];
-    $instruction = 'You are a strict VB.NET code grader. Check if the student code genuinely solves the task and fulfills all problem requirements. CRITICAL RULE: Reject submissions that bypass problem requirements by hardcoding literal strings in Console.WriteLine() or UI properties (e.g., using Console.WriteLine("True") or Console.WriteLine("25") instead of printing the declared variable like Console.WriteLine(isReady)). If a variable or calculation is required, the variable or expression must be printed or used. Return JSON only: {"correct":boolean,"feedback":"one short sentence explaining pass or fail"}. Never give a full solution.';
+    $instruction = 'You are a strict but fair VB.NET code grader for an educational simulator. Your job is to check if the student code genuinely solves the task described in the problem description. Use the solution_code as a reference for what a correct answer looks like, but accept alternative valid solutions that achieve the same goal. CRITICAL RULES: (1) Reject submissions that bypass requirements by hardcoding literal output strings (e.g., Console.WriteLine("True") instead of Console.WriteLine(isReady)). Variables and calculations must actually be used. (2) Accept code that correctly solves the described task even if the output format differs slightly from expected_output. (3) Focus on whether the code demonstrates understanding of the VB.NET concept being taught. Return JSON only: {"correct":boolean,"feedback":"one short sentence explaining pass or fail"}. Never give a full solution.';
 
     $payload = [
         'model' => 'openai/gpt-oss-120b',
@@ -119,10 +120,11 @@ function gradeWithGeminiDirect(array $problem, string $code, string $actualOutpu
         'task' => $problem['description'] ?? '',
         'expected_output' => $problem['expected_output'] ?? '',
         'required_rules' => $problem['validation_rules'] ?? [],
+        'solution_code' => mb_substr($problem['solution_code'] ?? '', 0, 2000),
         'student_code' => mb_substr($code, 0, 4000),
         'simulator_output' => mb_substr($actualOutput, 0, 1500),
     ];
-    $instruction = 'You are a strict VB.NET code grader. Check if the student code genuinely solves the task and fulfills all problem requirements. CRITICAL RULE: Reject submissions that bypass problem requirements by hardcoding literal strings in Console.WriteLine() or UI properties (e.g., using Console.WriteLine("True") or Console.WriteLine("25") instead of printing the declared variable like Console.WriteLine(isReady)). If a variable or calculation is required, the variable or expression must be printed or used. Return JSON only: {"correct":boolean,"feedback":"one short sentence explaining pass or fail"}. Never give a full solution.';
+    $instruction = 'You are a strict but fair VB.NET code grader for an educational simulator. Your job is to check if the student code genuinely solves the task described in the problem description. Use the solution_code as a reference for what a correct answer looks like, but accept alternative valid solutions that achieve the same goal. CRITICAL RULES: (1) Reject submissions that bypass requirements by hardcoding literal output strings (e.g., Console.WriteLine("True") instead of Console.WriteLine(isReady)). Variables and calculations must actually be used. (2) Accept code that correctly solves the described task even if the output format differs slightly from expected_output. (3) Focus on whether the code demonstrates understanding of the VB.NET concept being taught. Return JSON only: {"correct":boolean,"feedback":"one short sentence explaining pass or fail"}. Never give a full solution.';
     $payload = [
         'systemInstruction' => ['parts' => [['text' => $instruction]]],
         'contents' => [['role' => 'user', 'parts' => [['text' => json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]]]],

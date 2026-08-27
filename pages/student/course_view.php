@@ -3,24 +3,24 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php"); exit();
+    header("Location: " . BASE_URL . "pages/auth/login.php"); exit();
 }
 
 $student_id = $_SESSION['user_id'];
 $course_id  = $_GET['id'] ?? null;
 
-if (!$course_id) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+if (!$course_id) { header("Location: " . BASE_URL . "pages/student/my_courses.php"); exit(); }
 
 // Verify enrollment
 $stmt = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
 $stmt->bind_param("ii", $student_id, $course_id); $stmt->execute();
-if ($stmt->get_result()->num_rows === 0) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+if ($stmt->get_result()->num_rows === 0) { header("Location: " . BASE_URL . "pages/student/my_courses.php"); exit(); }
 
 // Course info
 $cs = $conn->prepare("SELECT id, course_name, code FROM courses WHERE id=?");
 $cs->bind_param("i", $course_id); $cs->execute();
 $course = $cs->get_result()->fetch_assoc();
-if (!$course) { header("Location: /capstone/pages/student/my_courses.php"); exit(); }
+if (!$course) { header("Location: " . BASE_URL . "pages/student/my_courses.php"); exit(); }
 
 // Counts for each section
 $lectureCount   = intval($conn->query("SELECT COUNT(*) c FROM lectures WHERE course_id=$course_id")->fetch_assoc()['c']);
@@ -106,9 +106,9 @@ $message = $_GET['message'] ?? '';
   <div class="topbar">
     <div class="topbar-left">
       <h1><?= htmlspecialchars($course['course_name']) ?></h1>
-      <p><a href="/capstone/pages/student/my_courses.php" style="color:#7B61FF;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Back to My Section</a></p>
+      <p><a href="<?= BASE_URL ?>pages/student/my_courses.php" style="color:#7B61FF;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left" style="font-size:.7rem"></i> Back to My Section</a></p>
     </div>
-    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
   <div class="content">
 
@@ -134,7 +134,7 @@ $message = $_GET['message'] ?? '';
     <!-- Navigation cards -->
     <div class="nav-cards">
 
-      <a href="/capstone/pages/student/chapters.php?course_id=<?= $course_id ?>" class="nav-card nc-chapters">
+      <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>" class="nav-card nc-chapters">
         <i class="fas fa-chevron-right nc-arrow"></i>
         <div class="nc-icon"><i class="fas fa-book-open"></i></div>
         <div class="nc-title">Chapters</div>
@@ -142,7 +142,7 @@ $message = $_GET['message'] ?? '';
         <span class="nc-count">View Chapters</span>
       </a>
 
-      <a href="/capstone/pages/student/lectures.php?course_id=<?= $course_id ?>" class="nav-card nc-lectures">
+      <a href="<?= BASE_URL ?>pages/student/lectures.php?course_id=<?= $course_id ?>" class="nav-card nc-lectures">
         <i class="fas fa-chevron-right nc-arrow"></i>
         <div class="nc-icon"><i class="fas fa-file-pdf"></i></div>
         <div class="nc-title">Lectures</div>
@@ -150,7 +150,7 @@ $message = $_GET['message'] ?? '';
         <span class="nc-count"><?= $lectureCount ?> Files</span>
       </a>
 
-      <a href="/capstone/pages/student/activities.php?course_id=<?= $course_id ?>" class="nav-card nc-activities">
+      <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="nav-card nc-activities">
         <i class="fas fa-chevron-right nc-arrow"></i>
         <div class="nc-icon"><i class="fas fa-tasks"></i></div>
         <div class="nc-title">Activities</div>
@@ -158,7 +158,7 @@ $message = $_GET['message'] ?? '';
         <span class="nc-count"><?= $activityCount ?> Tasks</span>
       </a>
 
-      <a href="/capstone/pages/student/quizzes.php?course_id=<?= $course_id ?>" class="nav-card nc-quizzes">
+      <a href="<?= BASE_URL ?>pages/student/quizzes.php?course_id=<?= $course_id ?>" class="nav-card nc-quizzes">
         <i class="fas fa-chevron-right nc-arrow"></i>
         <div class="nc-icon"><i class="fas fa-question-circle"></i></div>
         <div class="nc-title">Quizzes</div>
@@ -166,7 +166,7 @@ $message = $_GET['message'] ?? '';
         <span class="nc-count"><?= $quizCount ?> Quizzes</span>
       </a>
 
-      <a href="/capstone/views/vbnet_simulation.php?course_id=<?= $course_id ?>" class="nav-card nc-sim">
+      <a href="<?= BASE_URL ?>views/vbnet_simulation.php?course_id=<?= $course_id ?>" class="nav-card nc-sim">
         <i class="fas fa-chevron-right nc-arrow"></i>
         <div class="nc-icon"><i class="fas fa-code"></i></div>
         <div class="nc-title">VB.NET Simulator</div>

@@ -3,17 +3,17 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php"); exit();
+    header("Location: " . BASE_URL . "pages/auth/login.php"); exit();
 }
 
 $student_id = $_SESSION['user_id'];
 $course_id  = $_GET['course_id'] ?? null;
-if (!$course_id) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+if (!$course_id) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 
 // Enrollment check
 $stmt = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
 $stmt->bind_param("ii",$student_id,$course_id); $stmt->execute();
-if ($stmt->get_result()->num_rows === 0) { header("Location: /capstone/pages/student/dashboard.php"); exit(); }
+if ($stmt->get_result()->num_rows === 0) { header("Location: " . BASE_URL . "pages/student/dashboard.php"); exit(); }
 
 // Course info
 $cs = $conn->prepare("SELECT course_name FROM courses WHERE id=?");
@@ -115,7 +115,7 @@ html,body{height:100%}
       <h1>Activities</h1>
       <p><?= htmlspecialchars($course['course_name']) ?></p>
     </div>
-    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
   <div class="content">
 
@@ -125,7 +125,7 @@ html,body{height:100%}
         <h1><i class="fas fa-tasks" style="margin-right:.4rem"></i>Activities</h1>
         <p><?= htmlspecialchars($course['course_name']) ?> &mdash; <?= $activities->num_rows ?> activity<?= $activities->num_rows !== 1 ? 'ies' : '' ?></p>
       </div>
-      <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="act-back"><i class="fas fa-arrow-left"></i> Back to Course</a>
+      <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="act-back"><i class="fas fa-arrow-left"></i> Back to Course</a>
     </div>
 
     <?php if ($activities->num_rows > 0): ?>
@@ -159,15 +159,15 @@ html,body{height:100%}
         </div>
         <!-- Action button -->
         <?php if ($status === 'not_submitted'): ?>
-        <a href="/capstone/handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-submit-act">
+        <a href="<?= BASE_URL ?>handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-submit-act">
           <i class="fas fa-upload"></i> Submit
         </a>
         <?php elseif ($status === 'graded'): ?>
-        <a href="/capstone/handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-view-act" style="border-color:#fcd34d;color:#b45309;background:#fef9c3">
+        <a href="<?= BASE_URL ?>handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-view-act" style="border-color:#fcd34d;color:#b45309;background:#fef9c3">
           <i class="fas fa-lock"></i> View Only
         </a>
         <?php else: ?>
-        <a href="/capstone/handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-view-act">
+        <a href="<?= BASE_URL ?>handlers/submit_activity.php?activity_id=<?= $activity['id'] ?>" class="btn-view-act">
           <i class="fas fa-eye"></i> View/Update
         </a>
         <?php endif; ?>
@@ -282,7 +282,7 @@ document.querySelectorAll('.feedback-form').forEach(function(form) {
         fd.append('rating',      currentRating);
         if (commentEl.value.trim()) fd.append('comment', commentEl.value.trim());
         try {
-            var res  = await fetch('/capstone/handlers/submit_feedback.php',{method:'POST',body:fd});
+            var res  = await fetch('<?= BASE_URL ?>handlers/submit_feedback.php',{method:'POST',body:fd});
             var data = await res.json();
             if (data.success) {
                 lockForm(currentRating, commentEl.value.trim());

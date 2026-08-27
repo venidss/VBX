@@ -4,11 +4,12 @@
 
 session_start();
 
+include __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../lib/gemini_grader.php';
 
 // Restrict access: allow logged-in students, teachers, and admins
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['student', 'teacher', 'admin'])) {
-    header('Location: /capstone/pages/auth/login.php');
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit;
 }
 
@@ -28,15 +29,21 @@ if (file_exists(__DIR__ . '/../config/db.php')) {
         student_id INT NOT NULL,
         problem_id VARCHAR(50) NOT NULL,
         code TEXT,
+        tab_switches INT DEFAULT 0,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY idx_student_problem (student_id, problem_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
     $conn->query($createSql);
     
-    // Quick migration: only add column if it doesn't already exist
+    // Quick migration: only add columns if they don't already exist
     $colCheck = $conn->query("SHOW COLUMNS FROM vbnet_simulations LIKE 'problem_id'");
     if ($colCheck && $colCheck->num_rows === 0) {
         $conn->query("ALTER TABLE vbnet_simulations ADD COLUMN problem_id VARCHAR(50) NOT NULL AFTER student_id, ADD UNIQUE KEY idx_student_problem (student_id, problem_id)");
+    }
+    
+    $tabCheck = $conn->query("SHOW COLUMNS FROM vbnet_simulations LIKE 'tab_switches'");
+    if ($tabCheck && $tabCheck->num_rows === 0) {
+        $conn->query("ALTER TABLE vbnet_simulations ADD COLUMN tab_switches INT DEFAULT 0 AFTER code");
     }
 
     // Sidebar vars
@@ -1873,6 +1880,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     } elseif ($action === 'save_code') {
         $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
         $code = isset($_POST['code']) ? (string) $_POST['code'] : '';
+        $tab_switches = isset($_POST['tab_switches']) ? (int) $_POST['tab_switches'] : 0;
         header('Content-Type: application/json');
         
         if ($problem_id === '') {
@@ -1882,9 +1890,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         
         try {
             if (isset($conn)) {
-                $ins = $conn->prepare('INSERT INTO vbnet_simulations (student_id, problem_id, code) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE code = VALUES(code)');
+                $ins = $conn->prepare('INSERT INTO vbnet_simulations (student_id, problem_id, code, tab_switches) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE code = VALUES(code), tab_switches = VALUES(tab_switches)');
                 if ($ins) {
-                    $ins->bind_param('iss', $student_id, $problem_id, $code);
+                    $ins->bind_param('issi', $student_id, $problem_id, $code, $tab_switches);
                     $ok = $ins->execute();
                     $ins->close();
                     echo json_encode(['ok' => $ok]);
@@ -1895,6 +1903,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             exit;
         } catch (Exception $e) {
             echo json_encode(['ok' => false, 'message' => 'Save failed: ' . $e->getMessage()]);
+            exit;
+        }
+    } elseif ($action === 'get_teacher_submissions') {
+        header('Content-Type: application/json');
+        if (!$is_teacher) {
+            echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+            exit;
+        }
+        
+        $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
+        if ($problem_id === '') {
+            echo json_encode(['success' => false, 'message' => 'Missing problem_id']);
+            exit;
+        }
+        
+        try {
+            if (isset($conn)) {
+                $q = $conn->prepare('
+                    SELECT u.fullname, u.grade_section, sim.code, sim.updated_at, sim.tab_switches
+                    FROM vbnet_simulations sim
+                    JOIN users u ON sim.student_id = u.id
+                    WHERE sim.problem_id = ?
+                    ORDER BY sim.updated_at DESC
+                ');
+                if ($q) {
+                    $q->bind_param('s', $problem_id);
+                    $q->execute();
+                    $res = $q->get_result();
+                    $submissions = [];
+                    while ($row = $res->fetch_assoc()) {
+                        $submissions[] = [
+                            'fullname' => $row['fullname'],
+                            'grade_section' => $row['grade_section'],
+                            'code' => $row['code'],
+                            'submitted_at' => date('M d, Y h:i A', strtotime($row['updated_at'])),
+                            'tab_switches' => (int) $row['tab_switches']
+                        ];
+                    }
+                    $q->close();
+                    echo json_encode(['success' => true, 'submissions' => $submissions]);
+                    exit;
+                }
+            }
+            echo json_encode(['success' => false, 'message' => 'Database unavailable']);
+            exit;
+        } catch (Exception $e) {
+            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
             exit;
         }
     } elseif ($action === 'reset_code') {
@@ -1974,7 +2029,9 @@ function appendGuiEventSimulationIfMissing($code, $problemId) {
 }
 
 /**
- * Execute VB.NET code and compare output with expected result
+ * Execute VB.NET code and validate correctness using AI checker.
+ * The AI is the primary judge of whether the code correctly solves the problem
+ * based on its description, expected output, and validation rules.
  */
 function executeProblemCode($code, $topics, $topicKey, $problemId) {
     // Find the problem
@@ -1999,6 +2056,7 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
     
     try {
         // ── Step 1: Validate code structure (keywords, variables, conditions) ──
+        // Quick local check for required syntax elements before calling AI.
         $validation = validateCodeAgainstRules($code, $problem);
         if (!$validation['success']) {
             return [
@@ -2015,11 +2073,9 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
         $output = executeSimulation($code);
         $cleanOutput = cleanOutputForComparison($output);
         
-        // ── Step 3: Compare actual output to expected output ──
-        $isGuiProblem = (stripos($expectedOutput, 'Label:') === 0);
+        // ── Step 3: Auto-pass for "Label: Done" problems ──
+        // These are array-to-ListBox problems that just need to run without error + keywords.
         $isListDoneProblem = ($expectedOutput === 'Label: Done');
-        
-        // For "Label: Done" (array-to-ListBox): just needs to run without error + keywords
         if ($isListDoneProblem) {
             return [
                 'success' => true,
@@ -2029,54 +2085,22 @@ function executeProblemCode($code, $topics, $topicKey, $problemId) {
             ];
         }
         
-        // Normalize outputs for comparison
-        $normalizedActual = normalizeOutputForComparison($cleanOutput);
-        $normalizedExpected = normalizeOutputForComparison($expectedOutput);
-        
-        if ($isGuiProblem) {
-            // GUI problems: extract "Label: xxx" from output
-            $labelOutput = '';
-            foreach (explode("\n", $cleanOutput) as $line) {
-                $line = trim($line);
-                if (stripos($line, 'Label:') === 0) {
-                    $labelOutput = $line;
-                }
-            }
-            $normalizedActual = normalizeOutputForComparison($labelOutput);
-            
-            if ($normalizedActual !== $normalizedExpected) {
-                return [
-                    'success' => false,
-                    'output' => $cleanOutput,
-                    'expected' => $expectedOutput,
-                    'message' => "✗ Output mismatch! Your label shows \"" . trim($labelOutput) . "\" but expected \"" . trim($expectedOutput) . "\". Check your logic and try again!"
-                ];
-            }
-        } else {
-            // Console problems: compare output directly
-            if ($normalizedActual !== $normalizedExpected) {
-                return [
-                    'success' => false,
-                    'output' => $cleanOutput,
-                    'expected' => $expectedOutput,
-                    'message' => "✗ Almost there! Your code output doesn't match what's expected. Compare your output carefully and try again!"
-                ];
-            }
-        }
-        
-        // ── Step 4: Gemini is the final educational grader. ──
-        // The local checks above reject obvious errors without spending AI tokens.
+        // ── Step 4: AI Checker is the primary judge of correctness ──
+        // The AI evaluates whether the student's code genuinely solves the problem
+        // based on the problem description, expected behavior, and validation rules.
+        // This replaces rigid output-matching which fails on edge cases.
         $aiGrade = gradeWithGemini($problem, $code, $cleanOutput);
         if (!$aiGrade['success']) {
+            // Show the student's output and expected output for context
             return [
                 'success' => false,
-                'output' => $output,
+                'output' => $cleanOutput,
                 'expected' => $expectedOutput,
                 'message' => '✗ ' . $aiGrade['message']
             ];
         }
 
-        // ── Step 5: Everything passed. The client will save and unlock next. ──
+        // ── Step 5: AI approved! The client will save and unlock next. ──
         return [
             'success' => true,
             'output' => $output,
@@ -3664,6 +3688,18 @@ function safe_eval($code) {
             padding: 20px;
             font-family: 'Segoe UI', sans-serif;
             min-height: 300px;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .gui-form.disabled-preview {
+            opacity: 0.55 !important;
+            pointer-events: none !important;
+            cursor: not-allowed !important;
+        }
+
+        .gui-form.disabled-preview * {
+            pointer-events: none !important;
+            cursor: not-allowed !important;
         }
         
         .gui-form-title {
@@ -4324,11 +4360,14 @@ function safe_eval($code) {
         <div class="topics-sidebar">
             <div id="topbarLinks" style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
                 <?php if ($is_teacher): ?>
-                    <a href="<?= $course_id ? '/capstone/pages/teacher/course.php?id=' . $course_id : '/capstone/pages/teacher/dashboard.php' ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
+                    <a href="<?= $course_id ? BASE_URL . 'pages/teacher/course.php?id=' . $course_id : BASE_URL . 'pages/teacher/dashboard.php' ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
                         <i class="fas fa-arrow-left"></i> Back to Teacher Portal
                     </a>
+                    <button onclick="toggleTeacherSubmissions()" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:#6A5AE0;border:1px solid #4F8CFF;color:#fff;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-top:6px;width:100%;">
+                        <i class="fas fa-user-shield"></i> Student Submissions
+                    </button>
                 <?php else: ?>
-                    <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
+                    <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
                         <i class="fas fa-arrow-left"></i> Back to Course
                     </a>
                 <?php endif; ?>
@@ -4459,7 +4498,7 @@ function safe_eval($code) {
             </div>
             <!-- Character Image -->
             <div style="display:flex;flex-direction:column;align-items:center;">
-                <img src="/capstone/assets/characters/char_thinking.png"
+                <img src="<?= BASE_URL ?>assets/characters/char_thinking.png"
                      class="hint-character"
                      id="hintCharImg"
                      alt="Prof. Vicente thinking">
@@ -4483,7 +4522,7 @@ function safe_eval($code) {
             </div>
             <!-- Character Image -->
             <div style="display:flex;flex-direction:column;align-items:center;">
-                <img src="/capstone/assets/characters/char_thinking.png"
+                <img src="<?= BASE_URL ?>assets/characters/char_thinking.png"
                      class="hint-character"
                      id="vicenteCheckingImg"
                      alt="Prof. Vicente checking">
@@ -4495,7 +4534,7 @@ function safe_eval($code) {
     <!-- Success Modal -->
     <div class="modal-overlay" id="successModal">
         <div class="success-modal">
-            <img src="/capstone/assets/characters/char_waving.png" alt="Prof. Vicente Happy" style="width: 110px; height: auto; margin-bottom: 10px;">
+            <img src="<?= BASE_URL ?>assets/characters/char_waving.png" alt="Prof. Vicente Happy" style="width: 110px; height: auto; margin-bottom: 10px;">
             <h3>Code Completed!</h3>
             <p>Great job! You successfully solved the problem.</p>
             <p>Tab Switches: <span class="time-taken" id="modalTimeText" style="color: #e11d48; font-weight: bold;">0</span></p>
@@ -4506,16 +4545,70 @@ function safe_eval($code) {
         </div>
     </div>
     
+    <!-- Teacher Submissions Modal -->
+    <div class="modal-overlay" id="teacherSubmissionsModal" style="z-index: 2900;">
+        <div class="success-modal" style="max-width: 900px; width: 95%; max-height: 85vh; padding: 25px; display: flex; flex-direction: column; text-align: left; background: #1a1a2e; border: 1px solid #3f3f5a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3f3f5a; padding-bottom: 15px; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: white; display: flex; align-items: center; gap: 10px; font-size: 1.2rem;">
+                    <i class="fas fa-user-shield" style="color: #6A5AE0;"></i> Student Simulation Submissions
+                </h3>
+                <button onclick="closeTeacherSubmissions()" style="background: none; border: none; color: #aaa; font-size: 24px; cursor: pointer; padding: 0 5px; line-height: 1;">✕</button>
+            </div>
+            
+            <div style="display: flex; flex: 1; min-height: 0; gap: 20px; flex-wrap: wrap;">
+                <!-- Left Sidebar: Problem List -->
+                <div style="flex: 1; min-width: 250px; max-height: 55vh; border-right: 1px solid #3f3f5a; padding-right: 15px; overflow-y: auto;">
+                    <h5 style="color: #aaa; margin: 0 0 10px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Problems List</h5>
+                    <div id="teacherProblemsList"></div>
+                </div>
+                
+                <!-- Right Side: Submissions list -->
+                <div style="flex: 2; min-width: 350px; display: flex; flex-direction: column; min-height: 0; max-height: 55vh;">
+                    <div id="teacherSelectedProblemTitle" style="font-weight: 600; color: white; font-size: 15px; margin-bottom: 15px; border-bottom: 1px dashed #3f3f5a; padding-bottom: 8px;">
+                        Select a problem to view student attempts
+                    </div>
+                    <div style="flex: 1; overflow-y: auto; background: #0f0f1e; border-radius: 8px; padding: 15px; border: 1px solid #3f3f5a;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #ddd;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #3f3f5a; text-align: left;">
+                                    <th style="padding: 10px 8px; color: #aaa; font-weight: 500;">Student Name</th>
+                                    <th style="padding: 10px 8px; color: #aaa; font-weight: 500;">Section</th>
+                                    <th style="padding: 10px 8px; color: #aaa; font-weight: 500;">Submitted At</th>
+                                    <th style="padding: 10px 8px; color: #aaa; font-weight: 500; text-align: center;">Tab Switches</th>
+                                    <th style="padding: 10px 8px; color: #aaa; font-weight: 500; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherSubmissionsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 30px; color: #888;">Select a problem from the left pane.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Code Viewer Modal -->
+    <div class="modal-overlay" id="studentCodeModal" style="z-index: 3000;">
+        <div class="success-modal" style="max-width: 600px; width: 90%; max-height: 70vh; padding: 25px; display: flex; flex-direction: column; text-align: left; background: #1a1a2e; border: 1px solid #3f3f5a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3f3f5a; padding-bottom: 10px; margin-bottom: 15px;">
+                <h4 style="margin: 0; color: white;" id="studentCodeTitle">Student Code</h4>
+                <button onclick="closeStudentCode()" style="background: none; border: none; color: #aaa; font-size: 24px; cursor: pointer; padding: 0 5px; line-height: 1;">✕</button>
+            </div>
+            <pre id="studentCodeContent" style="flex: 1; overflow-y: auto; background: #0f0f1e; color: #00ff66; padding: 15px; border-radius: 6px; border: 1px solid #3f3f5a; font-family: 'Consolas', monospace; font-size: 13px; margin: 0; white-space: pre-wrap; word-break: break-all;"></pre>
+        </div>
     <!-- Custom Alert Modal -->
     <div class="modal-overlay" id="customAlertOverlay" style="z-index: 3000;">
         <div class="success-modal" style="max-width: 400px;">
-            <i class="fas fa-exclamation-circle" style="color: #fbbf24;"></i>
-            <h3 style="margin-top: 10px;">Notice</h3>
-            <p id="customAlertText" style="margin-top: 10px; margin-bottom: 20px; color: #5A5980; font-size: 14px; line-height: 1.5;"></p>
-            <button onclick="closeCustomAlert()" style="background: linear-gradient(135deg, #6A5AE0, #4F8CFF); color: white; border: none; padding: 10px 30px; border-radius: 6px; cursor: pointer; font-weight: 600;">Got it</button>
+            <i class="fas fa-exclamation-circle" style="color: #fbbf24; font-size: 40px; display: block; text-align: center; margin-bottom: 10px;"></i>
+            <h3 style="margin-top: 10px; text-align: center;">Notice</h3>
+            <p id="customAlertText" style="margin-top: 10px; margin-bottom: 20px; color: #5A5980; font-size: 14px; line-height: 1.5; text-align: center;"></p>
+            <button onclick="closeCustomAlert()" style="background: linear-gradient(135deg, #6A5AE0, #4F8CFF); color: white; border: none; padding: 10px 30px; border-radius: 6px; cursor: pointer; font-weight: 600; display: block; margin: 0 auto;">Got it</button>
         </div>
     </div>
-    
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/vb/vb.min.js"></script>
     <script>
@@ -4530,20 +4623,97 @@ function safe_eval($code) {
         let tabSwitchCount = 0;
         let isCodingLocked = false;
         window.devMode = false;
+
+        window.sessionCompleted = {};
         
-        // ── Tab Switch Anti-Cheat ──
-        document.addEventListener('visibilitychange', function() {
-            if (document.hidden && currentProblem && isCodingLocked) {
-                if (!isTeacher) { // Only count for students
-                    tabSwitchCount++;
-                    sessionStorage.setItem('sim_tabSwitches', tabSwitchCount);
-                    document.getElementById('timerText').textContent = tabSwitchCount;
-                    document.getElementById('codingTimer').style.background = '#e11d48'; // Flash red
-                    setTimeout(() => {
-                        if (isCodingLocked) document.getElementById('codingTimer').style.background = 'rgba(255,255,255,0.2)';
-                    }, 1000);
-                }
+        function isProblemSolved() {
+            if (!currentProblem) return false;
+            if (isTeacher) return true;
+            if (completedProblems[currentProblem.id]) return true;
+            if (window.sessionCompleted[currentProblem.id]) return true;
+            return false;
+        }
+
+        function updateGUIFormInteractivityState() {
+            const container = document.getElementById('guiPreviewContent');
+            if (!container) return;
+            
+            const guiForm = container.querySelector('.gui-form');
+            if (!guiForm) return;
+            
+            const solved = isProblemSolved();
+            
+            if (solved) {
+                guiForm.classList.remove('disabled-preview');
+                // Enable standard controls
+                guiForm.querySelectorAll('input, button, select, textarea').forEach(el => {
+                    el.disabled = false;
+                    el.style.pointerEvents = 'auto';
+                    el.style.cursor = 'default';
+                });
+                guiForm.querySelectorAll('.gui-button').forEach(el => {
+                    el.style.pointerEvents = 'auto';
+                    el.style.cursor = 'pointer';
+                    el.style.opacity = '1';
+                });
+                guiForm.querySelectorAll('.gui-listbox-item').forEach(el => {
+                    el.style.pointerEvents = 'auto';
+                    el.style.cursor = 'pointer';
+                });
+            } else {
+                guiForm.classList.add('disabled-preview');
+                // Disable standard controls
+                guiForm.querySelectorAll('input, button, select, textarea').forEach(el => {
+                    el.disabled = true;
+                    el.style.pointerEvents = 'none';
+                    el.style.cursor = 'not-allowed';
+                });
+                guiForm.querySelectorAll('.gui-button').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    el.style.cursor = 'not-allowed';
+                    el.style.opacity = '0.6';
+                });
+                guiForm.querySelectorAll('.gui-listbox-item').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                    el.style.cursor = 'not-allowed';
+                });
             }
+        }
+        
+        // ── Tab Switch / Focus Loss Anti-Cheat ──
+        let lastFocusLossTime = 0;
+        
+        function recordFocusLoss() {
+            if (!currentProblem || !isCodingLocked || isTeacher) return;
+            
+            const now = Date.now();
+            // Prevent double-trigger within 1.5 seconds (cooldown)
+            if (now - lastFocusLossTime < 1500) return;
+            lastFocusLossTime = now;
+            
+            tabSwitchCount++;
+            sessionStorage.setItem('sim_tabSwitches', tabSwitchCount);
+            
+            const timerTxtEl = document.getElementById('timerText');
+            if (timerTxtEl) timerTxtEl.textContent = tabSwitchCount;
+            
+            const timerBadge = document.getElementById('codingTimer');
+            if (timerBadge) {
+                timerBadge.style.background = '#e11d48'; // Flash red
+                setTimeout(() => {
+                    if (isCodingLocked) timerBadge.style.background = 'rgba(255,255,255,0.2)';
+                }, 1000);
+            }
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                recordFocusLoss();
+            }
+        });
+
+        window.addEventListener('blur', function() {
+            recordFocusLoss();
         });
         
         // Load solution into editor for teachers
@@ -4569,6 +4739,112 @@ function safe_eval($code) {
         }
         function closeCustomAlert() {
             document.getElementById('customAlertOverlay').classList.remove('active');
+        }
+
+        // Teacher Submissions Modal Control and Fetching
+        function toggleTeacherSubmissions() {
+            document.getElementById('teacherSubmissionsModal').classList.add('active');
+            renderTeacherProblemsList();
+        }
+        
+        function closeTeacherSubmissions() {
+            document.getElementById('teacherSubmissionsModal').classList.remove('active');
+        }
+        
+        function renderTeacherProblemsList() {
+            const container = document.getElementById('teacherProblemsList');
+            if (!container) return;
+            
+            let html = '';
+            for (const [topicKey, topic] of Object.entries(topics)) {
+                html += `<div style="margin-bottom: 15px;">
+                    <div style="color: #6A5AE0; font-weight: 600; font-size: 12px; margin-bottom: 5px;">${topic.title}</div>`;
+                
+                topic.problems.forEach(p => {
+                    html += `<div class="teacher-problem-item" onclick="loadProblemSubmissions('${p.id}', '${p.title.replace(/'/g, "\\'")}')" style="padding: 8px 10px; border-radius: 6px; font-size: 12px; color: #ddd; cursor: pointer; transition: all 0.2s; margin-bottom: 3px; background: rgba(255,255,255,0.03);">
+                        <i class="fas fa-file-code" style="margin-right: 5px; color: #888;"></i> ${p.title}
+                    </div>`;
+                });
+                
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+            
+            // Add click styling
+            const items = container.querySelectorAll('.teacher-problem-item');
+            items.forEach(item => {
+                item.addEventListener('click', function() {
+                    items.forEach(i => {
+                        i.style.background = 'rgba(255,255,255,0.03)';
+                        i.style.borderColor = 'transparent';
+                    });
+                    this.style.background = 'rgba(106, 90, 224, 0.15)';
+                    this.style.border = '1px solid #6A5AE0';
+                });
+            });
+        }
+        
+        function loadProblemSubmissions(problemId, problemTitle) {
+            document.getElementById('teacherSelectedProblemTitle').textContent = problemTitle;
+            const tbody = document.getElementById('teacherSubmissionsTableBody');
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #888;"><i class="fas fa-spinner fa-spin"></i> Loading attempts...</td></tr>';
+            
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=get_teacher_submissions&problem_id=${encodeURIComponent(problemId)}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.submissions.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #888;">No student submissions yet for this problem.</td></tr>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    data.submissions.forEach(sub => {
+                        let badgeColor = '#22c55e'; // Green (0)
+                        if (sub.tab_switches > 2) {
+                            badgeColor = '#ef4444'; // Red (3+)
+                        } else if (sub.tab_switches > 0) {
+                            badgeColor = '#f59e0b'; // Yellow (1-2)
+                        }
+                        
+                        html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 10px 8px; font-weight: 500; color: white;">${escapeHtml(sub.fullname)}</td>
+                            <td style="padding: 10px 8px;">${escapeHtml(sub.grade_section || 'N/A')}</td>
+                            <td style="padding: 10px 8px;">${escapeHtml(sub.submitted_at)}</td>
+                            <td style="padding: 10px 8px; text-align: center;">
+                                <span style="background: ${badgeColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                                    ${sub.tab_switches}
+                                </span>
+                            </td>
+                            <td style="padding: 10px 8px; text-align: right;">
+                                <button onclick="viewStudentCode('${escapeHtml(sub.fullname.replace(/'/g, "\\'"))}', \`${escapeHtml(sub.code).replace(/`/g, '\\`')}\`)" style="background: #6A5AE0; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; transition: background 0.2s;">
+                                    View Code
+                                </button>
+                            </td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #ef4444;">Error: ${escapeHtml(data.message)}</td></tr>`;
+                }
+            })
+            .catch(err => {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 30px; color: #ef4444;">Failed to fetch: ${escapeHtml(err.message)}</td></tr>`;
+            });
+        }
+        
+        function viewStudentCode(studentName, code) {
+            document.getElementById('studentCodeTitle').textContent = `Submitted Code by ${studentName}`;
+            document.getElementById('studentCodeContent').textContent = code;
+            document.getElementById('studentCodeModal').classList.add('active');
+        }
+        
+        function closeStudentCode() {
+            document.getElementById('studentCodeModal').classList.remove('active');
         }
         
         // Initialize CodeMirror
@@ -4707,6 +4983,12 @@ function safe_eval($code) {
         function selectProblem(topicKey, problemId) {
             if (isCodingLocked) return;
             
+            // Reset tab switches count for the new problem
+            tabSwitchCount = 0;
+            sessionStorage.setItem('sim_tabSwitches', 0);
+            const timerText = document.getElementById('timerText');
+            if (timerText) timerText.textContent = '0';
+            
             const topic = topics[topicKey];
             const problem = topic.problems.find(p => p.id === problemId);
             if (!problem) return;
@@ -4780,6 +5062,7 @@ function safe_eval($code) {
                 // Add interactive functionality to GUI preview
                 setTimeout(() => {
                     setupGUIInteractivity(problem.id);
+                    updateGUIFormInteractivityState();
                 }, 100);
             } else {
                 guiPreview.classList.remove('active');
@@ -4930,36 +5213,78 @@ function safe_eval($code) {
             buttons.forEach(btn => {
                 const origOnClick = btn.onclick;
                 btn.onclick = (e) => {
-                    if (origOnClick) {
-                        try { origOnClick.call(btn, e); } catch (err) {}
+                    if (isProblemSolved()) {
+                        // Solved: Let standard click behavior work (e.g. predefined client-side JS)
+                        if (origOnClick) {
+                            try { origOnClick.call(btn, e); } catch (err) {}
+                        }
+                        // If it's a dynamic designer button, execute the event
+                        if (btn.id && btn.id.startsWith('dyn-')) {
+                            let name = btn.id.substring(4);
+                            triggerGuiEvent(name + '_Click');
+                        }
+                    } else {
+                        // Not solved: Don't run the button event, just run validator code check
+                        runCode();
                     }
-                    // Run student code execution to validate & update UI state
-                    runCode();
                 };
             });
             
             // Checkboxes inside preview
             const checkboxes = container.querySelectorAll('input[type="checkbox"]');
             checkboxes.forEach(chk => {
-                chk.onchange = () => {
-                    runCode();
+                const origOnChange = chk.onchange;
+                chk.onchange = (e) => {
+                    if (isProblemSolved()) {
+                        if (origOnChange) {
+                            try { origOnChange.call(chk, e); } catch (err) {}
+                        }
+                        if (chk.id && chk.id.startsWith('dyn-')) {
+                            let name = chk.id.substring(4);
+                            triggerGuiEvent(name + '_CheckedChanged');
+                        }
+                    } else {
+                        runCode();
+                    }
                 };
             });
             
             // ListBox item selection
             const listItems = container.querySelectorAll('.gui-listbox-item');
             listItems.forEach(item => {
-                item.onclick = () => {
-                    listItems.forEach(i => i.classList.remove('selected'));
-                    item.classList.add('selected');
+                const origOnClick = item.onclick;
+                item.onclick = (e) => {
+                    if (isProblemSolved()) {
+                        listItems.forEach(i => i.classList.remove('selected'));
+                        item.classList.add('selected');
+                        if (origOnClick) {
+                            try { origOnClick.call(item, e); } catch (err) {}
+                        }
+                    }
                 };
             });
             
-            // Text inputs
-            const textInputs = container.querySelectorAll('input[type="text"]');
+            // Text and Numeric inputs
+            const textInputs = container.querySelectorAll('input[type="text"], input[type="number"], input[type="password"], textarea, select');
             textInputs.forEach(input => {
-                input.oninput = () => {
-                    input.setAttribute('value', input.value);
+                const origOnInput = input.oninput;
+                const origOnChange = input.onchange;
+                
+                input.oninput = (e) => {
+                    if (isProblemSolved()) {
+                        input.setAttribute('value', input.value);
+                        if (origOnInput) {
+                            try { origOnInput.call(input, e); } catch (err) {}
+                        }
+                    }
+                };
+                
+                input.onchange = (e) => {
+                    if (isProblemSolved()) {
+                        if (origOnChange) {
+                            try { origOnChange.call(input, e); } catch (err) {}
+                        }
+                    }
                 };
             });
         }
@@ -5009,6 +5334,8 @@ function safe_eval($code) {
                 
                 if (data.success) {
                     showVicenteSuccess('✓ Great job! Prof. Vicente approved your solution!');
+                    window.sessionCompleted[currentProblem.id] = true;
+                    updateGUIFormInteractivityState();
                     const isAlreadyCompleted = !!(completedProblems[currentProblem.id]);
                     const timeTaken = document.getElementById('timerText').textContent;
                     
@@ -5381,7 +5708,7 @@ function safe_eval($code) {
             fetch('', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `action=save_code&problem_id=${encodeURIComponent(problemId)}&code=${encodeURIComponent(code)}`
+                body: `action=save_code&problem_id=${encodeURIComponent(problemId)}&code=${encodeURIComponent(code)}&tab_switches=${tabSwitchCount}`
             })
             .then(r => r.json())
             .then(data => {
@@ -5473,7 +5800,7 @@ function safe_eval($code) {
             const title = document.getElementById('vicenteCheckingTitle');
             const text = document.getElementById('vicenteCheckingText');
             if (overlay && img && title && text) {
-                img.src = '/capstone/assets/characters/char_thinking.png';
+                img.src = '<?= BASE_URL ?>assets/characters/char_thinking.png';
                 title.innerHTML = '<span>🔍</span> Prof. Vicente is checking...';
                 text.innerHTML = msg;
                 overlay.classList.add('active');
@@ -5486,7 +5813,7 @@ function safe_eval($code) {
             const title = document.getElementById('vicenteCheckingTitle');
             const text = document.getElementById('vicenteCheckingText');
             if (overlay && img && title && text) {
-                img.src = '/capstone/assets/characters/char_waving.png';
+                img.src = '<?= BASE_URL ?>assets/characters/char_waving.png';
                 title.innerHTML = '<span>🎉</span> Prof. Vicente is happy!';
                 text.innerHTML = msg;
                 overlay.classList.add('active');

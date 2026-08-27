@@ -28,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, student_number, grade_section) VALUES (?, ?, 'student', ?, ?, ?)");
             $stmt->bind_param("sssss", $username, $hashed_password, $fullname, $student_number, $grade_section);
             if ($stmt->execute()) {
-                $message = "Account created successfully! <a href='/capstone/pages/auth/login.php'>Login here</a>";
+                $message = "Account created successfully! <a href='login.php'>Login here</a>";
                 $messageType = "success";
             } else {
                 $message = "Error: " . $stmt->error;
@@ -401,7 +401,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </form>
 
         <div class="login-row">
-            <a href="/capstone/pages/auth/login.php">
+            <a href="login.php">
                 <i class="fas fa-sign-in-alt"></i> Already have an account? Login here
             </a>
         </div>

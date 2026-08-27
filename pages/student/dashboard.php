@@ -1,54 +1,64 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') { header("Location: /capstone/pages/auth/login.php"); exit(); }
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') { header("Location: " . BASE_URL . "pages/auth/login.php"); exit(); }
 
 $student_id = $_SESSION['user_id'];
 $courseError   = '';
 $courseSuccess = '';
 
 // User info
+$student_name = 'Student';
+$student_sec  = '';
+$student_num  = '';
 $u = $conn->prepare("SELECT fullname, grade_section, student_number FROM users WHERE id=?");
-$u->bind_param("i", $student_id); $u->execute();
-$uRow = $u->get_result()->fetch_assoc();
-$student_name = $uRow['fullname']       ?? 'Student';
-$student_sec  = $uRow['grade_section']  ?? '';
-$student_num  = $uRow['student_number'] ?? '';
-$nameParts    = explode(' ', trim($student_name));
-$initials     = strtoupper(substr($nameParts[0],0,1).(isset($nameParts[1])?substr($nameParts[1],0,1):''));
+if ($u) {
+    $u->bind_param("i", $student_id); 
+    $u->execute();
+    $res = $u->get_result();
+    if ($res && $uRow = $res->fetch_assoc()) {
+        $student_name = $uRow['fullname']       ?? 'Student';
+        $student_sec  = $uRow['grade_section']  ?? '';
+        $student_num  = $uRow['student_number'] ?? '';
+    }
+}
+$nameParts = explode(' ', trim($student_name));
+$initials  = strtoupper(substr($nameParts[0],0,1).(isset($nameParts[1])?substr($nameParts[1],0,1):''));
 
 // Handle course code enrollment — strictly allowed only if student has NO enrolled course
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
     $cntStmt = $conn->prepare("SELECT COUNT(*) c FROM enrollments WHERE student_id = ?");
-    $cntStmt->bind_param("i", $student_id);
-    $cntStmt->execute();
-    $cntRes = $cntStmt->get_result()->fetch_assoc();
-    $currentCourseCount = intval($cntRes['c'] ?? 0);
+    if ($cntStmt) {
+        $cntStmt->bind_param("i", $student_id);
+        $cntStmt->execute();
+        $cntRes = $cntStmt->get_result()->fetch_assoc();
+        $currentCourseCount = intval($cntRes['c'] ?? 0);
 
-    if ($currentCourseCount > 0) {
-        $courseError = "You are already enrolled in a course. Multiple course enrollments are not allowed.";
-    } else {
-        $code = strtoupper(trim($_POST['course_code']));
-        if (empty($code)) {
-            $courseError = "Please enter a valid course code.";
+        if ($currentCourseCount > 0) {
+            $courseError = "You are already enrolled in a course. Multiple course enrollments are not allowed.";
         } else {
-            $cStmt = $conn->prepare("SELECT id, course_name FROM courses WHERE UPPER(code) = ?");
-            $cStmt->bind_param("s", $code);
-            $cStmt->execute();
-            $cRes = $cStmt->get_result();
-
-            if ($cRes->num_rows === 0) {
-                $courseError = "Course code '$code' not found. Please check with your teacher.";
+            $code = strtoupper(trim($_POST['course_code']));
+            if (empty($code)) {
+                $courseError = "Please enter a valid course code.";
             } else {
-                $cRow = $cRes->fetch_assoc();
-                $course_id = $cRow['id'];
+                $cStmt = $conn->prepare("SELECT id, course_name FROM courses WHERE UPPER(code) = ?");
+                $cStmt->bind_param("s", $code);
+                $cStmt->execute();
+                $cRes = $cStmt->get_result();
 
-                $ins = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
-                $ins->bind_param("ii", $student_id, $course_id);
-                if ($ins->execute()) {
-                    $courseSuccess = "Successfully enrolled in course: " . htmlspecialchars($cRow['course_name']);
+                if ($cRes->num_rows === 0) {
+                    $courseError = "Course code '$code' not found. Please check with your teacher.";
                 } else {
-                    $courseError = "Failed to enroll. Database error.";
+                    $cRow = $cRes->fetch_assoc();
+                    $course_id = $cRow['id'];
+
+                    $ins = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
+                    $ins->bind_param("ii", $student_id, $course_id);
+                    if ($ins->execute()) {
+                        $courseSuccess = "Successfully enrolled in course: " . htmlspecialchars($cRow['course_name']);
+                    } else {
+                        $courseError = "Failed to enroll. Database error.";
+                    }
                 }
             }
         }
@@ -56,7 +66,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
 }
 
 // Counts
-$courseCount = intval($conn->query("SELECT COUNT(*) c FROM enrollments WHERE student_id=$student_id")->fetch_assoc()['c']);
+$courseCount = 0;
+$cRes = $conn->query("SELECT COUNT(*) c FROM enrollments WHERE student_id=" . intval($student_id));
+if ($cRes && $cRow = $cRes->fetch_assoc()) {
+    $courseCount = intval($cRow['c'] ?? 0);
+}
 
 ?>
 <!DOCTYPE html><html lang="en"><head>

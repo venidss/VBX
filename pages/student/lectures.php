@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 
@@ -11,7 +11,7 @@ $student_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-  header("Location: /capstone/pages/student/dashboard.php");
+  header("Location: " . BASE_URL . "pages/student/dashboard.php");
   exit();
 }
 
@@ -20,7 +20,7 @@ $stmt = $conn->prepare("SELECT * FROM enrollments WHERE student_id=? AND course_
 $stmt->bind_param("ii", $student_id, $course_id);
 $stmt->execute();
 if ($stmt->get_result()->num_rows === 0) {
-  header("Location: /capstone/pages/student/dashboard.php");
+  header("Location: " . BASE_URL . "pages/student/dashboard.php");
   exit();
 }
 
@@ -466,7 +466,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         <h1>Lectures</h1>
         <p><?= htmlspecialchars($course['course_name']) ?></p>
       </div>
-      <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
 
@@ -477,7 +477,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
           <p><?= htmlspecialchars($course['course_name']) ?> &mdash; <?= $lectures->num_rows ?>
             file<?= $lectures->num_rows !== 1 ? 's' : '' ?></p>
         </div>
-        <a href="/capstone/pages/student/course_view.php?id=<?= $course_id ?>" class="lec-back"><i
+        <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="lec-back"><i
             class="fas fa-arrow-left"></i> Back to Course</a>
       </div>
 
@@ -500,7 +500,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
           // File type config
           $ext = $is_file ? strtolower(pathinfo($file_path, PATHINFO_EXTENSION)) : '';
           $file_name = $is_file ? basename($file_path) : '';
-          $web_path = $is_file ? '/capstone/' . ltrim(str_replace('./', '', $file_path), '/') : '';
+          $web_path = $is_file ? BASE_URL . ltrim(str_replace('./', '', $file_path), '/') : '';
 
           $typeMap = [
             'pdf' => ['fa-file-pdf', 'PDF Document', '#fee2e2', '#b91c1c', '#fee2e2', '#b91c1c'],
@@ -542,7 +542,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 </div>
               <?php else: ?>
                 <div class="lec-preview"><?= nl2br(htmlspecialchars($lecture['content'])) ?></div>
-                <a href="/capstone/views/view_lecture.php?id=<?= $lecture['id'] ?>" target="_blank" class="btn-open">
+                <a href="<?= BASE_URL ?>views/view_lecture.php?id=<?= $lecture['id'] ?>" target="_blank" class="btn-open">
                   <i class="fas fa-external-link-alt"></i> Open Full Lecture
                 </a>
               <?php endif; ?>
@@ -681,7 +681,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         fd.append('rating', currentRating);
         if (commentEl.value.trim()) fd.append('comment', commentEl.value.trim());
         try {
-          var res = await fetch('/capstone/handlers/submit_feedback.php', { method: 'POST', body: fd });
+          var res = await fetch('<?= BASE_URL ?>handlers/submit_feedback.php', { method: 'POST', body: fd });
           var data = await res.json();
           if (data.success) {
             lockForm(currentRating, commentEl.value.trim());

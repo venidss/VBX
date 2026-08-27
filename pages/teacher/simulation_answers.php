@@ -7,6 +7,47 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['teacher', 'ad
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'get_submissions') {
+    header('Content-Type: application/json');
+    $problem_id = isset($_POST['problem_id']) ? preg_replace('/[^a-z0-9_\-]/i', '', $_POST['problem_id']) : '';
+    if ($problem_id === '') {
+        echo json_encode(['success' => false, 'message' => 'Missing problem_id']);
+        exit;
+    }
+    try {
+        $q = $conn->prepare('
+            SELECT u.fullname, u.grade_section, sim.code, sim.updated_at, sim.tab_switches
+            FROM vbnet_simulations sim
+            JOIN users u ON sim.student_id = u.id
+            WHERE sim.problem_id = ?
+            ORDER BY sim.updated_at DESC
+        ');
+        if ($q) {
+            $q->bind_param('s', $problem_id);
+            $q->execute();
+            $res = $q->get_result();
+            $submissions = [];
+            while ($row = $res->fetch_assoc()) {
+                $submissions[] = [
+                    'fullname' => $row['fullname'],
+                    'grade_section' => $row['grade_section'],
+                    'code' => $row['code'],
+                    'submitted_at' => date('M d, Y h:i A', strtotime($row['updated_at'])),
+                    'tab_switches' => (int) $row['tab_switches']
+                ];
+            }
+            $q->close();
+            echo json_encode(['success' => true, 'submissions' => $submissions]);
+            exit;
+        }
+        echo json_encode(['success' => false, 'message' => 'Query error']);
+        exit;
+    } catch (Exception $e) {
+        echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        exit;
+    }
+}
+
 $teacher_id = $_SESSION['user_id'];
 $uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
 $uStmt->bind_param("i", $teacher_id);
@@ -449,7 +490,10 @@ $topics = getSimulationTopics();
                                     <pre class="code-block"><code><?= htmlspecialchars($problem['solution_code'] ?? '\' No solution code') ?></code></pre>
                                 </div>
 
-                                <div class="card-footer-action">
+                                 <div class="card-footer-action" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
+                                    <button class="btn-secondary btn-sm" onclick="viewSubmissions('<?= htmlspecialchars($problem['id']) ?>', '<?= htmlspecialchars($problem['title'], ENT_QUOTES) ?>')" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; border-radius: 8px;">
+                                        <i class="fas fa-users-cog"></i> View Student Submissions
+                                    </button>
                                     <a href="/capstone/views/vbnet_simulation.php?topic=<?= $tKey ?>&problem=<?= $problem['id'] ?>" target="_blank" class="sim-link">
                                         Open in Simulator <i class="fas fa-external-link-alt"></i>
                                     </a>
@@ -507,7 +551,138 @@ $topics = getSimulationTopics();
                 console.error('Failed to copy', err);
             });
         }
+
+        function viewSubmissions(problemId, problemTitle) {
+            document.getElementById('modalProblemTitle').textContent = `Submissions: ${problemTitle}`;
+            document.getElementById('submissionsModal').style.display = 'flex';
+            document.getElementById('modalLoading').style.display = 'block';
+            document.getElementById('modalTableContainer').style.display = 'none';
+            
+            fetch('', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `action=get_submissions&problem_id=${encodeURIComponent(problemId)}`
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('modalLoading').style.display = 'none';
+                if (data.success) {
+                    const tbody = document.getElementById('submissionsTableBody');
+                    tbody.innerHTML = '';
+                    if (data.submissions.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #888;">No submissions yet.</td></tr>';
+                    } else {
+                        data.submissions.forEach(sub => {
+                            let badgeColor = '#10B981'; // Green
+                            if (sub.tab_switches > 2) {
+                                badgeColor = '#EF4444'; // Red
+                            } else if (sub.tab_switches > 0) {
+                                badgeColor = '#F59E0B'; // Yellow
+                            }
+                            
+                            const tr = document.createElement('tr');
+                            tr.style.borderBottom = '1px solid #E6E9FF';
+                            
+                            const escapedName = escapeHtml(sub.fullname);
+                            const escapedSection = escapeHtml(sub.grade_section || 'N/A');
+                            const escapedTime = escapeHtml(sub.submitted_at);
+                            
+                            tr.innerHTML = `
+                                <td style="padding: 12px 10px; font-weight: 600; color: #14172B;">${escapedName}</td>
+                                <td style="padding: 12px 10px; color: #5A5980;">${escapedSection}</td>
+                                <td style="padding: 12px 10px; color: #5A5980;">${escapedTime}</td>
+                                <td style="padding: 12px 10px; text-align: center;">
+                                    <span style="background: ${badgeColor}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;">
+                                        ${sub.tab_switches}
+                                    </span>
+                                </td>
+                                <td style="padding: 12px 10px; text-align: right;">
+                                    <button class="btn-primary btn-sm" onclick="showStudentCode('${escapedName.replace(/'/g, "\\'")}', \`${escapeHtml(sub.code).replace(/`/g, '\\`')}\`)" style="padding: 4px 10px; font-size: 11px; border-radius: 6px;">
+                                        View Code
+                                    </button>
+                                </td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                    }
+                    document.getElementById('modalTableContainer').style.display = 'block';
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(err => {
+                document.getElementById('modalLoading').style.display = 'none';
+                alert('Request failed: ' + err.message);
+            });
+        }
+        
+        function closeModal() {
+            document.getElementById('submissionsModal').style.display = 'none';
+        }
+        
+        function showStudentCode(studentName, code) {
+            document.getElementById('codeViewerTitle').textContent = `Submitted Code by ${studentName}`;
+            document.getElementById('codeViewerContent').textContent = code;
+            document.getElementById('codeViewerModal').style.display = 'flex';
+        }
+        
+        function closeCodeViewer() {
+            document.getElementById('codeViewerModal').style.display = 'none';
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
     </script>
+
+    <!-- Submissions Modal -->
+    <div id="submissionsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; justify-content: center; align-items: center;">
+        <div style="background: white; border-radius: 16px; width: 90%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #E6E9FF; overflow: hidden;">
+            <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid #E6E9FF; display: flex; justify-content: space-between; align-items: center; background: #FAFAFF;">
+                <h3 style="margin: 0; color: #14172B; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-user-shield" style="color: #6A5AE0;"></i>
+                    <span id="modalProblemTitle">Problem Submissions</span>
+                </h3>
+                <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; color: #888; cursor: pointer; line-height: 1;">✕</button>
+            </div>
+            
+            <div style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+                <div id="modalLoading" style="text-align: center; padding: 30px; color: #888; display: none;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: #6A5AE0; margin-bottom: 10px; display: block;"></i> Loading student attempts...
+                </div>
+                
+                <div id="modalTableContainer" style="display: none;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; color: #14172B;">
+                        <thead>
+                            <tr style="border-bottom: 2.5px solid #E6E9FF; background: #FAFAFF;">
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Student Name</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Section</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Submitted At</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: center;">Tab Switches</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissionsTableBody">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Code Viewer Modal -->
+    <div id="codeViewerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100000; justify-content: center; align-items: center;">
+        <div style="background: #14172b; border-radius: 16px; width: 90%; max-width: 600px; max-height: 75vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); overflow: hidden;">
+            <div style="padding: 1.1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; background: #0f1120;">
+                <h4 style="margin: 0; color: #fff; font-size: 1rem; font-weight: 700;" id="codeViewerTitle">Student Code</h4>
+                <button onclick="closeCodeViewer()" style="background: none; border: none; font-size: 1.5rem; color: #aaa; cursor: pointer; line-height: 1;">✕</button>
+            </div>
+            <pre style="flex: 1; overflow-y: auto; background: #0d1117; color: #a5d6ff; padding: 1.25rem; font-family: 'Consolas', 'Fira Code', Monaco, monospace; font-size: 0.82rem; margin: 0; white-space: pre-wrap; word-break: break-all; border: none; line-height: 1.5;" id="codeViewerContent"></pre>
+        </div>
+    </div>
 </body>
 
 </html>

@@ -562,7 +562,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
 <!-- Modern Mobile Top Header -->
 <div class="mobile-topbar-header">
     <div class="mobile-brand-group">
-        <img src="/capstone/assets/logo.svg" alt="VB Explorer Logo" style="width:34px;height:34px;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" style="width:34px;height:34px;border-radius:8px;">
         <span>VB Explorer</span>
     </div>
     <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Mobile Navigation">
@@ -572,7 +572,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
 
 <aside class="sidebar">
     <div class="sb-brand">
-        <img src="/capstone/assets/logo.svg" alt="VB Explorer Logo" class="sb-vb" style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb" style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>
             <p>Student Portal</p>
@@ -586,11 +586,11 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         </div>
     </div>
     <nav class="sb-nav">
-        <a href="/capstone/pages/student/dashboard.php"     class="nav-item <?= $current_page==='dashboard.php'?'active':'' ?>"><i class="fas fa-th-large"></i> <span>Dashboard</span></a>
-        <a href="/capstone/pages/student/my_courses.php"    class="nav-item <?= $current_page==='my_courses.php'?'active':'' ?>"><i class="fas fa-book-open"></i> <span>My Section</span></a>
+        <a href="<?= BASE_URL ?>pages/student/dashboard.php"     class="nav-item <?= $current_page==='dashboard.php'?'active':'' ?>"><i class="fas fa-th-large"></i> <span>Dashboard</span></a>
+        <a href="<?= BASE_URL ?>pages/student/my_courses.php"    class="nav-item <?= $current_page==='my_courses.php'?'active':'' ?>"><i class="fas fa-book-open"></i> <span>My Section</span></a>
     </nav>
     <div class="sb-footer">
-        <a href="/capstone/pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>
     </div>
 </aside>
 

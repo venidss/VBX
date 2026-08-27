@@ -1,7 +1,7 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') { header("Location: /capstone/pages/auth/login.php"); exit(); }
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') { header("Location: " . BASE_URL . "pages/auth/login.php"); exit(); }
 
 $student_id = $_SESSION['user_id'];
 $u = $conn->prepare("SELECT fullname,grade_section FROM users WHERE id=?");
@@ -35,7 +35,7 @@ $myAchievements  = getUserAchievements($conn, $student_id);
 <div class="main">
   <div class="topbar">
     <div class="topbar-left"><h1>Achievements</h1><p>Your earned badges and XP points.</p></div>
-    <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
   <div class="content">
 
