@@ -6,20 +6,55 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   exit();
 }
 
-$search = $conn->real_escape_string($_GET['q'] ?? '');
-$section = $conn->real_escape_string($_GET['section'] ?? '');
-$where = "role='student'";
-if ($search)
-  $where .= " AND (fullname LIKE '%$search%' OR student_number LIKE '%$search%')";
-if ($section)
-  $where .= " AND grade_section='$section'";
+$search = trim($_GET['q'] ?? '');
+$section = trim($_GET['section'] ?? '');
+
+$sqlParts = ["role='student'"];
+$types = "";
+$params = [];
+
+if ($search !== '') {
+    $sqlParts[] = "(fullname LIKE ? OR student_number LIKE ?)";
+    $types .= "ss";
+    $searchWildcard = "%" . $search . "%";
+    $params[] = $searchWildcard;
+    $params[] = $searchWildcard;
+}
+
+if ($section !== '') {
+    $sqlParts[] = "grade_section = ?";
+    $types .= "s";
+    $params[] = $section;
+}
+
+$whereClause = implode(" AND ", $sqlParts);
+
+// 1. Get total count
+$countSql = "SELECT COUNT(*) c FROM users WHERE $whereClause";
+$countStmt = $conn->prepare($countSql);
+if (!empty($params)) {
+    $countStmt->bind_param($types, ...$params);
+}
+$countStmt->execute();
+$total = intval($countStmt->get_result()->fetch_assoc()['c']);
+$countStmt->close();
 
 $perPage = 10;
 $page = max(1, intval($_GET['p'] ?? 1));
 $offset = ($page - 1) * $perPage;
-$total = intval($conn->query("SELECT COUNT(*) c FROM users WHERE $where")->fetch_assoc()['c']);
 $pages = max(1, ceil($total / $perPage));
-$rows = $conn->query("SELECT * FROM users WHERE $where ORDER BY id LIMIT $perPage OFFSET $offset");
+
+// 2. Fetch rows
+$rowsSql = "SELECT * FROM users WHERE $whereClause ORDER BY id LIMIT ? OFFSET ?";
+$rowsStmt = $conn->prepare($rowsSql);
+
+// Bind params + pagination offset and limit
+$rowsTypes = $types . "ii";
+$rowsParams = array_merge($params, [$perPage, $offset]);
+$rowsStmt->bind_param($rowsTypes, ...$rowsParams);
+$rowsStmt->execute();
+$rows = $rowsStmt->get_result();
+
 $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE role='student' ORDER BY grade_section");
 ?><!DOCTYPE html>
 <html lang="en">

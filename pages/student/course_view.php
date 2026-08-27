@@ -7,7 +7,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
 }
 
 $student_id = $_SESSION['user_id'];
-$course_id  = $_GET['id'] ?? null;
+$course_id  = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if (!$course_id) { header("Location: " . BASE_URL . "pages/student/my_courses.php"); exit(); }
 
@@ -22,10 +22,21 @@ $cs->bind_param("i", $course_id); $cs->execute();
 $course = $cs->get_result()->fetch_assoc();
 if (!$course) { header("Location: " . BASE_URL . "pages/student/my_courses.php"); exit(); }
 
-// Counts for each section
-$lectureCount   = intval($conn->query("SELECT COUNT(*) c FROM lectures WHERE course_id=$course_id")->fetch_assoc()['c']);
-$activityCount  = intval($conn->query("SELECT COUNT(*) c FROM activities WHERE course_id=$course_id")->fetch_assoc()['c']);
-$quizCount      = intval($conn->query("SELECT COUNT(*) c FROM quizzes WHERE course_id=$course_id")->fetch_assoc()['c']);
+// Counts for each section (secured using prepared statements)
+$lecStmt = $conn->prepare("SELECT COUNT(*) c FROM lectures WHERE course_id=?");
+$lecStmt->bind_param("i", $course_id); $lecStmt->execute();
+$lectureCount = intval($lecStmt->get_result()->fetch_assoc()['c']);
+$lecStmt->close();
+
+$actStmt = $conn->prepare("SELECT COUNT(*) c FROM activities WHERE course_id=?");
+$actStmt->bind_param("i", $course_id); $actStmt->execute();
+$activityCount = intval($actStmt->get_result()->fetch_assoc()['c']);
+$actStmt->close();
+
+$qzStmt = $conn->prepare("SELECT COUNT(*) c FROM quizzes WHERE course_id=?");
+$qzStmt->bind_param("i", $course_id); $qzStmt->execute();
+$quizCount = intval($qzStmt->get_result()->fetch_assoc()['c']);
+$qzStmt->close();
 
 // Submission status
 $subStmt = $conn->prepare("SELECT COUNT(*) c FROM activity_submissions WHERE student_id=? AND activity_id IN (SELECT id FROM activities WHERE course_id=?) AND status='graded'");
