@@ -11,30 +11,45 @@ if (!isset($_SESSION['pending_register']) || !isset($_SESSION['verification_code
 $message = "";
 $messageType = "success";
 
-// Check if expired
-$expired = false;
-if (isset($_SESSION['verification_expires']) && $_SESSION['verification_expires'] < time()) {
-    $expired = true;
-    $message = "The verification code has expired. Please go back to register again.";
-    $messageType = "error";
+// Handle Resend Code action (30 seconds for testing)
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['action']) && $_POST['action'] === 'resend') {
+    $code = strval(rand(100000, 999999));
+    $_SESSION['verification_code'] = $code;
+    $_SESSION['verification_expires'] = time() + 300; // 5 minutes
+
+    require_once __DIR__ . '/../../lib/email_helper.php';
+    $emailResult = send_verification_email($_SESSION['pending_register']['email'], $code);
+
+    if ($emailResult === true) {
+        $message = "A new verification code has been sent to your email!";
+        $messageType = "success";
+    } else {
+        $message = "Failed to resend email: " . htmlspecialchars($emailResult);
+        $messageType = "error";
+    }
 }
 
-if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
-    $input_code = trim($_POST['code']);
+// Handle OTP Verification submission
+if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST['action'] !== 'resend')) {
+    $input_code = trim($_POST['code'] ?? '');
 
-    if (empty($input_code)) {
+    // Check if code is expired (30s)
+    if (isset($_SESSION['verification_expires']) && time() > $_SESSION['verification_expires']) {
+        $message = "The verification code has expired. Please click 'Resend Code' to receive a new code.";
+        $messageType = "error";
+    } elseif (empty($input_code)) {
         $message = "Please enter the verification code.";
         $messageType = "error";
     } elseif ($input_code !== $_SESSION['verification_code']) {
-        $message = "Invalid verification code. Please try again.";
+        $message = "Invalid verification code. Please check your email and try again.";
         $messageType = "error";
     } else {
         // Correct code! Complete registration
         $pending = $_SESSION['pending_register'];
         $hashed_password = password_hash($pending['password'], PASSWORD_DEFAULT);
 
-        $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, student_number, grade_section) VALUES (?, ?, 'student', ?, ?, ?, ?)");
-        $stmt->bind_param("ssssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['student_number'], $pending['grade_section']);
+        $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, grade_section) VALUES (?, ?, 'student', ?, ?, ?)");
+        $stmt->bind_param("sssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['grade_section']);
 
         if ($stmt->execute()) {
             // Clear verification session
@@ -56,6 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,7 +79,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -89,7 +111,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
             color: #fff;
             letter-spacing: -1px;
             margin-bottom: 2rem;
-            box-shadow: 0 4px 16px rgba(106,90,224,0.35);
+            box-shadow: 0 4px 16px rgba(106, 90, 224, 0.35);
         }
 
         .auth-card {
@@ -98,7 +120,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
             padding: 2.5rem 2.25rem;
             width: 100%;
             max-width: 420px;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
             text-align: center;
         }
 
@@ -112,7 +134,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
         .auth-card .subtitle {
             font-size: 0.9rem;
             color: #6b7280;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
         }
 
         .alert-msg {
@@ -176,7 +199,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
         .code-input-wrap input:focus {
             border-color: #6A5AE0;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(106,90,224,0.12);
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
         }
 
         .btn-verify {
@@ -197,9 +220,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
             transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-verify:hover { opacity: 0.88; }
-        .btn-verify:active { transform: scale(0.98); }
-        .btn-verify:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-verify:hover {
+            opacity: 0.88;
+        }
+
+        .btn-verify:active {
+            transform: scale(0.98);
+        }
+
+        .resend-box {
+            margin-top: 1.5rem;
+            font-size: 0.88rem;
+            color: #6b7280;
+        }
+
+        .btn-resend {
+            background: none;
+            border: none;
+            color: #6A5AE0;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 0.88rem;
+        }
+
+        .btn-resend:hover {
+            color: #4F8CFF;
+        }
 
         .back-row {
             text-align: center;
@@ -214,7 +263,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
             text-decoration: none;
         }
 
-        .back-row a:hover { text-decoration: underline; }
+        .back-row a:hover {
+            text-decoration: underline;
+        }
 
         footer {
             margin-top: 2rem;
@@ -224,13 +275,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
         }
     </style>
 </head>
+
 <body>
 
-    <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge" style="object-fit: contain; background: transparent; box-shadow: none; border-radius: 16px;">
+    <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge"
+        style="object-fit: contain; background: transparent; box-shadow: none; border-radius: 16px;">
 
     <div class="auth-card">
         <h1>Email Verification</h1>
-        <p class="subtitle">Please enter the 6-digit verification code sent to <strong><?= htmlspecialchars($_SESSION['pending_register']['email']) ?></strong></p>
+        <p class="subtitle">Please enter the 6-digit verification code sent to
+            <strong><?= htmlspecialchars($_SESSION['pending_register']['email']) ?></strong>
+        </p>
 
         <?php if (!empty($message)): ?>
             <div class="alert-msg <?= $messageType ?>">
@@ -243,15 +298,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
             <div class="field-group">
                 <label for="code">Verification Code</label>
                 <div class="code-input-wrap">
-                    <input type="text" id="code" name="code" maxlength="6" pattern="\d{6}" required
-                           placeholder="000000" autocomplete="off" <?= $expired ? 'disabled' : '' ?>>
+                    <input type="text" id="code" name="code" maxlength="6" pattern="\d{6}" required placeholder="000000"
+                        autocomplete="off" autofocus>
                 </div>
             </div>
 
-            <button type="submit" class="btn-verify" <?= $expired ? 'disabled' : '' ?>>
+            <button type="submit" class="btn-verify" id="btnVerify">
                 <i class="fas fa-shield-alt"></i> Verify &amp; Create Account
             </button>
         </form>
+
+        <!-- Resend Option -->
+        <div class="resend-box">
+            Didn't get a code or expired?
+            <form method="POST" action="" style="display:inline;">
+                <input type="hidden" name="action" value="resend">
+                <button type="submit" class="btn-resend">Resend Code</button>
+            </form>
+        </div>
 
         <div class="back-row">
             Want to change details? <a href="register.php">Back to Register</a>
@@ -261,4 +325,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && !$expired) {
     <footer>© 2024 VB Explorer Academic &bull; Verification System</footer>
 
 </body>
+
 </html>

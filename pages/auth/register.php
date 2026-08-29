@@ -6,67 +6,84 @@ $message = "";
 $messageType = "success";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $fullname = trim($_POST['fullname']);
-    $student_number = trim($_POST['student_number']);
-    $email = trim($_POST['email']);
-    $username = trim($_POST['username']);
-    $password = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'] ?? '';
-    $grade_section = $_POST['grade_section'];
+    $first_name_raw = trim($_POST['first_name'] ?? '');
+    $last_name_raw = trim($_POST['last_name'] ?? '');
+    $mi_raw = trim($_POST['middle_initial'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $confirm_pass = $_POST['confirm_password'] ?? '';
+    $grade_section = $_POST['grade_section'] ?? '';
 
-    if (empty($fullname) || empty($student_number) || empty($email) || empty($username) || empty($password) || empty($confirm_password) || empty($grade_section)) {
-        $message = "All fields are required.";
+    // Auto-capitalize First Name & Last Name (First letter of each word capitalized)
+    $first_name = ucwords(strtolower($first_name_raw));
+    $last_name = ucwords(strtolower($last_name_raw));
+
+    // Format Middle Initial (uppercase single letter)
+    $clean_mi = strtoupper(str_replace('.', '', $mi_raw));
+    $middle_initial = !empty($clean_mi) ? substr($clean_mi, 0, 1) : '';
+
+    // Construct full name (e.g. "Juan D. Cruz" or "Juan Cruz")
+    if (!empty($middle_initial)) {
+        $fullname = $first_name . ' ' . $middle_initial . '. ' . $last_name;
+    } else {
+        $fullname = $first_name . ' ' . $last_name;
+    }
+
+    // Use email address as unique username for seamless login
+    $username = $email;
+
+    if (empty($first_name) || empty($last_name) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_section)) {
+        $message = "Please fill in all required fields.";
         $messageType = "error";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = "Invalid email format.";
+        $message = "Invalid email address format.";
         $messageType = "error";
-    } elseif ($password !== $confirm_password) {
+    } elseif ($password !== $confirm_pass) {
         $message = "Passwords do not match.";
         $messageType = "error";
+    } elseif (strlen($password) < 8) {
+        $message = "Password must be at least 8 characters long.";
+        $messageType = "error";
     } else {
-        // Check if username is taken
-        $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        $stmt->store_result();
-        if ($stmt->num_rows > 0) {
-            $message = "Username already taken. Please choose another.";
+        // Check if email is already registered
+        $stmt = $conn->prepare("SELECT id FROM users WHERE email = ? OR username = ?");
+        if (!$stmt) {
+            $message = "Database error (email check): " . $conn->error;
             $messageType = "error";
-            $stmt->close();
         } else {
-            $stmt->close();
-            // Check if email is registered
-            $stmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
-            $stmt->bind_param("s", $email);
+            $stmt->bind_param("ss", $email, $email);
             $stmt->execute();
             $stmt->store_result();
-            if ($stmt->num_rows > 0) {
-                $message = "Email already registered. Please login or use another email.";
+            $emailTaken = $stmt->num_rows > 0;
+            $stmt->close();
+
+            if ($emailTaken) {
+                $message = "Email address is already registered. Please login or use another email.";
                 $messageType = "error";
-                $stmt->close();
             } else {
-                $stmt->close();
-                
                 // Generate 6-digit verification code
                 $code = strval(rand(100000, 999999));
-                
+
                 $_SESSION['pending_register'] = [
                     'fullname' => $fullname,
-                    'student_number' => $student_number,
+                    'first_name' => $first_name,
+                    'last_name' => $last_name,
+                    'middle_initial' => $middle_initial,
                     'email' => $email,
                     'username' => $username,
                     'password' => $password,
                     'grade_section' => $grade_section
                 ];
                 $_SESSION['verification_code'] = $code;
-                $_SESSION['verification_expires'] = time() + 600; // 10 minutes
-                
+                $_SESSION['verification_expires'] = time() + 300; // 5 minutes
+
                 require_once __DIR__ . '/../../lib/email_helper.php';
-                if (send_verification_email($email, $code)) {
+                $emailResult = send_verification_email($email, $code);
+                if ($emailResult === true) {
                     header("Location: verify.php");
                     exit();
                 } else {
-                    $message = "Failed to send verification email. Please check your configuration.";
+                    $message = "Failed to send verification email: " . htmlspecialchars($emailResult);
                     $messageType = "error";
                 }
             }
@@ -97,85 +114,172 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-family: 'Inter', sans-serif;
             min-height: 100vh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, #EEEAFF 0%, #F3F0FF 40%, #FAFAFF 100%);
-            padding: 2.5rem 1rem;
+            padding: 2rem 1rem;
         }
 
-        /* ── Branding above card ── */
-        .brand-header {
-            text-align: center;
-            margin-bottom: 1.75rem;
-        }
-
-        .vb-badge {
-            width: 64px;
-            height: 64px;
-            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: -1px;
-            margin-bottom: 0.75rem;
-            box-shadow: 0 4px 16px rgba(106, 90, 224, 0.35);
-        }
-
-        .brand-header h2 {
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: #6A5AE0;
-            line-height: 1;
-            margin-bottom: 0.3rem;
-        }
-
-        .brand-header span {
-            font-size: 0.75rem;
-            letter-spacing: 0.15em;
-            color: #6b7280;
-            font-weight: 500;
-            text-transform: uppercase;
-        }
-
-        /* ── Card ── */
-        .auth-card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 2.25rem 2.25rem;
+        /* ── Split Card Container ── */
+        .register-container {
+            background: #ffffff;
+            border-radius: 24px;
             width: 100%;
-            max-width: 440px;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+            max-width: 980px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            box-shadow: 0 20px 60px rgba(106, 90, 224, 0.12);
+            overflow: hidden;
+            min-height: 580px;
         }
 
-        .auth-card .card-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #111;
+        /* ── Left Hero Panel ── */
+        .hero-panel {
+            background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%);
+            position: relative;
+            padding: 3rem 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .hero-panel::before {
+            content: '';
+            position: absolute;
+            bottom: -90px;
+            left: -90px;
+            width: 280px;
+            height: 280px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-panel::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .brand-top {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 1.6rem;
+            gap: 0.65rem;
+            position: relative;
+            z-index: 2;
         }
 
-        .auth-card .card-title i {
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+
+        .hero-content {
+            margin: auto 0;
+            position: relative;
+            z-index: 2;
+            padding: 1.5rem 0;
+        }
+
+        .hero-content h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.85rem;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .hero-content p {
+            font-size: 0.92rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            max-width: 280px;
+            margin: 0 auto 2.25rem;
+            font-weight: 400;
+        }
+
+        .btn-hero-outline {
+            display: inline-block;
+            padding: 0.8rem 2.75rem;
+            border: 2px solid #ffffff;
+            border-radius: 30px;
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-hero-outline:hover {
+            background: #ffffff;
             color: #6A5AE0;
-            font-size: 1.2rem;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-footer {
+            font-size: 0.76rem;
+            opacity: 0.75;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ── Right Form Panel ── */
+        .form-panel {
+            padding: 2.25rem 2.75rem 2.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            background: #ffffff;
+        }
+
+        .form-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #14172B;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.5px;
+        }
+
+        .form-subtitle {
+            font-size: 0.88rem;
+            color: #6b7280;
         }
 
         /* ── Alerts ── */
         .alert-msg {
-            border-radius: 10px;
-            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
             font-size: 0.875rem;
             margin-bottom: 1.25rem;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
         }
 
         .alert-msg.error {
@@ -190,29 +294,49 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: #6A5AE0;
         }
 
-        .alert-msg a {
-            color: inherit;
-            font-weight: 600;
+        /* ── Form Fields Grid ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.1rem 1.15rem;
+            margin-bottom: 1.5rem;
         }
 
-        /* ── Field ── */
+        .name-row {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 90px 1fr;
+            gap: 0.85rem;
+        }
+
         .field-group {
-            margin-bottom: 1.1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-group.full-width {
+            grid-column: 1 / -1;
         }
 
         .field-label {
             display: flex;
             align-items: center;
             gap: 0.45rem;
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.82rem;
+            font-weight: 600;
             color: #374151;
             margin-bottom: 0.45rem;
         }
 
         .field-label i {
-            color: #4b5563;
+            color: #6A5AE0;
             font-size: 0.85rem;
+        }
+
+        .field-label .opt-tag {
+            font-size: 0.72rem;
+            color: #9ca3af;
+            font-weight: 400;
         }
 
         .input-wrap {
@@ -224,14 +348,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .input-wrap input,
         .input-wrap select {
             width: 100%;
-            padding: 0.7rem 1rem;
+            padding: 0.75rem 1rem;
             border: 1.5px solid #e5e7eb;
-            border-radius: 10px;
-            font-size: 0.9rem;
+            border-radius: 12px;
+            font-size: 0.88rem;
             font-family: 'Inter', sans-serif;
             color: #111;
-            background: #fafafa;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #f9fafb;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
             outline: none;
             appearance: none;
             -webkit-appearance: none;
@@ -244,22 +368,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .input-wrap input:focus,
         .input-wrap select:focus {
             border-color: #6A5AE0;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(106, 90, 224, 0.1);
         }
 
-        /* select arrow */
         .select-wrap {
             position: relative;
         }
 
         .select-wrap select {
             padding-right: 2.5rem;
+            cursor: pointer;
         }
 
         .select-wrap .select-arrow {
             position: absolute;
-            right: 0.875rem;
+            right: 1rem;
             top: 50%;
             transform: translateY(-50%);
             color: #6b7280;
@@ -267,7 +391,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             font-size: 0.85rem;
         }
 
-        /* toggle password */
         .input-wrap .toggle-pw {
             position: absolute;
             right: 0.875rem;
@@ -275,8 +398,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             border: none;
             cursor: pointer;
             color: #9ca3af;
-            font-size: 0.95rem;
-            padding: 0;
+            font-size: 0.9rem;
+            padding: 0.25rem;
             transition: color 0.2s;
         }
 
@@ -285,187 +408,269 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .field-hint {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #6b7280;
             margin-top: 0.35rem;
         }
 
-        /* ── Button ── */
+        /* ── Submit Button ── */
+        .btn-submit-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
         .btn-register {
             width: 100%;
-            padding: 0.85rem;
-            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
-            color: #fff;
+            max-width: 280px;
+            padding: 0.88rem;
+            background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%);
+            color: #ffffff;
             border: none;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            font-weight: 600;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-            transition: opacity 0.2s, transform 0.15s;
+            gap: 0.6rem;
+            box-shadow: 0 6px 20px rgba(106, 90, 224, 0.28);
+            transition: all 0.25s ease;
         }
 
         .btn-register:hover {
-            opacity: 0.88;
+            opacity: 0.92;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(106, 90, 224, 0.38);
         }
 
         .btn-register:active {
             transform: scale(0.98);
         }
 
-        /* ── Login link ── */
-        .login-row {
+        .mobile-login-link {
+            display: none;
             text-align: center;
             margin-top: 1.5rem;
             font-size: 0.88rem;
             color: #6b7280;
         }
 
-        .login-row a {
+        .mobile-login-link a {
             color: #6A5AE0;
-            font-weight: 600;
+            font-weight: 700;
             text-decoration: none;
         }
 
-        .login-row a:hover {
-            text-decoration: underline;
-        }
+        /* ── Responsive Breakdown ── */
+        @media (max-width: 860px) {
+            .register-container {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+            }
 
-        /* ── Footer ── */
-        footer {
-            margin-top: 2rem;
-            font-size: 0.78rem;
-            color: #9ca3af;
-            text-align: center;
-            max-width: 360px;
-            line-height: 1.6;
+            .hero-panel {
+                padding: 2.25rem 1.75rem;
+            }
+
+            .hero-content {
+                padding: 1rem 0;
+            }
+
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero-content p {
+                margin-bottom: 1.5rem;
+            }
+
+            .form-panel {
+                padding: 2.25rem 1.5rem;
+            }
+
+            .name-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-login-link {
+                display: block;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Brand header -->
-    <div class="brand-header">
-        <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge" style="object-fit: contain; background: transparent; box-shadow: none; border-radius: 16px;">
-        <h2>VB Explorer</h2>
-        <span>E-Learning Platform</span>
-    </div>
+    <div class="register-container">
 
-    <div class="auth-card">
-        <div class="card-title">
-            <i class="fas fa-user-plus"></i> Student Registration
+        <!-- Left Hero Panel -->
+        <div class="hero-panel">
+            <div class="brand-top">
+                <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="brand-logo">
+                <span class="brand-name">VB Explorer</span>
+            </div>
+
+            <div class="hero-content">
+                <h1>Welcome Back!</h1>
+                <p>To keep connected with us please login with your personal info</p>
+                <a href="login.php" class="btn-hero-outline">SIGN IN</a>
+            </div>
+
+            <div class="hero-footer">
+                © 2024 VB Explorer E-Learning
+            </div>
         </div>
 
-        <?php if (!empty($message)): ?>
-            <div class="alert-msg <?= $messageType ?>">
-                <i class="fas <?= $messageType === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle' ?>"></i>
-                <span><?= $message ?></span>
+        <!-- Right Form Panel -->
+        <div class="form-panel">
+            <div class="form-header">
+                <h1 class="form-title">Create Account</h1>
+                <p class="form-subtitle">Fill in the details below to register your student account</p>
             </div>
-        <?php endif; ?>
 
-        <form method="POST" action="" id="registerForm" novalidate>
-
-            <!-- Full Name -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-user"></i> Full Name</div>
-                <div class="input-wrap">
-                    <input type="text" name="fullname" id="fullname" placeholder="Enter your full name" required
-                        pattern="[A-Za-z\s]+" title="Letters and spaces only">
+            <?php if (!empty($message)): ?>
+                <div class="alert-msg <?= $messageType ?>">
+                    <i class="fas <?= $messageType === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle' ?>"></i>
+                    <span><?= $message ?></span>
                 </div>
-            </div>
+            <?php endif; ?>
 
-            <!-- Student Number -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-id-badge"></i> Student Number</div>
-                <div class="input-wrap">
-                    <input type="text" name="student_number" id="student_number" placeholder="Enter your student number"
-                        required>
+            <form method="POST" action="" id="registerForm" novalidate>
+
+                <div class="form-grid">
+
+                    <!-- Name Row (First Name, Middle Initial Optional, Last Name) -->
+                    <div class="name-row">
+                        <!-- First Name -->
+                        <div class="field-group">
+                            <div class="field-label"><i class="fas fa-user"></i> First Name</div>
+                            <div class="input-wrap">
+                                <input type="text" name="first_name" id="first_name" placeholder="First name" required
+                                    pattern="[A-Za-z\s]+" title="Letters and spaces only"
+                                    value="<?= htmlspecialchars($_POST['first_name'] ?? '') ?>"
+                                    oninput="capitalizeWords(this)">
+                            </div>
+                        </div>
+
+                        <!-- Middle Initial (Optional) -->
+                        <div class="field-group">
+                            <div class="field-label"><i class="fas fa-font"></i> M.I. <span class="opt-tag">(Opt)</span>
+                            </div>
+                            <div class="input-wrap">
+                                <input type="text" name="middle_initial" id="middle_initial" placeholder="M.I."
+                                    maxlength="2" value="<?= htmlspecialchars($_POST['middle_initial'] ?? '') ?>"
+                                    oninput="formatMiddleInitial(this)">
+                            </div>
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="field-group">
+                            <div class="field-label"><i class="fas fa-user-tag"></i> Last Name</div>
+                            <div class="input-wrap">
+                                <input type="text" name="last_name" id="last_name" placeholder="Last name" required
+                                    pattern="[A-Za-z\s]+" title="Letters and spaces only"
+                                    value="<?= htmlspecialchars($_POST['last_name'] ?? '') ?>"
+                                    oninput="capitalizeWords(this)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="field-group full-width">
+                        <div class="field-label"><i class="fas fa-envelope"></i> Email Address</div>
+                        <div class="input-wrap">
+                            <input type="email" name="email" id="email" placeholder="Enter your email address" required
+                                autocomplete="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
+                        </div>
+                    </div>
+
+                    <!-- Section -->
+                    <div class="field-group full-width">
+                        <div class="field-label"><i class="fas fa-users"></i> Section</div>
+                        <div class="input-wrap select-wrap">
+                            <select name="grade_section" id="grade_section" required>
+                                <option value="">-- Select Section --</option>
+                                <?php
+                                $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
+                                if ($resSec) {
+                                    while ($sRow = $resSec->fetch_assoc()) {
+                                        $selected = (($_POST['grade_section'] ?? '') === $sRow['name']) ? 'selected' : '';
+                                        echo '<option value="' . htmlspecialchars($sRow['name']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
+                                    }
+                                }
+                                ?>
+                            </select>
+                            <i class="fas fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-lock"></i> Password</div>
+                        <div class="input-wrap">
+                            <input type="password" name="password" id="password" placeholder="Enter password" required
+                                minlength="8" autocomplete="new-password">
+                            <button type="button" class="toggle-pw" id="togglePassword" aria-label="Toggle password">
+                                <i class="fas fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                        <div class="field-hint">Min 8 characters</div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-shield-alt"></i> Confirm Password</div>
+                        <div class="input-wrap">
+                            <input type="password" name="confirm_password" id="confirm_password"
+                                placeholder="Confirm password" required minlength="8" autocomplete="new-password">
+                            <button type="button" class="toggle-pw" id="toggleConfirmPassword"
+                                aria-label="Toggle confirm password">
+                                <i class="fas fa-eye" id="toggleConfirmIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
-            </div>
 
-            <!-- Email Address -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-envelope"></i> Email Address</div>
-                <div class="input-wrap">
-                    <input type="email" name="email" id="email" placeholder="Enter your email address" required
-                        autocomplete="email">
-                </div>
-            </div>
-
-            <!-- Username -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-at"></i> Username</div>
-                <div class="input-wrap">
-                    <input type="text" name="username" id="username" placeholder="Choose a username" required
-                        pattern="[A-Za-z0-9_]+" title="Letters, numbers, and underscores only" autocomplete="username">
-                </div>
-            </div>
-
-            <!-- Password -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-lock"></i> Password</div>
-                <div class="input-wrap">
-                    <input type="password" name="password" id="password" placeholder="Enter your password" required
-                        minlength="8" autocomplete="new-password">
-                    <button type="button" class="toggle-pw" id="togglePassword" aria-label="Toggle password">
-                        <i class="fas fa-eye" id="toggleIcon"></i>
+                <div class="btn-submit-wrap">
+                    <button type="submit" class="btn-register">
+                        <i class="fas fa-user-plus"></i> Sign Up
                     </button>
                 </div>
-                <div class="field-hint">Password must be at least 8 characters long</div>
-            </div>
 
-            <!-- Confirm Password -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-shield-alt"></i> Confirm Password</div>
-                <div class="input-wrap">
-                    <input type="password" name="confirm_password" id="confirm_password" placeholder="Confirm your password" required
-                        minlength="8" autocomplete="new-password">
-                    <button type="button" class="toggle-pw" id="toggleConfirmPassword" aria-label="Toggle confirm password">
-                        <i class="fas fa-eye" id="toggleConfirmIcon"></i>
-                    </button>
+                <div class="mobile-login-link">
+                    Already have an account? <a href="login.php">Sign In</a>
                 </div>
-            </div>
-
-            <!-- Section -->
-            <div class="field-group">
-                <div class="field-label"><i class="fas fa-users"></i> Section</div>
-                <div class="input-wrap select-wrap">
-                    <select name="grade_section" id="grade_section" required>
-                        <option value="">-- Select Section --</option>
-                        <?php
-                        $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
-                        if ($resSec) {
-                            while ($sRow = $resSec->fetch_assoc()) {
-                                echo '<option value="' . htmlspecialchars($sRow['name']) . '">' . htmlspecialchars($sRow['name']) . '</option>';
-                            }
-                        }
-                        ?>
-                    </select>
-                    <i class="fas fa-chevron-down select-arrow"></i>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-register">
-                <i class="fas fa-user-plus"></i> Create Account
-            </button>
-        </form>
-
-        <div class="login-row">
-            <a href="login.php">
-                <i class="fas fa-sign-in-alt"></i> Already have an account? Login here
-            </a>
+            </form>
         </div>
-    </div>
 
-    <footer>© 2024 VB Explorer Academic Ecosystem. Powered by modern development practices.</footer>
+    </div>
 
     <script>
+        // Real-time Capitalization functions
+        function capitalizeWords(el) {
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            el.value = el.value.replace(/\b[a-z]/g, function (letter) {
+                return letter.toUpperCase();
+            });
+            el.setSelectionRange(start, end);
+        }
+
+        function formatMiddleInitial(el) {
+            let val = el.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+            if (val.length > 1) val = val.charAt(0);
+            el.value = val;
+        }
+
         // Toggle password visibility
         document.getElementById('togglePassword').addEventListener('click', function () {
             const input = document.getElementById('password');
@@ -494,9 +699,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         // Client-side validation
         document.getElementById('registerForm').addEventListener('submit', function (e) {
-            const fields = this.querySelectorAll('[required]');
+            const requiredFields = this.querySelectorAll('[required]');
             let valid = true;
-            fields.forEach(f => {
+            requiredFields.forEach(f => {
                 if (!f.value.trim()) {
                     f.style.borderColor = '#ef4444';
                     valid = false;

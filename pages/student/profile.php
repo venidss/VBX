@@ -43,13 +43,14 @@ $u->execute();
 $user = $u->get_result()->fetch_assoc();
 
 $student_name = $user['fullname'] ?? 'Student';
-$student_sec  = $user['grade_section'] ?? 'Unassigned';
-$student_num  = $user['student_number'] ?? 'Not set';
-$username     = $user['username'] ?? '';
-$initials     = strtoupper(substr($student_name, 0, 1));
+$student_sec = $user['grade_section'] ?? 'Unassigned';
+$student_num = $user['student_number'] ?? 'Not set';
+$username = $user['username'] ?? '';
+$initials = strtoupper(substr($student_name, 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -90,7 +91,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
             align-items: center;
             justify-content: center;
             margin: 0 auto 1rem;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
         }
 
         .profile-card-header h2 {
@@ -241,81 +242,82 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         }
     </style>
 </head>
+
 <body>
-<div class="main">
-    <div class="topbar">
-        <div class="topbar-left">
-            <h1>My Profile</h1>
-            <p>Manage your account settings & personal information</p>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>My Profile</h1>
+                <p>Manage your account settings & personal information</p>
+            </div>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"
+                style="background:#EF4444;color:#fff;padding:.4rem .9rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;"><i
+                    class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout" style="background:#EF4444;color:#fff;padding:.4rem .9rem;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:.4rem;"><i class="fas fa-sign-out-alt"></i> Logout</a>
-    </div>
 
-    <div class="content">
-        <?php if ($success_msg): ?>
-            <div class="alert-box alert-success"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($success_msg) ?></div>
-        <?php endif; ?>
-        <?php if ($error_msg): ?>
-            <div class="alert-box alert-error"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($error_msg) ?></div>
-        <?php endif; ?>
+        <div class="content">
+            <?php if ($success_msg): ?>
+                <div class="alert-box alert-success"><i class="fas fa-check-circle"></i>
+                    <?= htmlspecialchars($success_msg) ?></div>
+            <?php endif; ?>
+            <?php if ($error_msg): ?>
+                <div class="alert-box alert-error"><i class="fas fa-exclamation-circle"></i>
+                    <?= htmlspecialchars($error_msg) ?></div>
+            <?php endif; ?>
 
-        <div class="profile-container">
-            <!-- Left Info Card -->
-            <div class="profile-card">
-                <div class="profile-card-header">
-                    <div class="profile-big-avatar"><?= $initials ?></div>
-                    <h2><?= htmlspecialchars($student_name) ?></h2>
-                    <p>Student Account</p>
-                </div>
-                <div class="profile-info-list">
-                    <div class="info-item">
-                        <div class="info-icon"><i class="fas fa-user"></i></div>
-                        <div class="info-text">
-                            <label>Username</label>
-                            <span>@<?= htmlspecialchars($username) ?></span>
-                        </div>
+            <div class="profile-container">
+                <!-- Left Info Card -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-big-avatar"><?= $initials ?></div>
+                        <h2><?= htmlspecialchars($student_name) ?></h2>
+                        <p>Student Account</p>
                     </div>
-                    <div class="info-item">
-                        <div class="info-icon"><i class="fas fa-users"></i></div>
-                        <div class="info-text">
-                            <label>Section</label>
-                            <span><?= htmlspecialchars($student_sec) ?></span>
+                    <div class="profile-info-list">
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-user"></i></div>
+                            <div class="info-text">
+                                <label>Username</label>
+                                <span>@<?= htmlspecialchars($username) ?></span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-icon"><i class="fas fa-id-card"></i></div>
-                        <div class="info-text">
-                            <label>Student Number</label>
-                            <span><?= htmlspecialchars($student_num) ?></span>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-users"></i></div>
+                            <div class="info-text">
+                                <label>Section</label>
+                                <span><?= htmlspecialchars($student_sec) ?></span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Right Edit Form -->
-            <div class="form-card">
-                <h3><i class="fas fa-user-edit"></i> Edit Profile Information</h3>
-                <form method="POST" action="">
-                    <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" name="fullname" value="<?= htmlspecialchars($student_name) ?>" required>
-                    </div>
+                <!-- Right Edit Form -->
+                <div class="form-card">
+                    <h3><i class="fas fa-user-edit"></i> Edit Profile Information</h3>
+                    <form method="POST" action="">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="fullname" value="<?= htmlspecialchars($student_name) ?>" required>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Username (Read Only)</label>
-                        <input type="text" value="<?= htmlspecialchars($username) ?>" disabled style="background:#F4F5FB;cursor:not-allowed;">
-                    </div>
+                        <div class="form-group">
+                            <label>Username (Read Only)</label>
+                            <input type="text" value="<?= htmlspecialchars($username) ?>" disabled
+                                style="background:#F4F5FB;cursor:not-allowed;">
+                        </div>
 
-                    <div class="form-group">
-                        <label>New Password (leave blank to keep current)</label>
-                        <input type="password" name="new_password" placeholder="Enter new password...">
-                    </div>
+                        <div class="form-group">
+                            <label>New Password (leave blank to keep current)</label>
+                            <input type="password" name="new_password" placeholder="Enter new password...">
+                        </div>
 
-                    <button type="submit" name="update_profile" class="btn-save"><i class="fas fa-save"></i> Save Changes</button>
-                </form>
+                        <button type="submit" name="update_profile" class="btn-save"><i class="fas fa-save"></i> Save
+                            Changes</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
 </body>
+
 </html>
