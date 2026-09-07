@@ -695,8 +695,40 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         @media (max-width: 900px) {
+            .hero-section {
+                padding: 1.5rem 1rem 2rem;
+            }
+
             .hero-grid {
                 grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .hero-tag {
+                font-size: 0.75rem;
+                padding: 0.25rem 0.65rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .hero-heading {
+                font-size: 1.6rem;
+                margin-bottom: 0.6rem;
+            }
+
+            .hero-subtext {
+                font-size: 0.88rem;
+                line-height: 1.5;
+                margin-bottom: 1rem;
+            }
+
+            .hero-buttons {
+                gap: 0.6rem;
+                margin-top: 1rem;
+            }
+
+            .hero-buttons .btn {
+                padding: 0.5rem 1rem !important;
+                font-size: 0.85rem !important;
             }
 
             .nav-menu {
@@ -707,23 +739,111 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                 display: none;
             }
 
+            /* Hero stats row */
+            .hero-stats-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem 1rem;
+                margin-top: 1rem;
+                padding-top: 0.85rem;
+            }
+
+            .h-stat-num {
+                font-size: 0.95rem;
+            }
+
+            .h-stat-lbl {
+                font-size: 0.72rem;
+            }
+
+            /* Code mockup */
+            .mock-body {
+                grid-template-columns: 1fr;
+                min-height: 180px;
+            }
+
+            .mock-sidebar {
+                display: none;
+            }
+
+            .mock-code-area {
+                min-height: 180px;
+                font-size: 0.75rem;
+                padding: 0.75rem;
+            }
+
+            .window-title {
+                font-size: 0.68rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                max-width: 180px;
+            }
+
+            /* Sections & Cards responsive scaling */
+            .section-padding {
+                padding: 2rem 1rem;
+            }
+
+            .section-header {
+                margin-bottom: 1.5rem;
+            }
+
+            .section-subtitle {
+                font-size: 0.75rem;
+            }
+
+            .section-title {
+                font-size: 1.35rem;
+                margin-bottom: 0.35rem;
+            }
+
+            .section-desc {
+                font-size: 0.85rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .card-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .card-title {
+                font-size: 0.95rem;
+                margin-bottom: 0.25rem;
+            }
+
+            .card-text {
+                font-size: 0.85rem;
+            }
+
             /* Sandbox responsive */
             .sandbox-header {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 0.65rem;
-                padding: 0.75rem 1rem;
+                gap: 0.5rem;
+                padding: 0.65rem 0.85rem;
             }
 
             .sandbox-tabs {
                 flex-wrap: wrap;
-                gap: 0.4rem;
+                gap: 0.35rem;
                 width: 100%;
             }
 
             .sb-tab {
-                padding: 0.35rem 0.6rem;
-                font-size: 0.75rem;
+                padding: 0.3rem 0.5rem;
+                font-size: 0.72rem;
                 flex: 1 1 auto;
                 text-align: center;
             }
@@ -731,6 +851,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             .btn-execute {
                 width: 100%;
                 justify-content: center;
+                padding: 0.4rem 0.75rem;
+                font-size: 0.8rem;
             }
 
             .sb-body {
@@ -738,18 +860,53 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             }
 
             .sb-code-input {
-                min-height: 180px;
-                height: 180px;
+                min-height: 150px;
+                height: 150px;
+                padding: 0.85rem;
+                font-size: 0.8rem;
                 border-bottom: 1px solid var(--slate-700);
             }
 
             .sb-console {
                 border-left: none;
                 border-top: 1px solid var(--slate-700);
-                min-height: 140px;
+                min-height: 120px;
+                padding: 0.85rem;
+            }
+
+            .console-output {
+                font-size: 0.78rem;
+            }
+
+            /* Module List */
+            .module-card-list {
+                gap: 0.75rem;
+            }
+
+            .module-head {
+                padding: 0.6rem 0.85rem;
+            }
+
+            .mod-badge {
+                font-size: 0.72rem;
+                padding: 0.2rem 0.5rem;
+            }
+
+            .mod-name {
+                font-size: 0.88rem;
+            }
+
+            .module-content {
+                padding: 0.75rem 0.85rem;
+                font-size: 0.82rem;
             }
 
             /* Footer responsive */
+            .site-footer {
+                padding: 1.5rem 1rem 1rem;
+                font-size: 0.8rem;
+            }
+
             .footer-grid {
                 flex-direction: column;
                 align-items: flex-start;
@@ -760,40 +917,12 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             .footer-nav {
                 flex-wrap: wrap;
                 gap: 0.75rem;
+                font-size: 0.8rem;
             }
 
-            /* Hero stats row */
-            .hero-stats-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 0.75rem 1.25rem;
-            }
-
-            .h-stat-num {
-                font-size: 1rem;
-            }
-
-            /* Code mockup */
-            .mock-body {
-                grid-template-columns: 1fr;
-                min-height: 200px;
-            }
-
-            .mock-sidebar {
-                display: none;
-            }
-
-            .mock-code-area {
-                min-height: 200px;
-                font-size: 0.75rem;
-            }
-
-            .window-title {
-                font-size: 0.68rem;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-                max-width: 220px;
+            .copyright {
+                margin-top: 1rem;
+                font-size: 0.72rem;
             }
         }
     </style>
