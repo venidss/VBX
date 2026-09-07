@@ -8,19 +8,23 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VB Explorer | Visual Basic Learning Management System</title>
-    <meta name="description" content="An interactive learning management system for Visual Basic programming. Features hands-on code exercises, GUI form simulations, and automated activity evaluation.">
+    <meta name="description"
+        content="An interactive learning management system for Visual Basic programming. Features hands-on code exercises, GUI form simulations, and automated activity evaluation.">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-    
+
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
+
     <style>
         :root {
             --brand-primary: #4F46E5;
@@ -39,7 +43,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             --font-mono: 'JetBrains Mono', monospace;
         }
 
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
@@ -124,6 +130,15 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             gap: 0.75rem;
         }
 
+        .nav-cta .btn-ghost {
+            white-space: nowrap;
+        }
+
+        #navRegisterLink {
+            padding: 0.4rem 0.85rem;
+            font-size: 0.82rem;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -174,7 +189,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
         /* ── Hero Section ── */
         .hero-section {
-            padding: 4.5rem 2rem 5rem;
+            padding: 2.5rem 2rem 3rem;
             background: linear-gradient(180deg, var(--slate-50) 0%, #FFFFFF 100%);
             border-bottom: 1px solid var(--slate-200);
         }
@@ -184,7 +199,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             margin: 0 auto;
             display: grid;
             grid-template-columns: 1.1fr 0.9fr;
-            gap: 3.5rem;
+            gap: 2.5rem;
             align-items: center;
         }
 
@@ -203,12 +218,12 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .hero-heading {
-            font-size: 3rem;
+            font-size: 2.1rem;
             font-weight: 800;
             color: var(--slate-900);
             line-height: 1.15;
             letter-spacing: -0.02em;
-            margin-bottom: 1.25rem;
+            margin-bottom: 0.9rem;
         }
 
         .hero-heading span {
@@ -216,25 +231,26 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .hero-subtext {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             color: var(--slate-600);
-            margin-bottom: 2rem;
+            margin-bottom: 1.25rem;
             max-width: 540px;
         }
 
         .hero-buttons {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
             flex-wrap: wrap;
+            margin-top: 1.5rem;
         }
 
         .hero-stats-row {
-            margin-top: 2.5rem;
-            padding-top: 1.75rem;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
             border-top: 1px solid var(--slate-200);
             display: flex;
-            gap: 2.5rem;
+            gap: 1.75rem;
         }
 
         .h-stat {
@@ -243,7 +259,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .h-stat-num {
-            font-size: 1.5rem;
+            font-size: 1.15rem;
             font-weight: 800;
             color: var(--slate-900);
         }
@@ -259,7 +275,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             background: var(--slate-900);
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15), 0 1px 3px rgba(0,0,0,0.1);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1);
             border: 1px solid var(--slate-700);
         }
 
@@ -283,9 +299,17 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             border-radius: 50%;
         }
 
-        .dot-red { background: #EF4444; }
-        .dot-yellow { background: #F59E0B; }
-        .dot-green { background: #10B981; }
+        .dot-red {
+            background: #EF4444;
+        }
+
+        .dot-yellow {
+            background: #F59E0B;
+        }
+
+        .dot-green {
+            background: #10B981;
+        }
 
         .window-title {
             font-family: var(--font-mono);
@@ -342,11 +366,33 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             overflow-x: auto;
         }
 
-        .kw { color: #F472B6; font-weight: 600; } /* Keyword: Dim, If, Then */
-        .var { color: #38BDF8; }                  /* Variable name */
-        .type { color: #A78BFA; }                 /* Data type: Integer, String */
-        .str { color: #34D399; }                  /* String literal */
-        .cmt { color: #64748B; font-style: italic; } /* Comment */
+        .kw {
+            color: #F472B6;
+            font-weight: 600;
+        }
+
+        /* Keyword: Dim, If, Then */
+        .var {
+            color: #38BDF8;
+        }
+
+        /* Variable name */
+        .type {
+            color: #A78BFA;
+        }
+
+        /* Data type: Integer, String */
+        .str {
+            color: #34D399;
+        }
+
+        /* String literal */
+        .cmt {
+            color: #64748B;
+            font-style: italic;
+        }
+
+        /* Comment */
 
         .mock-output-banner {
             background: #162032;
@@ -368,7 +414,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
         /* ── Core Features Section ── */
         .section-padding {
-            padding: 5rem 2rem;
+            padding: 3rem 2rem;
         }
 
         .container {
@@ -379,7 +425,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         .section-header {
             text-align: center;
             max-width: 650px;
-            margin: 0 auto 3.5rem;
+            margin: 0 auto 2rem;
         }
 
         .section-subtitle {
@@ -393,10 +439,10 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .section-title {
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: var(--slate-900);
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
         }
 
         .section-desc {
@@ -414,7 +460,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             background: #FFFFFF;
             border: 1px solid var(--slate-200);
             border-radius: 12px;
-            padding: 1.75rem;
+            padding: 1.25rem;
             transition: all 0.25s ease;
         }
 
@@ -438,10 +484,10 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .card-title {
-            font-size: 1.15rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--slate-900);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.35rem;
         }
 
         .card-text {
@@ -559,7 +605,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         }
 
         .module-head {
-            padding: 1.1rem 1.5rem;
+            padding: 0.75rem 1.25rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -609,9 +655,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         .site-footer {
             background: var(--slate-900);
             color: #94A3B8;
-            padding: 3.5rem 2rem 2rem;
+            padding: 2rem 2rem 1.25rem;
             border-top: 1px solid var(--slate-800);
-            font-size: 0.88rem;
+            font-size: 0.85rem;
         }
 
         .footer-grid {
@@ -652,25 +698,118 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             .hero-grid {
                 grid-template-columns: 1fr;
             }
+
+            .nav-menu {
+                display: none;
+            }
+
+            .brand-logo span {
+                display: none;
+            }
+
+            /* Sandbox responsive */
+            .sandbox-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.65rem;
+                padding: 0.75rem 1rem;
+            }
+
+            .sandbox-tabs {
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                width: 100%;
+            }
+
+            .sb-tab {
+                padding: 0.35rem 0.6rem;
+                font-size: 0.75rem;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+
+            .btn-execute {
+                width: 100%;
+                justify-content: center;
+            }
+
             .sb-body {
                 grid-template-columns: 1fr;
             }
-            .nav-menu {
+
+            .sb-code-input {
+                min-height: 180px;
+                height: 180px;
+                border-bottom: 1px solid var(--slate-700);
+            }
+
+            .sb-console {
+                border-left: none;
+                border-top: 1px solid var(--slate-700);
+                min-height: 140px;
+            }
+
+            /* Footer responsive */
+            .footer-grid {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+                padding-bottom: 1rem;
+            }
+
+            .footer-nav {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            /* Hero stats row */
+            .hero-stats-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem 1.25rem;
+            }
+
+            .h-stat-num {
+                font-size: 1rem;
+            }
+
+            /* Code mockup */
+            .mock-body {
+                grid-template-columns: 1fr;
+                min-height: 200px;
+            }
+
+            .mock-sidebar {
                 display: none;
+            }
+
+            .mock-code-area {
+                min-height: 200px;
+                font-size: 0.75rem;
+            }
+
+            .window-title {
+                font-size: 0.68rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                max-width: 220px;
             }
         }
     </style>
 </head>
+
 <body>
 
     <!-- ── Header ── -->
     <header class="site-header">
         <div class="header-container">
             <a href="index.php" class="brand-logo">
-                <img src="assets/logo.svg" alt="VB Explorer Logo" style="width: 38px; height: 38px; border-radius: 8px;">
+                <img src="assets/logo.svg" alt="VB Explorer Logo"
+                    style="width: 38px; height: 38px; border-radius: 8px;">
                 <span>VB Explorer</span>
             </a>
-            
+
             <ul class="nav-menu">
                 <li><a href="#features">Features</a></li>
                 <li><a href="#sandbox">Interactive Editor</a></li>
@@ -679,7 +818,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 
             <div class="nav-cta">
                 <a href="pages/auth/login.php" class="btn btn-ghost" id="navLoginLink">Sign In</a>
-                <a href="pages/auth/register.php" class="btn btn-solid-primary" id="navRegisterLink">Register Account</a>
+                <a href="pages/auth/register.php" class="btn btn-solid-primary" id="navRegisterLink">Register</a>
             </div>
         </div>
     </header>
@@ -695,13 +834,16 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                     Interactive <span>Visual Basic</span> Learning Portal
                 </h1>
                 <p class="hero-subtitle">
-                    Designed for IT students and educators to practice Visual Basic programming syntax, build form event handlers, and complete course activities with automated feedback.
+                    Designed for IT students and educators to practice Visual Basic programming syntax, build form event
+                    handlers, and complete course activities with automated feedback.
                 </p>
                 <div class="hero-buttons">
-                    <a href="pages/auth/register.php" class="btn btn-solid-primary" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+                    <a href="pages/auth/register.php" class="btn btn-solid-primary"
+                        style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
                         <i class="fas fa-user-plus"></i> Student Enrollment
                     </a>
-                    <a href="pages/auth/login.php" class="btn btn-outline-primary" style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
+                    <a href="pages/auth/login.php" class="btn btn-outline-primary"
+                        style="padding: 0.75rem 1.5rem; font-size: 0.95rem;">
                         <i class="fas fa-sign-in-alt"></i> Account Login
                     </a>
                 </div>
@@ -748,10 +890,14 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                         </div>
                         <div class="mock-code-area">
                             <span class="kw">Public Class</span> <span class="type">MainForm</span><br>
-                            &nbsp;&nbsp;<span class="kw">Private Sub</span> <span class="var">btnSubmit_Click</span>(...)<br>
-                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Dim</span> <span class="var">studentScore</span> <span class="kw">As</span> <span class="type">Integer</span> = 85<br>
-                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">If</span> <span class="var">studentScore</span> >= 75 <span class="kw">Then</span><br>
-                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">lblResult</span>.Text = <span class="str">"Passed!"</span><br>
+                            &nbsp;&nbsp;<span class="kw">Private Sub</span> <span
+                                class="var">btnSubmit_Click</span>(...)<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">Dim</span> <span class="var">studentScore</span>
+                            <span class="kw">As</span> <span class="type">Integer</span> = 85<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">If</span> <span class="var">studentScore</span> >=
+                            75 <span class="kw">Then</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">lblResult</span>.Text = <span
+                                class="str">"Passed!"</span><br>
                             &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">End If</span><br>
                             &nbsp;&nbsp;<span class="kw">End Sub</span><br>
                             <span class="kw">End Class</span>
@@ -772,33 +918,40 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             <div class="section-header">
                 <span class="section-subtitle">System Overview</span>
                 <h2 class="section-title">Key Capabilities & Features</h2>
-                <p class="section-desc">Everything needed for effective Visual Basic instruction and coursework submission.</p>
+                <p class="section-desc">Everything needed for effective Visual Basic instruction and coursework
+                    submission.</p>
             </div>
 
             <div class="grid-3">
                 <div class="card">
                     <div class="card-icon"><i class="fas fa-code"></i></div>
                     <h3 class="card-title">Interactive Syntax Playground</h3>
-                    <p class="card-text">Practice Visual Basic statement blocks directly in the browser with instant console output validation.</p>
+                    <p class="card-text">Practice Visual Basic statement blocks directly in the browser with instant
+                        console output validation.</p>
                 </div>
 
                 <div class="card">
-                    <div class="card-icon" style="background:#ECFDF5; color:#10B981;"><i class="fas fa-check-double"></i></div>
+                    <div class="card-icon" style="background:#ECFDF5; color:#10B981;"><i
+                            class="fas fa-check-double"></i></div>
                     <h3 class="card-title">Automated Activity Evaluation</h3>
-                    <p class="card-text">Submissions are evaluated against activity criteria to provide rapid code assessment and scoring.</p>
+                    <p class="card-text">Submissions are evaluated against activity criteria to provide rapid code
+                        assessment and scoring.</p>
                 </div>
 
                 <div class="card">
-                    <div class="card-icon" style="background:#F0F9FF; color:#0EA5E9;"><i class="fas fa-users-cog"></i></div>
+                    <div class="card-icon" style="background:#F0F9FF; color:#0EA5E9;"><i class="fas fa-users-cog"></i>
+                    </div>
                     <h3 class="card-title">Teacher Management Portal</h3>
-                    <p class="card-text">Instructors can manage class sections, upload course lectures, design quizzes, and monitor student performance.</p>
+                    <p class="card-text">Instructors can manage class sections, upload course lectures, design quizzes,
+                        and monitor student performance.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ── Interactive Sandbox Section ── -->
-    <section class="section-padding" id="sandbox" style="background: var(--slate-50); border-y: 1px solid var(--slate-200);">
+    <section class="section-padding" id="sandbox"
+        style="background: var(--slate-50); border-y: 1px solid var(--slate-200);">
         <div class="container">
             <div class="section-header">
                 <span class="section-subtitle">Live Demo</span>
@@ -821,10 +974,13 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                     <textarea id="sbInput" class="sb-code-input" spellcheck="false"></textarea>
                     <div class="sb-console">
                         <div>
-                            <div style="font-size:0.75rem; color:#64748B; margin-bottom:0.5rem; text-transform:uppercase; font-weight:700;">Execution Output</div>
+                            <div
+                                style="font-size:0.75rem; color:#64748B; margin-bottom:0.5rem; text-transform:uppercase; font-weight:700;">
+                                Execution Output</div>
                             <div id="sbOutput" class="console-output">Click "Run Output" to execute...</div>
                         </div>
-                        <div style="font-size:0.78rem; color:#94A3B8; border-top: 1px solid var(--slate-800); padding-top: 0.5rem;">
+                        <div
+                            style="font-size:0.78rem; color:#94A3B8; border-top: 1px solid var(--slate-800); padding-top: 0.5rem;">
                             Status: <span style="color:#10B981;">Ready</span>
                         </div>
                     </div>
@@ -851,7 +1007,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                         <i class="fas fa-chevron-down chevron-icon" style="color:var(--slate-400)"></i>
                     </div>
                     <div class="module-content">
-                        Covers Visual Basic environment navigation, program structure, variable declarations (`Dim`), data types (Integer, String, Boolean), and basic input/output statements.
+                        Covers Visual Basic environment navigation, program structure, variable declarations (`Dim`),
+                        data types (Integer, String, Boolean), and basic input/output statements.
                     </div>
                 </div>
 
@@ -864,7 +1021,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                         <i class="fas fa-chevron-down chevron-icon" style="color:var(--slate-400)"></i>
                     </div>
                     <div class="module-content">
-                        Learn how to control program execution using `If...Then...Else` conditional branches, relational operators, and `Select Case` evaluation structures.
+                        Learn how to control program execution using `If...Then...Else` conditional branches, relational
+                        operators, and `Select Case` evaluation structures.
                     </div>
                 </div>
 
@@ -877,7 +1035,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                         <i class="fas fa-chevron-down chevron-icon" style="color:var(--slate-400)"></i>
                     </div>
                     <div class="module-content">
-                        Master loop control using `For...Next`, `Do While`, and `Do Until` statements. Includes single-dimensional and multi-dimensional array manipulation.
+                        Master loop control using `For...Next`, `Do While`, and `Do Until` statements. Includes
+                        single-dimensional and multi-dimensional array manipulation.
                     </div>
                 </div>
 
@@ -890,7 +1049,8 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
                         <i class="fas fa-chevron-down chevron-icon" style="color:var(--slate-400)"></i>
                     </div>
                     <div class="module-content">
-                        Understand Windows Forms control properties, Button `Click` events, TextBox inputs, Label displays, and dialog `MsgBox` user notifications.
+                        Understand Windows Forms control properties, Button `Click` events, TextBox inputs, Label
+                        displays, and dialog `MsgBox` user notifications.
                     </div>
                 </div>
             </div>
@@ -900,8 +1060,10 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <!-- ── Footer ── -->
     <footer class="site-footer">
         <div class="footer-grid">
-            <div style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: #fff; font-size: 1.1rem;">
-                <img src="assets/logo.svg" alt="VB Explorer Logo" style="width: 32px; height: 32px; border-radius: 6px;">
+            <div
+                style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: #fff; font-size: 1.1rem;">
+                <img src="assets/logo.svg" alt="VB Explorer Logo"
+                    style="width: 32px; height: 32px; border-radius: 6px;">
                 VB Explorer Learning System
             </div>
             <div class="footer-nav">
@@ -971,4 +1133,5 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         });
     </script>
 </body>
+
 </html>
