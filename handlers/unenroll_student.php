@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -13,7 +13,7 @@ $student_id = $_GET['student_id'] ?? null;
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$student_id || !$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -32,9 +32,9 @@ $stmt = $conn->prepare("DELETE FROM enrollments WHERE student_id = ? AND course_
 $stmt->bind_param("ii", $student_id, $course_id);
 
 if ($stmt->execute()) {
-    header("Location: /capstone/pages/admin/enroll_student.php?course_id=$course_id&message=Student unenrolled successfully");
+    header("Location: " . BASE_URL . "pages/admin/enroll_student.php?course_id=$course_id&message=Student unenrolled successfully");
 } else {
-    header("Location: /capstone/pages/admin/enroll_student.php?course_id=$course_id&error=Failed to unenroll student");
+    header("Location: " . BASE_URL . "pages/admin/enroll_student.php?course_id=$course_id&error=Failed to unenroll student");
 }
 exit();
 ?>

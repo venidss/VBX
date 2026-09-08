@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 $msg = $_SESSION['teacher_msg'] ?? '';
@@ -80,7 +80,7 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
       <div class="topbar-right">
         <div class="admin-info"><strong>Admin User</strong><span>System Administrator</span></div>
         <div class="av">A</div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
       </div>
     </div>
     <div class="content">
@@ -100,7 +100,7 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
             <h3><i class="fas fa-user-plus"></i> Teacher Information</h3>
           </div>
           <div class="panel-body">
-            <form method="POST" action="/capstone/handlers/add_teacher.php">
+            <form method="POST" action="<?= BASE_URL ?>handlers/add_teacher.php">
               <div class="form-field">
                 <label>Full Name</label>
                 <input type="text" name="fullname" placeholder="Enter teacher's full name" required>

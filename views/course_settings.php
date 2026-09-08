@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -12,7 +12,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -92,7 +92,7 @@ if (isset($_POST['update_settings'])) {
         } else {
             if ($stmt->execute()) {
                 $stmt->close();
-                header("Location: /capstone/views/course_settings.php?course_id=$course_id&message=Course settings updated successfully");
+                header("Location: " . BASE_URL . "views/course_settings.php?course_id=$course_id&message=Course settings updated successfully");
                 exit();
             }
             $error = "Failed to update course settings: " . $stmt->error;
@@ -238,11 +238,12 @@ if (isset($_POST['update_settings'])) {
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>" class="back-btn">
+            <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?php echo $course_id; ?>" class="back-btn">
                 <i class="fas fa-arrow-left"></i> Back to Course
             </a>
             <h5 style="margin-top: 10px;"><i class="fas fa-cog"></i> Course Settings -
-                <?php echo htmlspecialchars($course_name_value ?: 'Course'); ?></h5>
+                <?php echo htmlspecialchars($course_name_value ?: 'Course'); ?>
+            </h5>
         </div>
     </nav>
 
@@ -310,7 +311,7 @@ if (isset($_POST['update_settings'])) {
                                 <button type="submit" name="update_settings" class="btn btn-primary">
                                     <i class="fas fa-save"></i> Save Changes
                                 </button>
-                                <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?php echo $course_id; ?>"
                                     class="btn btn-secondary">
                                     <i class="fas fa-times"></i> Cancel
                                 </a>
@@ -388,7 +389,7 @@ if (isset($_POST['update_settings'])) {
                             Deleting a course will permanently remove it and all associated content. This action cannot
                             be undone.
                         </p>
-                        <a href="/capstone/handlers/delete_course.php?course_id=<?php echo $course_id; ?>"
+                        <a href="<?= BASE_URL ?>handlers/delete_course.php?course_id=<?php echo $course_id; ?>"
                             class="btn btn-danger"
                             onclick="return confirm('Are you sure? This will permanently delete the course and all its content.');">
                             <i class="fas fa-trash"></i> Delete Course

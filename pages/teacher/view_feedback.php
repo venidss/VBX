@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -17,7 +17,7 @@ $course_id = $_GET['course_id'] ?? null;
 $feedback_type = $_GET['type'] ?? 'lectures'; // 'lectures' or 'activities'
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -27,7 +27,7 @@ $stmt->bind_param("ii", $course_id, $teacher_id);
 $stmt->execute();
 $course_result = $stmt->get_result();
 if ($course_result->num_rows === 0) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 $course = $course_result->fetch_assoc();
@@ -308,7 +308,8 @@ $comments = $detail_stmt->get_result();
                 <h1>Feedback Analytics</h1>
                 <p><?= htmlspecialchars($course['course_name']) ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -318,7 +319,7 @@ $comments = $detail_stmt->get_result();
                     </h1>
                     <p><?= htmlspecialchars($course['course_name']) ?></p>
                 </div>
-                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
+                <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
 
@@ -448,7 +449,8 @@ $comments = $detail_stmt->get_result();
                                             </span>
                                         </div>
                                         <div style="font-size:.75rem;font-weight:600;color:#6A5AE0;margin-top:.2rem">
-                                            <?= htmlspecialchars($comment['title']) ?></div>
+                                            <?= htmlspecialchars($comment['title']) ?>
+                                        </div>
                                         <div class="comment-text">"<?= htmlspecialchars($comment['comment']) ?>"</div>
                                         <div class="comment-date"><?= date('M d, Y', strtotime($comment['created_at'])) ?></div>
                                     </div>

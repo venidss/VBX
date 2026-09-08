@@ -3,7 +3,7 @@ include __DIR__ . '/../../config/db.php';
 session_start();
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header('Location: /capstone/pages/auth/login.php');
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
 
@@ -14,7 +14,7 @@ $uStmt->execute();
 $teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
 
 $submission_id = $_GET['submission_id'] ?? null;
-$return_url = $_GET['return_url'] ?? '/capstone/pages/teacher/dashboard.php';
+$return_url = $_GET['return_url'] ?? (BASE_URL . 'pages/teacher/dashboard.php');
 
 if ($submission_id) {
     $stmt = $conn->prepare("
@@ -123,7 +123,8 @@ if ($submission_id) {
                 <h1>Grade Submission</h1>
                 <p><?= htmlspecialchars($submission['student_name'] ?? 'Student') ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -152,14 +153,15 @@ if ($submission_id) {
                     <?php if (!empty($submission['submission_file'])): ?>
                         <div style="margin-bottom:1rem">
                             <strong>Attached File:</strong> &nbsp;
-                            <a href="/capstone/<?= htmlspecialchars($submission['submission_file']) ?>" target="_blank"
+                            <a href="<?= BASE_URL ?><?= htmlspecialchars($submission['submission_file']) ?>" target="_blank"
                                 class="btn-secondary btn-sm"><i class="fas fa-paperclip"></i>
                                 <?= htmlspecialchars(basename($submission['submission_file'])) ?></a>
                         </div>
                     <?php endif; ?>
 
                     <div style="font-size:.78rem;color:#9ca3af">Submitted on:
-                        <?= date('F j, Y g:i A', strtotime($submission['submission_date'])) ?></div>
+                        <?= date('F j, Y g:i A', strtotime($submission['submission_date'])) ?>
+                    </div>
                 </div>
             </div>
 
@@ -169,7 +171,7 @@ if ($submission_id) {
                     <h3><i class="fas fa-check-circle"></i> Grade & Feedback</h3>
                 </div>
                 <div class="panel-body">
-                    <form action="/capstone/handlers/handle_grading.php" method="POST">
+                    <form action="<?= BASE_URL ?>handlers/handle_grading.php" method="POST">
                         <input type="hidden" name="submission_id" value="<?= htmlspecialchars($submission_id) ?>">
                         <input type="hidden" name="return_url" value="<?= htmlspecialchars($return_url) ?>">
 

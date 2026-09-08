@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -11,7 +11,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -442,7 +442,8 @@ $leaveCount = $leaveRequests->num_rows;
                 <h1><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></h1>
                 <p>Course Management Hub</p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
 
         <div class="content-scroll">
@@ -457,14 +458,14 @@ $leaveCount = $leaveRequests->num_rows;
                         <p>Student Enrollment Code: <span
                                 class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
                     </div>
-                    <a href="/capstone/pages/teacher/dashboard.php" class="back-link">
+                    <a href="<?= BASE_URL ?>pages/teacher/dashboard.php" class="back-link">
                         <i class="fas fa-arrow-left"></i> Back to Dashboard
                     </a>
                 </div>
 
                 <!-- Stats Grid -->
                 <div class="stats-grid">
-                    <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="stat-card">
+                    <a href="<?= BASE_URL ?>pages/teacher/lectures.php?course_id=<?= $course_id ?>" class="stat-card">
                         <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
                             <i class="fas fa-book"></i>
                         </div>
@@ -473,7 +474,7 @@ $leaveCount = $leaveRequests->num_rows;
                         <div class="stat-action">Manage →</div>
                     </a>
 
-                    <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>" class="stat-card">
+                    <a href="<?= BASE_URL ?>pages/teacher/activities.php?course_id=<?= $course_id ?>" class="stat-card">
                         <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
                             <i class="fas fa-tasks"></i>
                         </div>
@@ -482,7 +483,7 @@ $leaveCount = $leaveRequests->num_rows;
                         <div class="stat-action">Manage →</div>
                     </a>
 
-                    <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
+                    <a href="<?= BASE_URL ?>pages/teacher/quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
                         <div class="stat-icon" style="background:#FEF9C3; color:#CA8A04;">
                             <i class="fas fa-question-circle"></i>
                         </div>
@@ -491,7 +492,8 @@ $leaveCount = $leaveRequests->num_rows;
                         <div class="stat-action">Manage →</div>
                     </a>
 
-                    <a href="/capstone/pages/admin/enroll_student.php?course_id=<?= $course_id ?>" class="stat-card">
+                    <a href="<?= BASE_URL ?>pages/admin/enroll_student.php?course_id=<?= $course_id ?>"
+                        class="stat-card">
                         <div class="stat-icon" style="background:#FEE2E2; color:#DC2626;">
                             <i class="fas fa-users"></i>
                         </div>
@@ -500,7 +502,7 @@ $leaveCount = $leaveRequests->num_rows;
                         <div class="stat-action">Manage →</div>
                     </a>
 
-                    <a href="/capstone/pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures"
+                    <a href="<?= BASE_URL ?>pages/teacher/view_feedback.php?course_id=<?= $course_id ?>&type=lectures"
                         class="stat-card">
                         <div class="stat-icon" style="background:#FEF3C7; color:#F59E0B;">
                             <i class="fas fa-star"></i>
@@ -520,7 +522,7 @@ $leaveCount = $leaveRequests->num_rows;
                         <div class="qa-list">
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-file-pdf"></i> Add New Lecture Material</div>
-                                <a href="/capstone/pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture"
+                                <a href="<?= BASE_URL ?>pages/teacher/lectures.php?course_id=<?= $course_id ?>#add-lecture"
                                     class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Add Lecture
                                 </a>
@@ -528,7 +530,7 @@ $leaveCount = $leaveRequests->num_rows;
 
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-tasks"></i> Create Classroom Activity</div>
-                                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity"
+                                <a href="<?= BASE_URL ?>pages/teacher/activities.php?course_id=<?= $course_id ?>#add-activity"
                                     class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Create Activity
                                 </a>
@@ -537,7 +539,7 @@ $leaveCount = $leaveRequests->num_rows;
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-question-circle"></i> Create Assessment Quiz
                                 </div>
-                                <a href="/capstone/pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz"
+                                <a href="<?= BASE_URL ?>pages/teacher/quizzes.php?course_id=<?= $course_id ?>#add-quiz"
                                     class="btn-primary-custom">
                                     <i class="fas fa-plus"></i> Create Quiz
                                 </a>
@@ -547,7 +549,7 @@ $leaveCount = $leaveRequests->num_rows;
                                 <div class="qa-label"><i class="fas fa-key"
                                         style="background:#DCFCE7; color:#16a34a;"></i> VB.NET Simulation Right Answer
                                     Keys</div>
-                                <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary-custom"
+                                <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php" class="btn-primary-custom"
                                     style="background: #22c55e;">
                                     <i class="fas fa-key"></i> View Answer Keys
                                 </a>
@@ -556,14 +558,14 @@ $leaveCount = $leaveRequests->num_rows;
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson
                                     Sections</div>
-                                <a href="/capstone/pages/teacher/lesson_sections.php" class="btn-primary-custom">
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php" class="btn-primary-custom">
                                     <i class="fas fa-arrow-right"></i> Manage Sections
                                 </a>
                             </div>
 
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>
-                                <a href="/capstone/views/course_settings.php?course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>views/course_settings.php?course_id=<?= $course_id ?>"
                                     class="btn-primary-custom"
                                     style="background: #F3F0FF; color: #6A5AE0; border: 1px solid #E6E9FF;">
                                     <i class="fas fa-edit"></i> Edit Settings
@@ -622,7 +624,7 @@ $leaveCount = $leaveRequests->num_rows;
             fd.append('request_id', requestId);
             fd.append('action', action);
 
-            fetch('/capstone/handlers/handle_leave_request.php', { method: 'POST', body: fd })
+            fetch('<?= BASE_URL ?>handlers/handle_leave_request.php', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {

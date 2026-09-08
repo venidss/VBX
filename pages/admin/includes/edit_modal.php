@@ -133,6 +133,8 @@
 </style>
 
 <script>
+  const BASE_URL = '<?= BASE_URL ?>';
+
   function openEditModal(userId) {
     const modal = document.getElementById('editModal');
     modal.style.display = 'flex';
@@ -145,7 +147,7 @@
     document.getElementById('edit_password').value = '';
 
     // Fetch user data
-    fetch('/capstone/handlers/get_user.php?id=' + userId)
+    fetch(BASE_URL + 'handlers/get_user.php?id=' + userId)
       .then(r => r.json())
       .then(data => {
         if (data.error) { showModalFlash(data.error, 'error'); return; }
@@ -184,7 +186,7 @@
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
 
-    fetch('/capstone/pages/admin/update_user.php', {
+    fetch(BASE_URL + 'pages/admin/update_user.php', {
       method: 'POST',
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
       body: new FormData(form)

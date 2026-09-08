@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 
@@ -350,7 +350,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       <div class="topbar-right">
         <div class="admin-info"><strong>Admin User</strong><span>System Administrator</span></div>
         <div class="av">A</div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
       </div>
     </div>
     <div class="content">
@@ -482,6 +482,8 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
   </div>
 
   <script>
+    const BASE_URL = '<?= BASE_URL ?>';
+
     function selectSection(secName, cardElem) {
       document.querySelectorAll('.sec-card').forEach(c => c.classList.remove('active'));
       cardElem.classList.add('active');
@@ -523,7 +525,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       const formData = new FormData();
       formData.append('name', val);
 
-      fetch('/capstone/pages/admin/create_section.php', { method: 'POST', body: formData })
+      fetch(BASE_URL + 'pages/admin/create_section.php', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
           if (data.success) {

@@ -3,12 +3,12 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
 $teacher_id = $_SESSION['user_id'];
-$course_id  = $_GET['course_id'] ?? null;
+$course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
     die("No course specified.");
@@ -36,12 +36,12 @@ $conn->query("CREATE TABLE IF NOT EXISTS quiz_attempt_answers (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $quiz_title   = trim($_POST['quiz_title'] ?? '');
+    $quiz_title = trim($_POST['quiz_title'] ?? '');
     $instructions = trim($_POST['instructions'] ?? '');
-    $questions    = $_POST['questions'] ?? [];
+    $questions = $_POST['questions'] ?? [];
 
     if (!$quiz_title) {
-        header("Location: /capstone/pages/teacher/quizzes.php?course_id={$course_id}&message=Quiz+title+is+required");
+        header("Location: " . BASE_URL . "pages/teacher/quizzes.php?course_id={$course_id}&message=Quiz+title+is+required");
         exit();
     }
 
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($validQuestions)) {
-        header("Location: /capstone/pages/teacher/quizzes.php?course_id={$course_id}&message=At+least+one+question+is+required");
+        header("Location: " . BASE_URL . "pages/teacher/quizzes.php?course_id={$course_id}&message=At+least+one+question+is+required");
         exit();
     }
 
@@ -74,7 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($validQuestions as $q) {
         $question_text = trim($q['text'] ?? '');
         $question_type = trim($q['type'] ?? 'multiple');
-        if (!$question_text) continue;
+        if (!$question_text)
+            continue;
 
         $stmtQ = $conn->prepare("INSERT INTO quiz_questions (quiz_id, question_text, question_type) VALUES (?, ?, ?)");
         if (!$stmtQ) {
@@ -113,7 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             foreach ($choices as $idx => $choice_text) {
                 $choice_text = trim($choice_text);
-                if (!$choice_text) continue;
+                if (!$choice_text)
+                    continue;
 
                 // $idx is 0-based; form sends values 1,2,3,4
                 $is_correct = in_array($idx + 1, $correct_choices) ? 1 : 0;
@@ -127,9 +129,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    header("Location: /capstone/pages/teacher/quizzes.php?course_id={$course_id}&message=Quiz+saved+successfully");
+    header("Location: " . BASE_URL . "pages/teacher/quizzes.php?course_id={$course_id}&message=Quiz+saved+successfully");
     exit();
 } else {
-    header("Location: /capstone/pages/teacher/quizzes.php?course_id={$course_id}");
+    header("Location: " . BASE_URL . "pages/teacher/quizzes.php?course_id={$course_id}");
     exit();
 }

@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 

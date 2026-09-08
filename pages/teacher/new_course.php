@@ -4,7 +4,7 @@ include __DIR__ . '/../../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -45,6 +45,7 @@ $activities = $activities_stmt->get_result();
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Course Management: <?= htmlspecialchars($course['course_name']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -52,39 +53,46 @@ $activities = $activities_stmt->get_result();
     <style>
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             border-bottom: 3px solid #1a73e8;
         }
+
         .navbar .navbar-brand {
             color: #1a73e8 !important;
             font-weight: 600;
         }
+
         .navbar .nav-link {
             color: #1f2937 !important;
             font-weight: 500;
         }
+
         .navbar .nav-link:hover {
             color: #1a73e8 !important;
         }
+
         .activity-card {
             border-left: 4px solid #0d6efd;
             margin-bottom: 1rem;
             transition: transform 0.2s;
         }
+
         .activity-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
         }
+
         .submission-table {
             background: white;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
         }
     </style>
 </head>
+
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
-        <div class="container">            <a class="navbar-brand" href="/capstone/pages/teacher/dashboard.php">
+        <div class="container"> <a class="navbar-brand" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
                 <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Portal
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -93,12 +101,12 @@ $activities = $activities_stmt->get_result();
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/teacher/dashboard.php">
+                        <a class="nav-link" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
                             <i class="fas fa-home"></i> Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/auth/logout.php">
+                        <a class="nav-link" href="<?= BASE_URL ?>pages/auth/logout.php">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </a>
                     </li>
@@ -140,9 +148,8 @@ $activities = $activities_stmt->get_result();
                                         </div>
                                     </div>
                                     <div>
-                                        <button class="btn btn-primary" type="button" 
-                                                data-bs-toggle="collapse" 
-                                                data-bs-target="#submissions-<?= $activity['id'] ?>">
+                                        <button class="btn btn-primary" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#submissions-<?= $activity['id'] ?>">
                                             <i class="fas fa-list"></i> View Submissions
                                         </button>
                                     </div>
@@ -166,12 +173,12 @@ $activities = $activities_stmt->get_result();
                                     <?php if ($submissions->num_rows > 0): ?>
                                         <div class="table-responsive submission-table">
                                             <table class="table table-hover mb-0">
-                                                    <tr>
-                                                        <th>Student</th>
-                                                        <th>Submitted</th>
-                                                        <th>Status</th>
-                                                        <th>Actions</th>
-                                                    </tr>
+                                                <tr>
+                                                    <th>Student</th>
+                                                    <th>Submitted</th>
+                                                    <th>Status</th>
+                                                    <th>Actions</th>
+                                                </tr>
                                                 </thead>
                                                 <tbody>
                                                     <?php while ($submission = $submissions->fetch_assoc()): ?>
@@ -198,12 +205,12 @@ $activities = $activities_stmt->get_result();
                                                                 <?php endif; ?>
                                                             </td>
                                                             <td>
-                                                                <a href="/capstone/pages/teacher/grade_activity.php?submission_id=<?= $submission['id'] ?>" 
-                                                                   class="btn btn-sm btn-primary">
+                                                                <a href="<?= BASE_URL ?>pages/teacher/grade_activity.php?submission_id=<?= $submission['id'] ?>"
+                                                                    class="btn btn-sm btn-primary">
                                                                     <?= $submission['grade'] !== null ? 'Update Grade' : 'Grade' ?>
                                                                 </a>
-                                                                <a href="/capstone/pages/teacher/view_submission.php?id=<?= $submission['id'] ?>&course_id=<?= $course_id ?>" 
-                                                                   class="btn btn-sm btn-info">
+                                                                <a href="<?= BASE_URL ?>pages/teacher/view_submission.php?id=<?= $submission['id'] ?>&course_id=<?= $course_id ?>"
+                                                                    class="btn btn-sm btn-info">
                                                                     View Details
                                                                 </a>
                                                             </td>
@@ -235,17 +242,17 @@ $activities = $activities_stmt->get_result();
                     <div class="card-body">
                         <form method="post" action="add_activity.php">
                             <input type="hidden" name="course_id" value="<?= $course_id ?>">
-                            
+
                             <div class="mb-3">
                                 <label class="form-label">Title</label>
                                 <input type="text" name="title" class="form-control" required>
                             </div>
-                            
+
                             <div class="mb-3">
                                 <label class="form-label">Instructions</label>
                                 <textarea name="instructions" class="form-control" rows="4" required></textarea>
                             </div>
-                            
+
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-plus"></i> Create Activity
                             </button>
@@ -258,4 +265,5 @@ $activities = $activities_stmt->get_result();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

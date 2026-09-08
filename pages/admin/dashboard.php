@@ -232,7 +232,8 @@ $bar_max = max(array_column($bar_data, 'cnt') ?: [1]);
     <div class="topbar">
       <div class="topbar-left">
         <h1 style="font-size:1.2rem;font-weight:700;color:#14172B;margin:0;">Admin Dashboard</h1>
-        <p style="font-size:.82rem;color:#5A5980;margin-top:.15rem;margin-bottom:0;">Welcome back to VB Explorer Academic Management Portal 👋</p>
+        <p style="font-size:.82rem;color:#5A5980;margin-top:.15rem;margin-bottom:0;">Welcome back to VB Explorer
+          Academic Management Portal 👋</p>
       </div>
     </div>
     <div class="content">
@@ -289,13 +290,16 @@ $bar_max = max(array_column($bar_data, 'cnt') ?: [1]);
             <h3><i class="fas fa-bolt"></i> Quick Links</h3>
           </div>
           <div class="panel-body ql-list">
-            <a href="/capstone/pages/admin/create_teacher.php" class="ql-link"><i class="fas fa-user-plus"></i> Create
+            <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="ql-link"><i class="fas fa-user-plus"></i>
+              Create
               Teacher Account</a>
-            <a href="/capstone/pages/admin/teachers.php" class="ql-link"><i class="fas fa-chalkboard-teacher"></i> View
+            <a href="<?= BASE_URL ?>pages/admin/teachers.php" class="ql-link"><i class="fas fa-chalkboard-teacher"></i>
+              View
               Registered Teachers</a>
-            <a href="/capstone/pages/admin/students.php" class="ql-link"><i class="fas fa-user-graduate"></i> View All
+            <a href="<?= BASE_URL ?>pages/admin/students.php" class="ql-link"><i class="fas fa-user-graduate"></i> View
+              All
               Students</a>
-            <a href="/capstone/pages/admin/sections.php" class="ql-link"><i class="fas fa-users"></i> Students by
+            <a href="<?= BASE_URL ?>pages/admin/sections.php" class="ql-link"><i class="fas fa-users"></i> Students by
               Section</a>
           </div>
         </div>
@@ -304,7 +308,7 @@ $bar_max = max(array_column($bar_data, 'cnt') ?: [1]);
         <div class="panel">
           <div class="panel-header">
             <h3><i class="fas fa-user-plus"></i> New Teachers</h3>
-            <a href="/capstone/pages/admin/teachers.php"
+            <a href="<?= BASE_URL ?>pages/admin/teachers.php"
               style="font-size:.75rem;font-weight:600;color:#6A5AE0;text-decoration:none">View all →</a>
           </div>
           <div class="panel-body" style="padding-bottom:1.15rem">

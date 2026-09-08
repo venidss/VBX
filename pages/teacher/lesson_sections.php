@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_section'])) {
 if (isset($_GET['delete_id'])) {
     $del_id = (int) $_GET['delete_id'];
     $conn->query("DELETE FROM lesson_sections WHERE id = $del_id");
-    header("Location: /capstone/pages/teacher/lesson_sections.php?msg=deleted");
+    header("Location: " . BASE_URL . "pages/teacher/lesson_sections.php?msg=deleted");
     exit();
 }
 if (isset($_GET['msg']))
@@ -181,7 +181,8 @@ $sections = $conn->query("SELECT ls.*, (SELECT COUNT(*) FROM section_quizzes sq 
                 <h1>Lesson Sections</h1>
                 <p>Manage all lesson sections and quizzes</p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -193,7 +194,7 @@ $sections = $conn->query("SELECT ls.*, (SELECT COUNT(*) FROM section_quizzes sq 
             <div class="panel" style="margin-bottom:1.25rem">
                 <div class="panel-header">
                     <h3><i class="fas fa-plus"></i> Add New Lesson Section</h3>
-                    <a href="/capstone/views/section_quiz_scores.php" class="btn-secondary btn-sm"><i
+                    <a href="<?= BASE_URL ?>views/section_quiz_scores.php" class="btn-secondary btn-sm"><i
                             class="fas fa-chart-bar"></i> View Scores</a>
                 </div>
                 <div class="panel-body">
@@ -268,7 +269,7 @@ $sections = $conn->query("SELECT ls.*, (SELECT COUNT(*) FROM section_quizzes sq 
                                     <span class="quiz-badge"><i class="fas fa-question"></i> <?= $s['quiz_count'] ?> quiz</span>
                                 </div>
                                 <div class="row-actions">
-                                    <a href="/capstone/pages/teacher/section_quizzes.php?section_id=<?= $s['id'] ?>"
+                                    <a href="<?= BASE_URL ?>pages/teacher/section_quizzes.php?section_id=<?= $s['id'] ?>"
                                         class="btn-secondary btn-sm"><i class="fas fa-question-circle"></i> Manage Quiz</a>
                                     <a href="?delete_id=<?= $s['id'] ?>" class="btn-danger btn-sm"
                                         onclick="return confirm('Delete this section and all its quizzes?')"><i

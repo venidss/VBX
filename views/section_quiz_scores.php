@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['teacher', 'admin'])) {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -83,7 +83,8 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
             --bg-color: #FAFAFF;
         }
 
-        html, body {
+        html,
+        body {
             height: 100%;
             background: var(--bg-color);
         }
@@ -376,7 +377,8 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
                 <h1>Section Quiz Scores</h1>
                 <p>Student Performance & Assessment Analytics</p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
 
         <div class="content">
@@ -384,9 +386,10 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
             <div class="sq-banner">
                 <div>
                     <h1><i class="fas fa-chart-bar"></i> Quiz Analytics & Student Scores</h1>
-                    <p>Comprehensive breakdown of student scores, completion rates, and pass/fail metrics across all interactive lesson sections.</p>
+                    <p>Comprehensive breakdown of student scores, completion rates, and pass/fail metrics across all
+                        interactive lesson sections.</p>
                 </div>
-                <a href="/capstone/pages/teacher/lesson_sections.php" class="back-link-btn">
+                <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php" class="back-link-btn">
                     <i class="fas fa-arrow-left"></i> Back to Sections
                 </a>
             </div>
@@ -438,7 +441,8 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
             <div class="filter-panel">
                 <form method="GET" class="filter-form">
                     <div class="filter-group">
-                        <label class="filter-label"><i class="fas fa-filter" style="color:#6A5AE0"></i> Filter by Lesson:</label>
+                        <label class="filter-label"><i class="fas fa-filter" style="color:#6A5AE0"></i> Filter by
+                            Lesson:</label>
                         <select name="lesson" class="filter-select">
                             <option value="">All Lessons</option>
                             <?php foreach ($lessons as $l): ?>
@@ -451,7 +455,7 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
 
                     <button type="submit" class="btn-apply"><i class="fas fa-check"></i> Apply</button>
                     <?php if ($lesson_filter): ?>
-                        <a href="/capstone/views/section_quiz_scores.php" class="btn-clear">Reset</a>
+                        <a href="<?= BASE_URL ?>views/section_quiz_scores.php" class="btn-clear">Reset</a>
                     <?php endif; ?>
                 </form>
             </div>
@@ -460,9 +464,12 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
             <div class="table-panel">
                 <?php if (empty($rows)): ?>
                     <div style="padding:3rem; text-align:center; color:#5A5980;">
-                        <i class="fas fa-inbox" style="font-size:2.5rem; margin-bottom:0.75rem; color:#cbd5e1; display:block;"></i>
-                        <h4 style="font-size:1rem; font-weight:700; color:#14172B; margin-bottom:0.25rem;">No Quiz Attempts Found</h4>
-                        <p style="font-size:0.85rem; margin:0;">Student quiz submissions will automatically appear here once completed.</p>
+                        <i class="fas fa-inbox"
+                            style="font-size:2.5rem; margin-bottom:0.75rem; color:#cbd5e1; display:block;"></i>
+                        <h4 style="font-size:1rem; font-weight:700; color:#14172B; margin-bottom:0.25rem;">No Quiz Attempts
+                            Found</h4>
+                        <p style="font-size:0.85rem; margin:0;">Student quiz submissions will automatically appear here once
+                            completed.</p>
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
@@ -493,7 +500,8 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
                                             <span class="badge-lesson">Lesson <?= $r['lesson_number'] ?></span>
                                         </td>
                                         <td style="max-width:240px; font-weight:500;">
-                                            <?= htmlspecialchars(substr($r['section_title'], 0, 40)) ?><?= strlen($r['section_title']) > 40 ? '…' : '' ?>
+                                            <?= htmlspecialchars(substr($r['section_title'], 0, 40)) ?>
+                                            <?= strlen($r['section_title']) > 40 ? '…' : '' ?>
                                         </td>
                                         <td style="font-weight:600; color:#6A5AE0;">
                                             <?= htmlspecialchars($r['quiz_title']) ?>
@@ -503,7 +511,9 @@ $avg_pct = $total_attempts ? round(array_sum(array_column($rows, 'percent')) / $
                                                 <?= $r['score'] ?> / <?= $r['total_questions'] ?> (<?= $r['percent'] ?>%)
                                             </div>
                                             <div class="score-bar-wrap">
-                                                <div class="score-bar-fill" style="width:<?= min($r['percent'], 100) ?>%; background:<?= $r['passed'] ? '#16a34a' : '#ef4444' ?>;"></div>
+                                                <div class="score-bar-fill"
+                                                    style="width:<?= min($r['percent'], 100) ?>%; background:<?= $r['passed'] ? '#16a34a' : '#ef4444' ?>;">
+                                                </div>
                                             </div>
                                             <div style="font-size:0.7rem; color:#5A5980; margin-top:2px;">
                                                 Required: <?= $r['pass_score'] ?>%

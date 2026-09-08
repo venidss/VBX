@@ -4,7 +4,7 @@ include __DIR__ . '/../../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -12,7 +12,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -251,7 +251,7 @@ $stmt_courses->close();
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="/capstone/pages/teacher/course.php?id=<?php echo $course_id; ?>" class="back-btn">
+            <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?php echo $course_id; ?>" class="back-btn">
                 <i class="fas fa-arrow-left"></i> Back to Course
             </a>
             <h5 style="margin-top: 10px;"><i class="fas fa-user-plus"></i> Enrolled Students -
@@ -316,7 +316,7 @@ $stmt_courses->close();
                                         <?php echo empty($other_courses) ? 'disabled' : ''; ?>>
                                         <i class="fas fa-random"></i> Transfer
                                     </button>
-                                    <a href="/capstone/handlers/unenroll_student.php?student_id=<?php echo $student['id']; ?>&course_id=<?php echo $course_id; ?>"
+                                    <a href="<?= BASE_URL ?>handlers/unenroll_student.php?student_id=<?php echo $student['id']; ?>&course_id=<?php echo $course_id; ?>"
                                         class="btn btn-sm btn-danger m-1" onclick="return confirm('Unenroll this student?')">
                                         <i class="fas fa-trash"></i> Unenroll
                                     </a>
@@ -411,6 +411,7 @@ $stmt_courses->close();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const BASE_URL = '<?= BASE_URL ?>';
         let transferModalEl;
         let workModalEl;
         document.addEventListener('DOMContentLoaded', function () {
@@ -434,7 +435,7 @@ $stmt_courses->close();
             workModalEl.show();
 
             const course_id = '<?php echo $course_id; ?>';
-            fetch(`/capstone/handlers/get_student_work.php?student_id=${studentId}&course_id=${course_id}`)
+            fetch(`${BASE_URL}handlers/get_student_work.php?student_id=${studentId}&course_id=${course_id}`)
                 .then(r => r.json())
                 .then(data => {
                     document.getElementById('activities-loading').classList.add('d-none');
@@ -501,7 +502,7 @@ $stmt_courses->close();
                                 
                                 ${a.submission_id ? `
                                     <div class="mt-2 text-end">
-                                        <a href="/capstone/pages/teacher/grade_activity.php?submission_id=${a.submission_id}&return_url=${encodeURIComponent(window.location.href)}" class="btn btn-sm btn-primary py-1 px-2" style="font-size: 11px;">
+                                        <a href="${BASE_URL}pages/teacher/grade_activity.php?submission_id=${a.submission_id}&return_url=${encodeURIComponent(window.location.href)}" class="btn btn-sm btn-primary py-1 px-2" style="font-size: 11px;">
                                             <i class="fas fa-edit"></i> ${a.grade !== null ? 'Update Grade' : 'Grade Assignment'}
                                         </a>
                                     </div>
@@ -618,7 +619,7 @@ $stmt_courses->close();
             fd.append('from_course_id', fromCourseId);
             fd.append('to_course_id', targetCourseId);
 
-            fetch('/capstone/handlers/transfer_student.php', {
+            fetch(`${BASE_URL}handlers/transfer_student.php`, {
                 method: 'POST',
                 body: fd
             })

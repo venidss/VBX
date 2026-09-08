@@ -5,18 +5,26 @@ include __DIR__ . '/../../config/db.php';
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    if ($isAjax) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit(); }
-    header("Location: /capstone/pages/auth/login.php"); exit();
+    if ($isAjax) {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+        exit();
+    }
+    header("Location: " . BASE_URL . "pages/auth/login.php");
+    exit();
 }
 
-$id       = intval($_POST['id'] ?? 0);
+$id = intval($_POST['id'] ?? 0);
 $username = trim($_POST['username'] ?? '');
 $fullname = trim($_POST['fullname'] ?? '');
 $password = $_POST['password'] ?? '';
 
 if (!$id || !$username || !$fullname) {
-    if ($isAjax) { echo json_encode(['success'=>false,'message'=>'Required fields missing']); exit(); }
-    header("Location: /capstone/pages/admin/dashboard.php"); exit();
+    if ($isAjax) {
+        echo json_encode(['success' => false, 'message' => 'Required fields missing']);
+        exit();
+    }
+    header("Location: " . BASE_URL . "pages/admin/dashboard.php");
+    exit();
 }
 
 // Get role
@@ -28,37 +36,43 @@ $role = $row['role'] ?? '';
 
 if ($role === 'student') {
     $student_number = trim($_POST['student_number'] ?? '');
-    $grade_section  = trim($_POST['grade_section'] ?? '');
+    $grade_section = trim($_POST['grade_section'] ?? '');
     if (!empty($password)) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,password=?,student_number=?,grade_section=? WHERE id=?");
-        $stmt->bind_param("sssssi", $username,$fullname,$hashed,$student_number,$grade_section,$id);
+        $stmt->bind_param("sssssi", $username, $fullname, $hashed, $student_number, $grade_section, $id);
     } else {
         $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,student_number=?,grade_section=? WHERE id=?");
-        $stmt->bind_param("ssssi", $username,$fullname,$student_number,$grade_section,$id);
+        $stmt->bind_param("ssssi", $username, $fullname, $student_number, $grade_section, $id);
     }
 } else {
     if (!empty($password)) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,password=? WHERE id=?");
-        $stmt->bind_param("sssi", $username,$fullname,$hashed,$id);
+        $stmt->bind_param("sssi", $username, $fullname, $hashed, $id);
     } else {
         $stmt = $conn->prepare("UPDATE users SET username=?,fullname=? WHERE id=?");
-        $stmt->bind_param("ssi", $username,$fullname,$id);
+        $stmt->bind_param("ssi", $username, $fullname, $id);
     }
 }
 
 if ($stmt->execute()) {
-    if ($isAjax) { echo json_encode(['success'=>true,'message'=>'User updated successfully']); exit(); }
-    $_SESSION['teacher_msg']  = 'User updated successfully';
+    if ($isAjax) {
+        echo json_encode(['success' => true, 'message' => 'User updated successfully']);
+        exit();
+    }
+    $_SESSION['teacher_msg'] = 'User updated successfully';
     $_SESSION['teacher_type'] = 'success';
 } else {
-    if ($isAjax) { echo json_encode(['success'=>false,'message'=>'DB error: '.$stmt->error]); exit(); }
-    $_SESSION['teacher_msg']  = 'Error: '.$stmt->error;
+    if ($isAjax) {
+        echo json_encode(['success' => false, 'message' => 'DB error: ' . $stmt->error]);
+        exit();
+    }
+    $_SESSION['teacher_msg'] = 'Error: ' . $stmt->error;
     $_SESSION['teacher_type'] = 'error';
 }
 
 // Redirect back to referrer or dashboard
-$ref = $_SERVER['HTTP_REFERER'] ?? '/capstone/pages/admin/dashboard.php';
+$ref = $_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/dashboard.php');
 header("Location: $ref");
 exit();

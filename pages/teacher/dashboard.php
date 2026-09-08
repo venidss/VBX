@@ -616,14 +616,19 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                     <!-- Create New Course Card -->
                     <div class="create-course-card">
                         <form method="POST">
-                            <label style="font-size: 0.78rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">
+                            <label
+                                style="font-size: 0.78rem; font-weight: 700; color: #5A5980; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">
                                 <i class="fas fa-plus-circle" style="color:#6A5AE0; margin-right:0.3rem;"></i>
                                 Create New Course
                             </label>
                             <div class="create-input-group" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                <i class="fas fa-book-open" style="color: #9CA3AF; font-size: 1.1rem; line-height: 2.2;"></i>
-                                <input type="text" name="course_name" placeholder="Enter course title (e.g. Visual Basic Programming)..." required style="flex:1;">
-                                <select name="section_id" required style="padding: 0.5rem 0.8rem; border: 1px solid #E6E9FF; border-radius: 8px; font-size: 0.82rem; font-family:'Inter',sans-serif; outline:none; background:#fff; color:#5A5980; min-width: 160px; height: 42px;">
+                                <i class="fas fa-book-open"
+                                    style="color: #9CA3AF; font-size: 1.1rem; line-height: 2.2;"></i>
+                                <input type="text" name="course_name"
+                                    placeholder="Enter course title (e.g. Visual Basic Programming)..." required
+                                    style="flex:1;">
+                                <select name="section_id" required
+                                    style="padding: 0.5rem 0.8rem; border: 1px solid #E6E9FF; border-radius: 8px; font-size: 0.82rem; font-family:'Inter',sans-serif; outline:none; background:#fff; color:#5A5980; min-width: 160px; height: 42px;">
                                     <option value="">-- Select Section --</option>
                                     <?php foreach ($allSections as $sec): ?>
                                         <option value="<?= $sec['id'] ?>"><?= htmlspecialchars($sec['name']) ?></option>
@@ -643,10 +648,14 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                         </div>
 
                         <?php if ($total_courses === 0): ?>
-                            <div style="background:#fff; border-radius:16px; border:1.5px solid #E6E9FF; padding:2.5rem; text-align:center; color:#5A5980;">
-                                <i class="fas fa-chalkboard-teacher" style="font-size: 2.5rem; color: #CBD5E1; margin-bottom: 0.75rem; display: block;"></i>
-                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #14172B; margin-bottom: 0.35rem;">No courses created yet</h3>
-                                <p style="font-size: 0.85rem; margin: 0;">Use the form above to create your first class and generate enrollment codes for your students.</p>
+                            <div
+                                style="background:#fff; border-radius:16px; border:1.5px solid #E6E9FF; padding:2.5rem; text-align:center; color:#5A5980;">
+                                <i class="fas fa-chalkboard-teacher"
+                                    style="font-size: 2.5rem; color: #CBD5E1; margin-bottom: 0.75rem; display: block;"></i>
+                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #14172B; margin-bottom: 0.35rem;">No
+                                    courses created yet</h3>
+                                <p style="font-size: 0.85rem; margin: 0;">Use the form above to create your first class and
+                                    generate enrollment codes for your students.</p>
                             </div>
                         <?php else: ?>
                             <div class="courses-grid">
@@ -672,7 +681,8 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                                                     </span>
                                                 <?php endif; ?>
                                             </div>
-                                            <a href="/capstone/pages/teacher/course.php?id=<?= $row['id'] ?>" class="btn-view-course">
+                                            <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $row['id'] ?>"
+                                                class="btn-view-course">
                                                 Manage Course <i class="fas fa-arrow-right"></i>
                                             </a>
                                         </div>
@@ -693,7 +703,8 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                         <div class="profile-name">
                             <?= htmlspecialchars($teacher_name) ?>
                         </div>
-                        <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course Instructor</div>
+                        <div class="profile-sec"><i class="fas fa-user-shield" style="color:#6A5AE0"></i> Course
+                            Instructor</div>
                     </div>
                     <div class="profile-fields">
                         <div class="pf-row">
@@ -720,4 +731,5 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
         </div>
     </div>
 </body>
+
 </html>

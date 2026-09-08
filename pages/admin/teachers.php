@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 
@@ -13,11 +13,11 @@ $types = "";
 $params = [];
 
 if ($search !== '') {
-    $sqlParts[] = "(username LIKE ? OR fullname LIKE ?)";
-    $types .= "ss";
-    $searchWildcard = "%" . $search . "%";
-    $params[] = $searchWildcard;
-    $params[] = $searchWildcard;
+  $sqlParts[] = "(username LIKE ? OR fullname LIKE ?)";
+  $types .= "ss";
+  $searchWildcard = "%" . $search . "%";
+  $params[] = $searchWildcard;
+  $params[] = $searchWildcard;
 }
 
 $whereClause = implode(" AND ", $sqlParts);
@@ -26,7 +26,7 @@ $whereClause = implode(" AND ", $sqlParts);
 $countSql = "SELECT COUNT(*) c FROM users WHERE $whereClause";
 $countStmt = $conn->prepare($countSql);
 if (!empty($params)) {
-    $countStmt->bind_param($types, ...$params);
+  $countStmt->bind_param($types, ...$params);
 }
 $countStmt->execute();
 $total = intval($countStmt->get_result()->fetch_assoc()['c']);
@@ -71,7 +71,7 @@ $rows = $rowsStmt->get_result();
       <div class="topbar-right">
         <div class="admin-info"><strong>Admin User</strong><span>System Administrator</span></div>
         <div class="av">A</div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
       </div>
     </div>
     <div class="content">
@@ -80,7 +80,7 @@ $rows = $rowsStmt->get_result();
           <h1>Registered Teachers</h1>
           <p>Manage all teacher accounts in the system.</p>
         </div>
-        <a href="/capstone/pages/admin/create_teacher.php" class="btn-green"><i class="fas fa-user-plus"></i> Add
+        <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="btn-green"><i class="fas fa-user-plus"></i> Add
           Teacher</a>
       </div>
       <div class="panel">

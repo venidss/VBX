@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -15,7 +15,7 @@ $teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
 
 $section_id = (int) ($_GET['section_id'] ?? 0);
 if (!$section_id) {
-    header("Location: /capstone/pages/teacher/lesson_sections.php");
+    header("Location: " . BASE_URL . "pages/teacher/lesson_sections.php");
     exit();
 }
 
@@ -89,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quiz'])) {
 if (isset($_GET['delete_quiz'])) {
     $dq = (int) $_GET['delete_quiz'];
     $conn->query("DELETE FROM section_quizzes WHERE id = $dq");
-    header("Location: /capstone/pages/teacher/section_quizzes.php?section_id=$section_id&msg=deleted");
+    header("Location: " . BASE_URL . "pages/teacher/section_quizzes.php?section_id=$section_id&msg=deleted");
     exit();
 }
 if (isset($_GET['msg']))
@@ -249,7 +249,8 @@ $quizzes_stmt->close();
                 <h1>Section Quizzes</h1>
                 <p>Lesson <?= $section['lesson_number'] ?> › Section <?= $section['section_number'] ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -261,9 +262,9 @@ $quizzes_stmt->close();
                     <span>Managing quizzes for this section</span>
                 </div>
                 <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-                    <a href="/capstone/views/section_quiz_scores.php?section_id=<?= $section_id ?>" class="back-link"><i
-                            class="fas fa-chart-bar"></i> View Scores</a>
-                    <a href="/capstone/pages/teacher/lesson_sections.php" class="back-link"><i
+                    <a href="<?= BASE_URL ?>views/section_quiz_scores.php?section_id=<?= $section_id ?>"
+                        class="back-link"><i class="fas fa-chart-bar"></i> View Scores</a>
+                    <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php" class="back-link"><i
                             class="fas fa-arrow-left"></i> Back to Sections</a>
                 </div>
             </div>
@@ -288,7 +289,7 @@ $quizzes_stmt->close();
                                             class="fas fa-users"></i> <?= $quiz['attempts'] ?> attempts</small>
                                 </div>
                                 <div class="qz-actions">
-                                    <a href="/capstone/views/section_quiz_scores.php?quiz_id=<?= $quiz['id'] ?>"
+                                    <a href="<?= BASE_URL ?>views/section_quiz_scores.php?quiz_id=<?= $quiz['id'] ?>"
                                         class="btn-secondary btn-sm"><i class="fas fa-chart-bar"></i></a>
                                     <a href="?section_id=<?= $section_id ?>&delete_quiz=<?= $quiz['id'] ?>"
                                         class="btn-danger btn-sm"

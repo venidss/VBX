@@ -2,7 +2,7 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-  header("Location: /capstone/pages/auth/login.php");
+  header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
 
@@ -14,17 +14,17 @@ $types = "";
 $params = [];
 
 if ($search !== '') {
-    $sqlParts[] = "(fullname LIKE ? OR student_number LIKE ?)";
-    $types .= "ss";
-    $searchWildcard = "%" . $search . "%";
-    $params[] = $searchWildcard;
-    $params[] = $searchWildcard;
+  $sqlParts[] = "(fullname LIKE ? OR student_number LIKE ?)";
+  $types .= "ss";
+  $searchWildcard = "%" . $search . "%";
+  $params[] = $searchWildcard;
+  $params[] = $searchWildcard;
 }
 
 if ($section !== '') {
-    $sqlParts[] = "grade_section = ?";
-    $types .= "s";
-    $params[] = $section;
+  $sqlParts[] = "grade_section = ?";
+  $types .= "s";
+  $params[] = $section;
 }
 
 $whereClause = implode(" AND ", $sqlParts);
@@ -33,7 +33,7 @@ $whereClause = implode(" AND ", $sqlParts);
 $countSql = "SELECT COUNT(*) c FROM users WHERE $whereClause";
 $countStmt = $conn->prepare($countSql);
 if (!empty($params)) {
-    $countStmt->bind_param($types, ...$params);
+  $countStmt->bind_param($types, ...$params);
 }
 $countStmt->execute();
 $total = intval($countStmt->get_result()->fetch_assoc()['c']);
@@ -92,7 +92,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
       <div class="topbar-right">
         <div class="admin-info"><strong>Admin User</strong><span>System Administrator</span></div>
         <div class="av">A</div>
-        <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
       </div>
     </div>
     <div class="content">
@@ -123,16 +123,22 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
                 $colors = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d'];
                 $ci = 0;
                 while ($r = $rows->fetch_assoc()):
-                  $init = strtoupper(substr($r['fullname'], 0, 1) . (strpos($r['fullname'], ' ') !== false ? substr($r['fullname'], strpos($r['fullname'], ' ') + 1, 1) : ''));
+                  $fullname = $r['fullname'] ?? '';
+                  $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
                   $color = $colors[$ci++ % count($colors)]; ?>
                   <tr>
                     <td style="display:flex;align-items:center"><span class="av-init"
-                        style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($r['fullname']) ?></td>
+                        style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($fullname) ?></td>
                     <td><?= htmlspecialchars($r['student_number'] ?? '') ?></td>
                     <td><?= htmlspecialchars($r['grade_section'] ?? '') ?></td>
-                    <td><button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
+                    <td style="display:flex;gap:.5rem;align-items:center">
+                      <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
                         style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit
-                        profile</button></td>
+                        profile</button>
+                      <span style="color:#e5e7eb">|</span>
+                      <button onclick="openDeleteModal(<?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($fullname)) ?>')"
+                        style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0;color:#DC2626">Delete</button>
+                    </td>
                   </tr>
                 <?php endwhile; else: ?>
                 <tr>
@@ -160,6 +166,97 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
     </div>
   </div>
   <?php include __DIR__ . '/includes/edit_modal.php'; ?>
+
+  <!-- Delete Confirm Modal -->
+  <div id="deleteModal"
+    style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)"
+      onclick="closeDeleteModal()"></div>
+    <div
+      style="position:relative;background:#fff;border-radius:16px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.18);margin:1rem;overflow:hidden;animation:slideUp .22s ease">
+      <div
+        style="display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:1px solid #f3f4f6">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <div
+            style="width:34px;height:34px;background:#fee2e2;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:.9rem">
+            <i class="fas fa-trash"></i></div>
+          <div>
+            <div style="font-weight:700;font-size:.95rem;color:#1a1a2e">Delete Student</div>
+            <div style="font-size:.72rem;color:#9ca3af" id="delStudentName"></div>
+          </div>
+        </div>
+        <button onclick="closeDeleteModal()"
+          style="width:30px;height:30px;border:none;background:#f3f4f6;border-radius:7px;cursor:pointer;font-size:.85rem;color:#6b7280;display:flex;align-items:center;justify-content:center">✕</button>
+      </div>
+      <div style="padding:1.4rem">
+        <p style="font-size:.88rem;color:#374151;margin:0 0 .5rem">Are you sure you want to permanently delete this
+          student? This will also remove their enrollments, submissions, and attempts.</p>
+        <p style="font-size:.78rem;color:#DC2626;font-weight:600;margin:0"><i class="fas fa-exclamation-triangle"></i>
+          This action cannot be undone.</p>
+        <div id="delFlash"
+          style="display:none;margin-top:.75rem;padding:.55rem .9rem;border-radius:8px;font-size:.82rem"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:.75rem;padding:1rem 1.4rem;border-top:1px solid #f3f4f6">
+        <button onclick="closeDeleteModal()"
+          style="padding:.6rem 1.25rem;border:1.5px solid #e5e7eb;border-radius:9px;background:#fff;font-size:.85rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;color:#374151">Cancel</button>
+        <button id="delSubmitBtn" onclick="submitDelete()"
+          style="padding:.6rem 1.4rem;border:none;border-radius:9px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:.85rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;gap:.4rem">
+          <i class="fas fa-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let _deleteStudentId = null;
+    function openDeleteModal(id, name) {
+      _deleteStudentId = id;
+      document.getElementById('delStudentName').textContent = name;
+      document.getElementById('delFlash').style.display = 'none';
+      const btn = document.getElementById('delSubmitBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+      document.getElementById('deleteModal').style.display = 'flex';
+    }
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').style.display = 'none';
+    }
+    function submitDelete() {
+      const btn = document.getElementById('delSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Deleting...';
+      const fd = new FormData();
+      fd.append('student_id', _deleteStudentId);
+      fetch('<?= BASE_URL ?>handlers/delete_student.php', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+          const flash = document.getElementById('delFlash');
+          flash.style.display = 'block';
+          if (data.success) {
+            flash.style.background = '#F0FDF4';
+            flash.style.color = '#166534';
+            flash.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.message;
+            setTimeout(() => { closeDeleteModal(); location.reload(); }, 1000);
+          } else {
+            flash.style.background = '#FEF2F2';
+            flash.style.color = '#991B1B';
+            flash.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + (data.message || 'Failed to delete.');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+          }
+        })
+        .catch(() => {
+          const flash = document.getElementById('delFlash');
+          flash.style.display = 'block';
+          flash.style.background = '#FEF2F2';
+          flash.style.color = '#991B1B';
+          flash.innerHTML = '<i class="fas fa-exclamation-circle"></i> Network error.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-trash"></i> Delete';
+        });
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeleteModal(); });
+  </script>
 </body>
 
 </html>

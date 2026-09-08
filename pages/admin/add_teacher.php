@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("sss", $username, $hashed_password, $fullname);
 
     if ($stmt->execute()) {
-        header("Location: /capstone/pages/admin/dashboard.php");
+        header("Location: " . BASE_URL . "pages/admin/dashboard.php");
         exit();
     } else {
         echo "Error: " . $stmt->error;

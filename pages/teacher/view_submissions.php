@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header('Location: /capstone/pages/auth/login.php');
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
 
@@ -17,7 +17,7 @@ $activity_id = $_GET['activity_id'] ?? null;
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$activity_id || !$course_id) {
-    header('Location: /capstone/pages/teacher/dashboard.php');
+    header('Location: ' . BASE_URL . 'pages/teacher/dashboard.php');
     exit();
 }
 
@@ -184,7 +184,7 @@ $submissions = $submissions_stmt->get_result();
                 <h1>Student Submissions</h1>
                 <p><?= htmlspecialchars($activity['title']) ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
         <div class="content">
 
@@ -194,7 +194,7 @@ $submissions = $submissions_stmt->get_result();
                             style="margin-right:.4rem"></i><?= htmlspecialchars($activity['title']) ?></h1>
                     <p><?= htmlspecialchars($activity['course_name']) ?></p>
                 </div>
-                <a href="/capstone/pages/teacher/activities.php?course_id=<?= $course_id ?>" class="back-link"><i
+                <a href="<?= BASE_URL ?>pages/teacher/activities.php?course_id=<?= $course_id ?>" class="back-link"><i
                         class="fas fa-arrow-left"></i> Back to Activities</a>
             </div>
 
@@ -223,7 +223,8 @@ $submissions = $submissions_stmt->get_result();
                                         <div class="student-name"><?= htmlspecialchars($sub['fullname']) ?></div>
                                         <div class="student-meta">Student ID: <?= htmlspecialchars($sub['student_number']) ?>
                                             &nbsp;|&nbsp; Submitted:
-                                            <?= date('M d, Y g:i A', strtotime($sub['submission_date'])) ?></div>
+                                            <?= date('M d, Y g:i A', strtotime($sub['submission_date'])) ?>
+                                        </div>
 
                                         <div class="sub-text">
                                             <strong>Submission Text:</strong><br>
@@ -232,7 +233,7 @@ $submissions = $submissions_stmt->get_result();
 
                                         <?php if ($sub['submission_file']): ?>
                                             <div style="margin-bottom:.75rem">
-                                                <a href="/capstone/<?= htmlspecialchars($sub['submission_file']) ?>" target="_blank"
+                                                <a href="<?= BASE_URL ?><?= htmlspecialchars($sub['submission_file']) ?>" target="_blank"
                                                     class="btn-secondary btn-sm"><i class="fas fa-paperclip"></i>
                                                     <?= htmlspecialchars(basename($sub['submission_file'])) ?></a>
                                             </div>
@@ -240,18 +241,20 @@ $submissions = $submissions_stmt->get_result();
 
                                         <?php if ($sub['grade'] !== null): ?>
                                             <div class="grade-badge"><i class="fas fa-check-circle"></i> Grade:
-                                                <?= $sub['grade'] ?>%</div>
+                                                <?= $sub['grade'] ?>%
+                                            </div>
                                             <?php if ($sub['feedback']): ?>
                                                 <div style="font-size:.8rem;color:#5A5980;margin-top:.4rem"><strong>Feedback:</strong>
-                                                    <?= htmlspecialchars($sub['feedback']) ?></div>
+                                                    <?= htmlspecialchars($sub['feedback']) ?>
+                                                </div>
                                             <?php endif; ?>
                                         <?php endif; ?>
                                     </div>
 
                                     <div class="sub-actions">
-                                        <a href="/capstone/pages/teacher/view_submission.php?id=<?= $sub['id'] ?>&course_id=<?= $course_id ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
+                                        <a href="<?= BASE_URL ?>pages/teacher/view_submission.php?id=<?= $sub['id'] ?>&course_id=<?= $course_id ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
                                             class="btn-secondary btn-sm"><i class="fas fa-eye"></i> Details</a>
-                                        <a href="/capstone/pages/teacher/grade_activity.php?submission_id=<?= $sub['id'] ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
+                                        <a href="<?= BASE_URL ?>pages/teacher/grade_activity.php?submission_id=<?= $sub['id'] ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
                                             class="btn-primary btn-sm"><i class="fas fa-edit"></i>
                                             <?= $sub['grade'] !== null ? 'Update Grade' : 'Grade' ?></a>
                                     </div>

@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -12,9 +12,9 @@ $username = trim($_POST['username'] ?? '');
 $password = $_POST['password'] ?? '';
 
 if (empty($fullname) || empty($username) || empty($password)) {
-    $_SESSION['teacher_msg']  = "All fields are required.";
+    $_SESSION['teacher_msg'] = "All fields are required.";
     $_SESSION['teacher_type'] = "error";
-    header("Location: /capstone/pages/admin/dashboard.php");
+    header("Location: " . BASE_URL . "pages/admin/dashboard.php");
     exit();
 }
 
@@ -24,9 +24,9 @@ $stmt->bind_param("s", $username);
 $stmt->execute();
 $stmt->store_result();
 if ($stmt->num_rows > 0) {
-    $_SESSION['teacher_msg']  = "Username already exists. Choose another.";
+    $_SESSION['teacher_msg'] = "Username already exists. Choose another.";
     $_SESSION['teacher_type'] = "error";
-    header("Location: /capstone/pages/admin/create_teacher.php");
+    header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
     exit();
 }
 
@@ -35,12 +35,12 @@ $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname) V
 $stmt->bind_param("sss", $username, $hashed, $fullname);
 
 if ($stmt->execute()) {
-    $_SESSION['teacher_msg']  = "Teacher account created successfully!";
+    $_SESSION['teacher_msg'] = "Teacher account created successfully!";
     $_SESSION['teacher_type'] = "success";
 } else {
-    $_SESSION['teacher_msg']  = "Error creating teacher: " . $stmt->error;
+    $_SESSION['teacher_msg'] = "Error creating teacher: " . $stmt->error;
     $_SESSION['teacher_type'] = "error";
 }
 
-header("Location: /capstone/pages/admin/create_teacher.php");
+header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
 exit();

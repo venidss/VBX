@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -483,7 +483,7 @@ foreach ($all_sections as $s) {
                     $snum = (int) $s['section_number'];
                     $is_active = $snum === $section_number;
                     ?>
-                    <a href="/capstone/pages/teacher/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>&course_id=<?= $course_id ?>"
+                    <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>&course_id=<?= $course_id ?>"
                         class="sec-item <?= $is_active ? 'active' : '' ?>">
                         <div class="sec-icon <?= $is_active ? 'si-active' : 'si-open' ?>">
                             <?= $snum ?>
@@ -511,9 +511,9 @@ foreach ($all_sections as $s) {
                         Revealed</span>
                 </div>
                 <div style="display:flex;gap:8px">
-                    <a href="/capstone/pages/teacher/chapters.php?course_id=<?= $course_id ?>"
+                    <a href="<?= BASE_URL ?>pages/teacher/chapters.php?course_id=<?= $course_id ?>"
                         class="btn btn-sm btn-outline-primary"><i class="fas fa-arrow-left me-1"></i> Chapters</a>
-                    <a href="/capstone/pages/auth/logout.php" class="btn btn-sm btn-outline-danger"><i
+                    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn btn-sm btn-outline-danger"><i
                             class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
@@ -614,14 +614,14 @@ foreach ($all_sections as $s) {
                             <?php endforeach; ?>
 
                             <?php if ($next_section): ?>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
                                     class="btn-primary" style="margin-top:12px">
                                     <i class="fas fa-arrow-right"></i> Next Section:
                                     <?= htmlspecialchars($next_section['title']) ?>
                                 </a>
                             <?php else: ?>
-                                <a href="/capstone/pages/teacher/chapters.php?course_id=<?= $course_id ?>" class="btn-primary"
-                                    style="margin-top:12px">
+                                <a href="<?= BASE_URL ?>pages/teacher/chapters.php?course_id=<?= $course_id ?>"
+                                    class="btn-primary" style="margin-top:12px">
                                     <i class="fas fa-book-open"></i> Back to Chapters
                                 </a>
                             <?php endif; ?>
@@ -655,7 +655,7 @@ foreach ($all_sections as $s) {
         function closePdf() {
             document.getElementById('pdfOverlay').classList.remove('show');
             document.getElementById('pdfFrame').src = '';
-    }
+        }
     </script>
 </body>
 

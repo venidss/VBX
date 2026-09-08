@@ -4,7 +4,7 @@ include __DIR__ . '/../../config/db.php';
 
 // Ensure a teacher is logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header('Location: /capstone/pages/auth/login.php');
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
 
@@ -17,7 +17,7 @@ $return_url = isset($_GET['return_url']) ? $_GET['return_url'] : '';
 echo "<!-- Debug: submission_id=$submission_id, teacher_id=$teacher_id, course_id=$provided_course_id -->";
 
 if ($submission_id <= 0) {
-    die("Error: Invalid submission ID. <a href='/capstone/pages/teacher/dashboard.php'>Back to Dashboard</a>");
+    die("Error: Invalid submission ID. <a href='" . BASE_URL . "pages/teacher/dashboard.php'>Back to Dashboard</a>");
 }
 
 // Fetch submission with ownership validation
@@ -49,13 +49,13 @@ $stmt->close();
 if (!$submission) {
     // Debug: Log why submission wasn't found
     error_log("Submission not found - ID: $submission_id, Teacher: $teacher_id");
-    die("Error: Submission not found or you don't have access. <a href='/capstone/pages/teacher/dashboard.php'>Back to Dashboard</a>");
+    die("Error: Submission not found or you don't have access. <a href='" . BASE_URL . "pages/teacher/dashboard.php'>Back to Dashboard</a>");
 }
 
 $course_id = (int) $submission['course_id'];
 $back_course_id = $provided_course_id > 0 ? $provided_course_id : $course_id;
-$back_link = $return_url ? urldecode($return_url) : '/capstone/pages/teacher/course.php?id=' . $back_course_id;
-$grade_link = '/capstone/pages/teacher/grade_activity.php?submission_id=' . $submission_id;
+$back_link = $return_url ? urldecode($return_url) : BASE_URL . 'pages/teacher/course.php?id=' . $back_course_id;
+$grade_link = BASE_URL . 'pages/teacher/grade_activity.php?submission_id=' . $submission_id;
 if ($return_url) {
     $grade_link .= '&return_url=' . urlencode($return_url);
 } else {
@@ -65,6 +65,7 @@ if ($return_url) {
 ?>
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -77,36 +78,43 @@ if ($return_url) {
             padding-top: 70px;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
+
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             border-bottom: 3px solid #1a73e8;
         }
+
         .navbar .navbar-brand {
             color: #1a73e8 !important;
             font-weight: 600;
         }
+
         .navbar .nav-link {
             color: #1f2937 !important;
             font-weight: 500;
         }
+
         .navbar .nav-link:hover {
             color: #1a73e8 !important;
         }
+
         .submission-header {
             background: white;
             border-radius: 12px;
             padding: 24px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             margin-bottom: 24px;
         }
+
         .submission-content {
             background: white;
             border-radius: 12px;
             padding: 24px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
             margin-bottom: 24px;
         }
+
         .submission-meta {
             display: flex;
             flex-wrap: wrap;
@@ -114,34 +122,38 @@ if ($return_url) {
             color: #6b7280;
             font-size: 0.95rem;
         }
+
         .file-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
             padding: 10px 16px;
             border-radius: 999px;
-            background: rgba(26,115,232,0.1);
+            background: rgba(26, 115, 232, 0.1);
             color: #1a73e8;
             text-decoration: none;
             font-weight: 600;
         }
+
         .file-pill:hover {
-            background: rgba(26,115,232,0.15);
+            background: rgba(26, 115, 232, 0.15);
             color: #1557b0;
         }
+
         .feedback-card {
             border-left: 4px solid #34a853;
-            background: rgba(52,168,83,0.08);
+            background: rgba(52, 168, 83, 0.08);
             padding: 16px 20px;
             border-radius: 10px;
             color: #1f2937;
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="/capstone/pages/teacher/dashboard.php">
+            <a class="navbar-brand" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
                 <i class="fas fa-chalkboard-teacher"></i> VB EXPLORER Teacher Portal
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -150,12 +162,12 @@ if ($return_url) {
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/teacher/dashboard.php">
+                        <a class="nav-link" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
                             <i class="fas fa-home"></i> Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/auth/logout.php">
+                        <a class="nav-link" href="<?= BASE_URL ?>pages/auth/logout.php">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </a>
                     </li>
@@ -170,7 +182,8 @@ if ($return_url) {
                 <i class="fas fa-arrow-left"></i> Back
             </a>
             <a href="<?php echo htmlspecialchars($grade_link); ?>" class="btn btn-primary">
-                <i class="fas fa-clipboard-check"></i> <?php echo $submission['grade'] === null ? 'Grade Submission' : 'Update Grade'; ?>
+                <i class="fas fa-clipboard-check"></i>
+                <?php echo $submission['grade'] === null ? 'Grade Submission' : 'Update Grade'; ?>
             </a>
         </div>
 
@@ -182,7 +195,8 @@ if ($return_url) {
             <div class="submission-meta">
                 <span><strong>Student:</strong> <?php echo htmlspecialchars($submission['student_name']); ?></span>
                 <span><strong>Student #:</strong> <?php echo htmlspecialchars($submission['student_number']); ?></span>
-                <span><strong>Submitted:</strong> <?php echo date('F j, Y g:i A', strtotime($submission['submission_date'])); ?></span>
+                <span><strong>Submitted:</strong>
+                    <?php echo date('F j, Y g:i A', strtotime($submission['submission_date'])); ?></span>
                 <?php if (!empty($submission['grade'])): ?>
                     <span><strong>Grade:</strong> <?php echo htmlspecialchars($submission['grade']); ?>%</span>
                 <?php endif; ?>
@@ -195,7 +209,8 @@ if ($return_url) {
 
             <?php if (!empty($submission['submission_file'])): ?>
                 <div class="mt-3">
-                    <a href="/capstone/<?php echo htmlspecialchars($submission['submission_file']); ?>" target="_blank" class="file-pill">
+                    <a href="<?= BASE_URL ?><?php echo htmlspecialchars($submission['submission_file']); ?>" target="_blank"
+                        class="file-pill">
                         <i class="fas fa-paperclip"></i>
                         <?php echo htmlspecialchars(basename($submission['submission_file'])); ?>
                     </a>
@@ -221,4 +236,5 @@ if ($return_url) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

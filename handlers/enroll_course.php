@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../config/db.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'student') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -108,7 +108,7 @@ if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQ
         <p><?= htmlspecialchars($message) ?></p>
     <?php endif; ?>
 
-    <a href="/capstone/pages/student/dashboard.php">Back to Dashboard</a>
+    <a href="<?= BASE_URL ?>pages/student/dashboard.php">Back to Dashboard</a>
 </body>
 
 </html>

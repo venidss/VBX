@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check if user is logged in and is a teacher
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -51,6 +51,7 @@ $message = $_GET['message'] ?? '';
 
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Edit Quiz - <?= htmlspecialchars($quiz['title']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -60,35 +61,42 @@ $message = $_GET['message'] ?? '';
             background-color: #f8f9fa;
             padding-top: 60px;
         }
+
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
             border-bottom: 3px solid #1a73e8;
         }
+
         .navbar .navbar-brand {
             color: #1a73e8 !important;
             font-weight: 600;
         }
+
         .navbar .nav-link {
             color: #1f2937 !important;
             font-weight: 500;
         }
+
         .navbar .nav-link:hover {
             color: #1a73e8 !important;
         }
+
         .section-card {
             background: white;
             border-radius: 8px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
         }
+
         .quiz-block {
             background: #f8f9fa;
             border-radius: 8px;
             padding: 1.5rem;
             margin-bottom: 1rem;
         }
+
         .choice-input {
             display: flex;
             align-items: center;
@@ -97,16 +105,17 @@ $message = $_GET['message'] ?? '';
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="/capstone/pages/teacher/dashboard.php">
+            <a class="navbar-brand" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
                 <i class="fas fa-chalkboard-teacher"></i> Teacher Portal
             </a>
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/capstone/pages/teacher/course.php?id=<?= $quiz['course_id'] ?>">
+                        <a class="nav-link" href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $quiz['course_id'] ?>">
                             <i class="fas fa-arrow-left"></i> Back to Course
                         </a>
                     </li>
@@ -132,19 +141,20 @@ $message = $_GET['message'] ?? '';
 
             <form method="post" action="update_quiz.php">
                 <input type="hidden" name="quiz_id" value="<?= $quiz_id ?>">
-                
+
                 <div class="mb-4">
                     <label class="form-label">Quiz Title</label>
-                    <input type="text" name="quiz_title" class="form-control" value="<?= htmlspecialchars($quiz['title']) ?>" required>
+                    <input type="text" name="quiz_title" class="form-control"
+                        value="<?= htmlspecialchars($quiz['title']) ?>" required>
                 </div>
 
                 <div id="questions-container">
-                    <?php 
+                    <?php
                     $questionNum = 1;
-                    while ($question = $questions->fetch_assoc()): 
+                    while ($question = $questions->fetch_assoc()):
                         $choices = explode(',', $question['choices']);
                         $correct = explode(',', $question['correct_answers']);
-                    ?>
+                        ?>
                         <div class="quiz-block">
                             <div class="mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -155,27 +165,28 @@ $message = $_GET['message'] ?? '';
                                         </button>
                                     <?php endif; ?>
                                 </div>
-                                <input type="hidden" name="questions[<?= $questionNum-1 ?>][id]" value="<?= $question['id'] ?>">
-                                <input type="text" name="questions[<?= $questionNum-1 ?>][text]" class="form-control" 
-                                       value="<?= htmlspecialchars($question['question_text']) ?>" required>
+                                <input type="hidden" name="questions[<?= $questionNum - 1 ?>][id]"
+                                    value="<?= $question['id'] ?>">
+                                <input type="text" name="questions[<?= $questionNum - 1 ?>][text]" class="form-control"
+                                    value="<?= htmlspecialchars($question['question_text']) ?>" required>
                             </div>
-                            
+
                             <div class="choices">
                                 <label class="form-label">Choices (check the correct answer):</label>
-                                <?php for($i = 0; $i < 4; $i++): ?>
+                                <?php for ($i = 0; $i < 4; $i++): ?>
                                     <div class="choice-input">
-                                        <input type="checkbox" name="questions[<?= $questionNum-1 ?>][correct][]" 
-                                               value="<?= $i+1 ?>" <?= ($correct[$i] ?? 0) == 1 ? 'checked' : '' ?>>
-                                        <input type="text" name="questions[<?= $questionNum-1 ?>][choices][]" 
-                                               placeholder="Choice <?= $i+1 ?>" class="form-control" 
-                                               value="<?= htmlspecialchars($choices[$i] ?? '') ?>" required>
+                                        <input type="checkbox" name="questions[<?= $questionNum - 1 ?>][correct][]"
+                                            value="<?= $i + 1 ?>" <?= ($correct[$i] ?? 0) == 1 ? 'checked' : '' ?>>
+                                        <input type="text" name="questions[<?= $questionNum - 1 ?>][choices][]"
+                                            placeholder="Choice <?= $i + 1 ?>" class="form-control"
+                                            value="<?= htmlspecialchars($choices[$i] ?? '') ?>" required>
                                     </div>
                                 <?php endfor; ?>
                             </div>
                         </div>
-                    <?php 
+                        <?php
                         $questionNum++;
-                    endwhile; 
+                    endwhile;
                     ?>
                 </div>
 
@@ -194,14 +205,14 @@ $message = $_GET['message'] ?? '';
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         let questionCount = <?= $questionNum - 1 ?>;
-        
+
         function addQuestion() {
             questionCount++;
             const container = document.getElementById('questions-container');
-            
+
             const quizBlock = document.createElement('div');
             quizBlock.className = 'quiz-block';
-            
+
             quizBlock.innerHTML = `
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -210,30 +221,30 @@ $message = $_GET['message'] ?? '';
                             <i class="fas fa-trash"></i> Remove Question
                         </button>
                     </div>
-                    <input type="text" name="questions[${questionCount-1}][text]" class="form-control" required>
+                    <input type="text" name="questions[${questionCount - 1}][text]" class="form-control" required>
                 </div>
                 
                 <div class="choices">
                     <label class="form-label">Choices (check the correct answer):</label>
                     <div class="choice-input">
-                        <input type="checkbox" name="questions[${questionCount-1}][correct][]" value="1">
-                        <input type="text" name="questions[${questionCount-1}][choices][]" placeholder="Choice 1" class="form-control" required>
+                        <input type="checkbox" name="questions[${questionCount - 1}][correct][]" value="1">
+                        <input type="text" name="questions[${questionCount - 1}][choices][]" placeholder="Choice 1" class="form-control" required>
                     </div>
                     <div class="choice-input">
-                        <input type="checkbox" name="questions[${questionCount-1}][correct][]" value="2">
-                        <input type="text" name="questions[${questionCount-1}][choices][]" placeholder="Choice 2" class="form-control" required>
+                        <input type="checkbox" name="questions[${questionCount - 1}][correct][]" value="2">
+                        <input type="text" name="questions[${questionCount - 1}][choices][]" placeholder="Choice 2" class="form-control" required>
                     </div>
                     <div class="choice-input">
-                        <input type="checkbox" name="questions[${questionCount-1}][correct][]" value="3">
-                        <input type="text" name="questions[${questionCount-1}][choices][]" placeholder="Choice 3" class="form-control" required>
+                        <input type="checkbox" name="questions[${questionCount - 1}][correct][]" value="3">
+                        <input type="text" name="questions[${questionCount - 1}][choices][]" placeholder="Choice 3" class="form-control" required>
                     </div>
                     <div class="choice-input">
-                        <input type="checkbox" name="questions[${questionCount-1}][correct][]" value="4">
-                        <input type="text" name="questions[${questionCount-1}][choices][]" placeholder="Choice 4" class="form-control" required>
+                        <input type="checkbox" name="questions[${questionCount - 1}][correct][]" value="4">
+                        <input type="text" name="questions[${questionCount - 1}][choices][]" placeholder="Choice 4" class="form-control" required>
                     </div>
                 </div>
             `;
-            
+
             container.appendChild(quizBlock);
         }
 
@@ -242,4 +253,5 @@ $message = $_GET['message'] ?? '';
         }
     </script>
 </body>
+
 </html>

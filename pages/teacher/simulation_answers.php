@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['teacher', 'admin'])) {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -55,15 +55,18 @@ $uStmt->execute();
 $teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
 
 // Function to extract simulation topics & solution codes
-function getSimulationTopics() {
+function getSimulationTopics()
+{
     static $topics = null;
-    if ($topics !== null) return $topics;
+    if ($topics !== null)
+        return $topics;
     $filePath = __DIR__ . '/../../views/vbnet_simulation.php';
-    if (!file_exists($filePath)) return [];
+    if (!file_exists($filePath))
+        return [];
     $content = file_get_contents($filePath);
     if (preg_match('/\$topics\s*=\s*(\[[\s\S]*?\];)\s*\/\/\s*Handle AJAX/i', $content, $m)) {
         try {
-            eval('$topics = ' . $m[1]);
+            eval ('$topics = ' . $m[1]);
             return $topics;
         } catch (Throwable $e) {
             return [];
@@ -90,7 +93,8 @@ $topics = getSimulationTopics();
             --bg-color: #FAFAFF;
         }
 
-        html, body {
+        html,
+        body {
             height: 100%;
             background: var(--bg-color);
         }
@@ -117,9 +121,11 @@ $topics = getSimulationTopics();
         .ans-banner::after {
             content: '';
             position: absolute;
-            top: -40%; right: -5%;
-            width: 250px; height: 250px;
-            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            top: -40%;
+            right: -5%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
             pointer-events: none;
         }
 
@@ -247,9 +253,20 @@ $topics = getSimulationTopics();
             letter-spacing: 0.05em;
         }
 
-        .diff-beginner { background: #DCFCE7; color: #15803D; }
-        .diff-intermediate { background: #FEF9C3; color: #A16207; }
-        .diff-advanced { background: #FEE2E2; color: #B91C1C; }
+        .diff-beginner {
+            background: #DCFCE7;
+            color: #15803D;
+        }
+
+        .diff-intermediate {
+            background: #FEF9C3;
+            color: #A16207;
+        }
+
+        .diff-advanced {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
 
         /* Problem Card Grid */
         .problems-grid {
@@ -259,7 +276,9 @@ $topics = getSimulationTopics();
         }
 
         @media (max-width: 768px) {
-            .problems-grid { grid-template-columns: 1fr; }
+            .problems-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .problem-card {
@@ -425,54 +444,62 @@ $topics = getSimulationTopics();
                 <h1>Simulation Answer Keys</h1>
                 <p>Official Reference Solutions for All Interactive VB.NET Problems</p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
 
         <div class="content">
             <!-- Hero Banner -->
             <div class="ans-banner">
                 <h1><i class="fas fa-key"></i> VB.NET Simulation Answer Key Catalog</h1>
-                <p>Complete right answer solutions for all 9 topics and 49 interactive practice problems in VB Explorer.</p>
+                <p>Complete right answer solutions for all 9 topics and 49 interactive practice problems in VB Explorer.
+                </p>
             </div>
 
             <!-- Toolbar Search -->
             <div class="filter-toolbar">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" class="search-input" placeholder="Search by problem title, code, or description…" onkeyup="filterProblems()">
+                    <input type="text" id="searchInput" class="search-input"
+                        placeholder="Search by problem title, code, or description…" onkeyup="filterProblems()">
                 </div>
                 <div class="topic-pills">
                     <span class="topic-pill active" onclick="filterTopic('all', this)">All Topics</span>
                     <?php foreach ($topics as $tKey => $topic): ?>
-                        <span class="topic-pill" onclick="filterTopic('<?= $tKey ?>', this)"><?= htmlspecialchars($topic['title']) ?></span>
+                        <span class="topic-pill"
+                            onclick="filterTopic('<?= $tKey ?>', this)"><?= htmlspecialchars($topic['title']) ?></span>
                     <?php endforeach; ?>
                 </div>
             </div>
 
             <!-- Topics Loop -->
-            <?php foreach ($topics as $tKey => $topic): 
+            <?php foreach ($topics as $tKey => $topic):
                 $diffClass = strtolower($topic['difficulty']);
-            ?>
+                ?>
                 <div class="topic-section" data-topic="<?= $tKey ?>">
                     <div class="topic-header">
                         <h2>
                             <i class="fas fa-folder-open" style="color:var(--primary-color);"></i>
                             <?= htmlspecialchars($topic['title']) ?>
-                            <span style="font-size:0.85rem; font-weight:500; color:#5A5980;">(<?= count($topic['problems']) ?> problems)</span>
+                            <span
+                                style="font-size:0.85rem; font-weight:500; color:#5A5980;">(<?= count($topic['problems']) ?>
+                                problems)</span>
                         </h2>
-                        <span class="difficulty-badge diff-<?= $diffClass ?>"><?= htmlspecialchars($topic['difficulty']) ?></span>
+                        <span
+                            class="difficulty-badge diff-<?= $diffClass ?>"><?= htmlspecialchars($topic['difficulty']) ?></span>
                     </div>
 
                     <div class="problems-grid">
                         <?php foreach ($topic['problems'] as $problem): ?>
-                            <div class="problem-card" data-title="<?= htmlspecialchars(strtolower($problem['title'])) ?>" data-desc="<?= htmlspecialchars(strtolower($problem['description'])) ?>" data-code="<?= htmlspecialchars(strtolower($problem['solution_code'] ?? '')) ?>">
+                            <div class="problem-card" data-title="<?= htmlspecialchars(strtolower($problem['title'])) ?>"
+                                data-desc="<?= htmlspecialchars(strtolower($problem['description'])) ?>"
+                                data-code="<?= htmlspecialchars(strtolower($problem['solution_code'] ?? '')) ?>">
                                 <div class="card-top">
                                     <div class="card-title-row">
                                         <h3 class="card-title"><?= htmlspecialchars($problem['title']) ?></h3>
                                         <span class="prob-id"><?= htmlspecialchars($problem['id']) ?></span>
                                     </div>
                                     <p class="card-desc"><?= htmlspecialchars($problem['description']) ?></p>
-                                    
+
                                     <?php if (!empty($problem['expected_output'])): ?>
                                         <div class="expected-box">
                                             <strong>Expected Output:</strong> <?= htmlspecialchars($problem['expected_output']) ?>
@@ -483,18 +510,24 @@ $topics = getSimulationTopics();
                                 <div class="solution-section">
                                     <div class="sol-header">
                                         <span class="sol-label"><i class="fas fa-check-circle"></i> OFFICIAL RIGHT ANSWER</span>
-                                        <button class="copy-btn" onclick="copySolution(this, `<?= htmlspecialchars($problem['solution_code'] ?? '', ENT_QUOTES) ?>`)">
+                                        <button class="copy-btn"
+                                            onclick="copySolution(this, `<?= htmlspecialchars($problem['solution_code'] ?? '', ENT_QUOTES) ?>`)">
                                             <i class="fas fa-copy"></i> Copy Code
                                         </button>
                                     </div>
-                                    <pre class="code-block"><code><?= htmlspecialchars($problem['solution_code'] ?? '\' No solution code') ?></code></pre>
+                                    <pre
+                                        class="code-block"><code><?= htmlspecialchars($problem['solution_code'] ?? '\' No solution code') ?></code></pre>
                                 </div>
 
-                                 <div class="card-footer-action" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
-                                    <button class="btn-secondary btn-sm" onclick="viewSubmissions('<?= htmlspecialchars($problem['id']) ?>', '<?= htmlspecialchars($problem['title'], ENT_QUOTES) ?>')" style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; border-radius: 8px;">
+                                <div class="card-footer-action"
+                                    style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px;">
+                                    <button class="btn-secondary btn-sm"
+                                        onclick="viewSubmissions('<?= htmlspecialchars($problem['id']) ?>', '<?= htmlspecialchars($problem['title'], ENT_QUOTES) ?>')"
+                                        style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; border-radius: 8px;">
                                         <i class="fas fa-users-cog"></i> View Student Submissions
                                     </button>
-                                    <a href="/capstone/views/vbnet_simulation.php?topic=<?= $tKey ?>&problem=<?= $problem['id'] ?>" target="_blank" class="sim-link">
+                                    <a href="<?= BASE_URL ?>views/vbnet_simulation.php?topic=<?= $tKey ?>&problem=<?= $problem['id'] ?>"
+                                        target="_blank" class="sim-link">
                                         Open in Simulator <i class="fas fa-external-link-alt"></i>
                                     </a>
                                 </div>
@@ -510,12 +543,12 @@ $topics = getSimulationTopics();
         function filterProblems() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
             const cards = document.querySelectorAll('.problem-card');
-            
+
             cards.forEach(card => {
                 const title = card.getAttribute('data-title') || '';
                 const desc = card.getAttribute('data-desc') || '';
                 const code = card.getAttribute('data-code') || '';
-                
+
                 if (title.includes(query) || desc.includes(query) || code.includes(query)) {
                     card.style.display = 'flex';
                 } else {
@@ -527,7 +560,7 @@ $topics = getSimulationTopics();
         function filterTopic(topicKey, btn) {
             document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
             btn.classList.add('active');
-            
+
             const sections = document.querySelectorAll('.topic-section');
             sections.forEach(section => {
                 if (topicKey === 'all' || section.getAttribute('data-topic') === topicKey) {
@@ -557,37 +590,37 @@ $topics = getSimulationTopics();
             document.getElementById('submissionsModal').style.display = 'flex';
             document.getElementById('modalLoading').style.display = 'block';
             document.getElementById('modalTableContainer').style.display = 'none';
-            
+
             fetch('', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `action=get_submissions&problem_id=${encodeURIComponent(problemId)}`
             })
-            .then(r => r.json())
-            .then(data => {
-                document.getElementById('modalLoading').style.display = 'none';
-                if (data.success) {
-                    const tbody = document.getElementById('submissionsTableBody');
-                    tbody.innerHTML = '';
-                    if (data.submissions.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #888;">No submissions yet.</td></tr>';
-                    } else {
-                        data.submissions.forEach(sub => {
-                            let badgeColor = '#10B981'; // Green
-                            if (sub.tab_switches > 2) {
-                                badgeColor = '#EF4444'; // Red
-                            } else if (sub.tab_switches > 0) {
-                                badgeColor = '#F59E0B'; // Yellow
-                            }
-                            
-                            const tr = document.createElement('tr');
-                            tr.style.borderBottom = '1px solid #E6E9FF';
-                            
-                            const escapedName = escapeHtml(sub.fullname);
-                            const escapedSection = escapeHtml(sub.grade_section || 'N/A');
-                            const escapedTime = escapeHtml(sub.submitted_at);
-                            
-                            tr.innerHTML = `
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('modalLoading').style.display = 'none';
+                    if (data.success) {
+                        const tbody = document.getElementById('submissionsTableBody');
+                        tbody.innerHTML = '';
+                        if (data.submissions.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 30px; color: #888;">No submissions yet.</td></tr>';
+                        } else {
+                            data.submissions.forEach(sub => {
+                                let badgeColor = '#10B981'; // Green
+                                if (sub.tab_switches > 2) {
+                                    badgeColor = '#EF4444'; // Red
+                                } else if (sub.tab_switches > 0) {
+                                    badgeColor = '#F59E0B'; // Yellow
+                                }
+
+                                const tr = document.createElement('tr');
+                                tr.style.borderBottom = '1px solid #E6E9FF';
+
+                                const escapedName = escapeHtml(sub.fullname);
+                                const escapedSection = escapeHtml(sub.grade_section || 'N/A');
+                                const escapedTime = escapeHtml(sub.submitted_at);
+
+                                tr.innerHTML = `
                                 <td style="padding: 12px 10px; font-weight: 600; color: #14172B;">${escapedName}</td>
                                 <td style="padding: 12px 10px; color: #5A5980;">${escapedSection}</td>
                                 <td style="padding: 12px 10px; color: #5A5980;">${escapedTime}</td>
@@ -602,34 +635,34 @@ $topics = getSimulationTopics();
                                     </button>
                                 </td>
                             `;
-                            tbody.appendChild(tr);
-                        });
+                                tbody.appendChild(tr);
+                            });
+                        }
+                        document.getElementById('modalTableContainer').style.display = 'block';
+                    } else {
+                        alert('Error: ' + data.message);
                     }
-                    document.getElementById('modalTableContainer').style.display = 'block';
-                } else {
-                    alert('Error: ' + data.message);
-                }
-            })
-            .catch(err => {
-                document.getElementById('modalLoading').style.display = 'none';
-                alert('Request failed: ' + err.message);
-            });
+                })
+                .catch(err => {
+                    document.getElementById('modalLoading').style.display = 'none';
+                    alert('Request failed: ' + err.message);
+                });
         }
-        
+
         function closeModal() {
             document.getElementById('submissionsModal').style.display = 'none';
         }
-        
+
         function showStudentCode(studentName, code) {
             document.getElementById('codeViewerTitle').textContent = `Submitted Code by ${studentName}`;
             document.getElementById('codeViewerContent').textContent = code;
             document.getElementById('codeViewerModal').style.display = 'flex';
         }
-        
+
         function closeCodeViewer() {
             document.getElementById('codeViewerModal').style.display = 'none';
         }
-        
+
         function escapeHtml(text) {
             if (!text) return '';
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
@@ -638,30 +671,40 @@ $topics = getSimulationTopics();
     </script>
 
     <!-- Submissions Modal -->
-    <div id="submissionsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; justify-content: center; align-items: center;">
-        <div style="background: white; border-radius: 16px; width: 90%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #E6E9FF; overflow: hidden;">
-            <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid #E6E9FF; display: flex; justify-content: space-between; align-items: center; background: #FAFAFF;">
-                <h3 style="margin: 0; color: #14172B; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+    <div id="submissionsModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99999; justify-content: center; align-items: center;">
+        <div
+            style="background: white; border-radius: 16px; width: 90%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 1px solid #E6E9FF; overflow: hidden;">
+            <div
+                style="padding: 1.25rem 1.75rem; border-bottom: 1px solid #E6E9FF; display: flex; justify-content: space-between; align-items: center; background: #FAFAFF;">
+                <h3
+                    style="margin: 0; color: #14172B; font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
                     <i class="fas fa-user-shield" style="color: #6A5AE0;"></i>
                     <span id="modalProblemTitle">Problem Submissions</span>
                 </h3>
-                <button onclick="closeModal()" style="background: none; border: none; font-size: 1.5rem; color: #888; cursor: pointer; line-height: 1;">✕</button>
+                <button onclick="closeModal()"
+                    style="background: none; border: none; font-size: 1.5rem; color: #888; cursor: pointer; line-height: 1;">✕</button>
             </div>
-            
+
             <div style="flex: 1; overflow-y: auto; padding: 1.5rem;">
                 <div id="modalLoading" style="text-align: center; padding: 30px; color: #888; display: none;">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: #6A5AE0; margin-bottom: 10px; display: block;"></i> Loading student attempts...
+                    <i class="fas fa-spinner fa-spin"
+                        style="font-size: 24px; color: #6A5AE0; margin-bottom: 10px; display: block;"></i> Loading
+                    student attempts...
                 </div>
-                
+
                 <div id="modalTableContainer" style="display: none;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; color: #14172B;">
+                    <table
+                        style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; color: #14172B;">
                         <thead>
                             <tr style="border-bottom: 2.5px solid #E6E9FF; background: #FAFAFF;">
                                 <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Student Name</th>
                                 <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Section</th>
                                 <th style="padding: 10px; font-weight: 700; color: #6A5AE0;">Submitted At</th>
-                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: center;">Tab Switches</th>
-                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: right;">Action</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: center;">Tab
+                                    Switches</th>
+                                <th style="padding: 10px; font-weight: 700; color: #6A5AE0; text-align: right;">Action
+                                </th>
                             </tr>
                         </thead>
                         <tbody id="submissionsTableBody">
@@ -674,13 +717,19 @@ $topics = getSimulationTopics();
     </div>
 
     <!-- Student Code Viewer Modal -->
-    <div id="codeViewerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100000; justify-content: center; align-items: center;">
-        <div style="background: #14172b; border-radius: 16px; width: 90%; max-width: 600px; max-height: 75vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); overflow: hidden;">
-            <div style="padding: 1.1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; background: #0f1120;">
-                <h4 style="margin: 0; color: #fff; font-size: 1rem; font-weight: 700;" id="codeViewerTitle">Student Code</h4>
-                <button onclick="closeCodeViewer()" style="background: none; border: none; font-size: 1.5rem; color: #aaa; cursor: pointer; line-height: 1;">✕</button>
+    <div id="codeViewerModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100000; justify-content: center; align-items: center;">
+        <div
+            style="background: #14172b; border-radius: 16px; width: 90%; max-width: 600px; max-height: 75vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); overflow: hidden;">
+            <div
+                style="padding: 1.1rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; background: #0f1120;">
+                <h4 style="margin: 0; color: #fff; font-size: 1rem; font-weight: 700;" id="codeViewerTitle">Student Code
+                </h4>
+                <button onclick="closeCodeViewer()"
+                    style="background: none; border: none; font-size: 1.5rem; color: #aaa; cursor: pointer; line-height: 1;">✕</button>
             </div>
-            <pre style="flex: 1; overflow-y: auto; background: #0d1117; color: #a5d6ff; padding: 1.25rem; font-family: 'Consolas', 'Fira Code', Monaco, monospace; font-size: 0.82rem; margin: 0; white-space: pre-wrap; word-break: break-all; border: none; line-height: 1.5;" id="codeViewerContent"></pre>
+            <pre style="flex: 1; overflow-y: auto; background: #0d1117; color: #a5d6ff; padding: 1.25rem; font-family: 'Consolas', 'Fira Code', Monaco, monospace; font-size: 0.82rem; margin: 0; white-space: pre-wrap; word-break: break-all; border: none; line-height: 1.5;"
+                id="codeViewerContent"></pre>
         </div>
     </div>
 </body>

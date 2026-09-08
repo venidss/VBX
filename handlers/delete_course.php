@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -12,7 +12,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -102,10 +102,10 @@ try {
 
     $conn->commit();
 
-    header("Location: /capstone/pages/teacher/dashboard.php?message=Course deleted successfully");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php?message=Course deleted successfully");
 } catch (Exception $e) {
     $conn->rollback();
-    header("Location: /capstone/views/course_settings.php?course_id=$course_id&error=Failed to delete course: " . urlencode($e->getMessage()));
+    header("Location: " . BASE_URL . "views/course_settings.php?course_id=$course_id&error=Failed to delete course: " . urlencode($e->getMessage()));
 }
 exit();
 ?>

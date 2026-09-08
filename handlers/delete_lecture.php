@@ -4,7 +4,7 @@ include __DIR__ . '/../config/db.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -12,7 +12,7 @@ $teacher_id = $_SESSION['user_id'];
 $lecture_id = $_GET['id'] ?? null;
 
 if (!$lecture_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -28,7 +28,7 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows === 0) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -36,7 +36,7 @@ $lecture = $result->fetch_assoc();
 
 // Verify teacher owns the course
 if ($lecture['teacher_id'] != $teacher_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -52,9 +52,9 @@ $delete_stmt = $conn->prepare("DELETE FROM lectures WHERE id = ?");
 $delete_stmt->bind_param("i", $lecture_id);
 
 if ($delete_stmt->execute()) {
-    header("Location: /capstone/pages/teacher/course.php?id=" . $course_id . "&message=Lecture deleted successfully");
+    header("Location: " . BASE_URL . "pages/teacher/course.php?id=" . $course_id . "&message=Lecture deleted successfully");
 } else {
-    header("Location: /capstone/pages/teacher/course.php?id=" . $course_id . "&message=Failed to delete lecture");
+    header("Location: " . BASE_URL . "pages/teacher/course.php?id=" . $course_id . "&message=Failed to delete lecture");
 }
 exit();
 ?>

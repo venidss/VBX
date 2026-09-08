@@ -1,8 +1,23 @@
 <?php
 $current_page = basename($_SERVER['PHP_SELF']);
-$student_id   = $_SESSION['user_id'] ?? 0;
+$student_id = $_SESSION['user_id'] ?? 0;
 $student_name = $_SESSION['fullname'] ?? 'Student';
-$initials     = strtoupper(substr($student_name, 0, 1));
+$initials = strtoupper(substr($student_name, 0, 1));
+
+// Dynamic Enrolled Course ID lookup for sidebar navigation
+$sb_course_id = $_GET['course_id'] ?? ($_GET['id'] ?? 0);
+if (!$sb_course_id && isset($conn) && $student_id) {
+    $sb_cstmt = $conn->prepare("SELECT course_id FROM enrollments WHERE student_id = ? LIMIT 1");
+    if ($sb_cstmt) {
+        $sb_cstmt->bind_param("i", $student_id);
+        $sb_cstmt->execute();
+        $sb_cres = $sb_cstmt->get_result();
+        if ($sb_crow = $sb_cres->fetch_assoc()) {
+            $sb_course_id = $sb_crow['course_id'];
+        }
+        $sb_cstmt->close();
+    }
+}
 ?>
 <!-- FontAwesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -202,7 +217,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .sidebar:hover ~ .main,
+    .sidebar:hover~.main,
     body:has(.sidebar:hover) .main {
         margin-left: 230px;
     }
@@ -238,6 +253,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         overflow: hidden;
         margin-bottom: 1.5rem;
     }
+
     .panel-header {
         padding: 1.1rem 1.5rem;
         border-bottom: 1.5px solid #E6E9FF;
@@ -246,6 +262,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         align-items: center;
         justify-content: space-between;
     }
+
     .panel-header h3 {
         font-size: 1rem;
         font-weight: 700;
@@ -255,9 +272,11 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         align-items: center;
         gap: 0.5rem;
     }
+
     .panel-header h3 i {
         color: #6A5AE0;
     }
+
     .panel-body {
         padding: 1.5rem;
     }
@@ -266,6 +285,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
     .form-group {
         margin-bottom: 1.2rem;
     }
+
     .form-label {
         display: block;
         font-size: 0.85rem;
@@ -273,6 +293,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         color: #374151;
         margin-bottom: 0.45rem;
     }
+
     .form-control {
         width: 100%;
         padding: 0.65rem 0.9rem;
@@ -285,11 +306,13 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         outline: none;
         transition: all 0.2s ease;
     }
+
     .form-control:focus {
         background: #ffffff;
         border-color: #6A5AE0;
         box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
     }
+
     textarea.form-control {
         resize: vertical;
         min-height: 80px;
@@ -313,6 +336,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         transition: all 0.2s ease;
         box-shadow: 0 4px 12px rgba(106, 90, 224, 0.2);
     }
+
     .btn-primary:hover {
         opacity: 0.92;
         transform: translateY(-1px);
@@ -334,6 +358,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         text-decoration: none;
         transition: all 0.2s ease;
     }
+
     .btn-secondary:hover {
         background: #6A5AE0;
         color: #ffffff !important;
@@ -356,6 +381,7 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         text-decoration: none;
         transition: all 0.2s ease;
     }
+
     .btn-danger:hover {
         background: #DC2626;
         color: #ffffff !important;
@@ -379,11 +405,13 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         align-items: center;
         gap: 0.5rem;
     }
+
     .flash.success {
         background: #F0FDF4;
         border: 1.5px solid #BBF7D0;
         color: #16A34A;
     }
+
     .flash.error {
         background: #FEF2F2;
         border: 1.5px solid #FECACA;
@@ -396,12 +424,14 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         text-align: center;
         color: #9CA3AF;
     }
+
     .empty-state i {
         font-size: 2.2rem;
         color: #CBD5E1;
         margin-bottom: 0.6rem;
         display: block;
     }
+
     .empty-state p {
         font-size: 0.9rem;
         color: #6B7280;
@@ -488,11 +518,16 @@ $initials     = strtoupper(substr($student_name, 0, 1));
             padding: 0.5rem 0 1rem !important;
         }
 
-        .sb-brand, .sb-drawer-close, .sidebar-overlay {
+        .sb-brand,
+        .sb-drawer-close,
+        .sidebar-overlay {
             display: none !important;
         }
 
-        .sb-brand-text, .sb-pinfo, .nav-item span, .sb-footer a span {
+        .sb-brand-text,
+        .sb-pinfo,
+        .nav-item span,
+        .sb-footer a span {
             opacity: 1 !important;
         }
 
@@ -507,22 +542,40 @@ $initials     = strtoupper(substr($student_name, 0, 1));
             padding: 0.85rem !important;
         }
 
-        .dash-body, .dash-stats, .dashboard-stats, .grid-container, .courses-grid, .nav-cards, .badges-grid, .top-panels-grid, .stats-row {
+        .dash-body,
+        .dash-stats,
+        .dashboard-stats,
+        .grid-container,
+        .courses-grid,
+        .nav-cards,
+        .badges-grid,
+        .top-panels-grid,
+        .stats-row {
             grid-template-columns: 1fr !important;
         }
 
-        .sec-select-row, .enroll-input-row, .create-input-group {
+        .sec-select-row,
+        .enroll-input-row,
+        .create-input-group {
             flex-direction: column !important;
             align-items: stretch !important;
             width: 100% !important;
             gap: 0.65rem !important;
         }
 
-        .sec-select-row .f-group, .enroll-input-row input, .btn-green, .btn-primary, .cbc-btn-enter, .cbc-btn-leave {
+        .sec-select-row .f-group,
+        .enroll-input-row input,
+        .btn-green,
+        .btn-primary,
+        .cbc-btn-enter,
+        .cbc-btn-leave {
             width: 100% !important;
         }
 
-        .btn-green, .btn-primary, .cbc-btn-enter, .cbc-btn-leave {
+        .btn-green,
+        .btn-primary,
+        .cbc-btn-enter,
+        .cbc-btn-leave {
             display: flex !important;
             justify-content: center !important;
             text-align: center !important;
@@ -550,19 +603,139 @@ $initials     = strtoupper(substr($student_name, 0, 1));
             word-break: break-word;
         }
 
-        table, .table-wrap {
+        table,
+        .table-wrap {
             display: block;
             overflow-x: auto;
             white-space: nowrap;
             width: 100%;
         }
     }
+
+    /* ── Logout Confirmation Modal ── */
+    .logout-modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+        padding: 1rem;
+    }
+
+    .logout-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .logout-modal-card {
+        background: #ffffff;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 420px;
+        padding: 2rem 1.75rem 1.75rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+        text-align: center;
+        transform: scale(0.92);
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 1px solid #E6E9FF;
+    }
+
+    .logout-modal-overlay.active .logout-modal-card {
+        transform: scale(1);
+    }
+
+    .logout-modal-icon-wrap {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: #FEE2E2;
+        color: #EF4444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin: 0 auto 1.25rem;
+        box-shadow: 0 8px 16px rgba(239, 68, 68, 0.15);
+    }
+
+    .logout-modal-card h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #14172B;
+        margin-bottom: 0.5rem;
+    }
+
+    .logout-modal-card p {
+        font-size: 0.9rem;
+        color: #64748B;
+        line-height: 1.5;
+        margin-bottom: 1.75rem;
+    }
+
+    .logout-modal-actions {
+        display: flex;
+        gap: 0.85rem;
+    }
+
+    .logout-btn-cancel {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1.5px solid #E6E9FF;
+        background: #F8FAFC;
+        color: #475569;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+    }
+
+    .logout-btn-cancel:hover {
+        background: #F1F5F9;
+        color: #1E293B;
+        border-color: #CBD5E1;
+    }
+
+    .logout-btn-confirm {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #EF4444, #DC2626);
+        color: #FFFFFF !important;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+
+    .logout-btn-confirm:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
+    }
 </style>
 
 <!-- Modern Mobile Top Header -->
 <div class="mobile-topbar-header">
     <div class="mobile-brand-group">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" style="width:34px;height:34px;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo"
+            style="width:34px;height:34px;border-radius:8px;">
         <span>VB Explorer</span>
     </div>
     <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Mobile Navigation">
@@ -572,7 +745,8 @@ $initials     = strtoupper(substr($student_name, 0, 1));
 
 <aside class="sidebar">
     <div class="sb-brand">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb" style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb"
+            style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>
             <p>Student Portal</p>
@@ -586,16 +760,129 @@ $initials     = strtoupper(substr($student_name, 0, 1));
         </div>
     </div>
     <nav class="sb-nav">
-        <a href="<?= BASE_URL ?>pages/student/dashboard.php"     class="nav-item <?= $current_page==='dashboard.php'?'active':'' ?>"><i class="fas fa-th-large"></i> <span>Dashboard</span></a>
-        <a href="<?= BASE_URL ?>pages/student/my_courses.php"    class="nav-item <?= $current_page==='my_courses.php'?'active':'' ?>"><i class="fas fa-book-open"></i> <span>My Section</span></a>
+        <a href="<?= BASE_URL ?>pages/student/dashboard.php"
+            class="nav-item <?= $current_page === 'dashboard.php' ? 'active' : '' ?>">
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <?php if ($sb_course_id): ?>
+            <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $sb_course_id ?>"
+                class="nav-item <?= $current_page === 'chapters.php' || $current_page === 'lesson.php' ? 'active' : '' ?>">
+                <i class="fas fa-book-open"></i>
+                <span>Chapters</span>
+            </a>
+
+            <a href="<?= BASE_URL ?>pages/student/lectures.php?course_id=<?= $sb_course_id ?>"
+                class="nav-item <?= $current_page === 'lectures.php' ? 'active' : '' ?>">
+                <i class="fas fa-file-pdf"></i>
+                <span>Lectures</span>
+            </a>
+
+            <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $sb_course_id ?>"
+                class="nav-item <?= $current_page === 'activities.php' ? 'active' : '' ?>">
+                <i class="fas fa-list-check"></i>
+                <span>Activities</span>
+            </a>
+
+            <a href="<?= BASE_URL ?>pages/student/quizzes.php?course_id=<?= $sb_course_id ?>"
+                class="nav-item <?= $current_page === 'quizzes.php' ? 'active' : '' ?>">
+                <i class="fas fa-question-circle"></i>
+                <span>Quizzes</span>
+            </a>
+        <?php else: ?>
+            <a href="<?= BASE_URL ?>pages/student/chapters.php"
+                class="nav-item <?= $current_page === 'chapters.php' || $current_page === 'lesson.php' ? 'active' : '' ?>">
+                <i class="fas fa-book-open"></i>
+                <span>Chapters</span>
+            </a>
+        <?php endif; ?>
+
+        <a href="<?= BASE_URL ?>views/vbnet_simulation.php<?= $sb_course_id ? '?course_id=' . $sb_course_id : '' ?>"
+            class="nav-item <?= $current_page === 'vbnet_simulation.php' ? 'active' : '' ?>">
+            <i class="fas fa-code"></i>
+            <span>VB.NET Simulator</span>
+        </a>
+
+        <a href="<?= BASE_URL ?>pages/student/achievements.php"
+            class="nav-item <?= $current_page === 'achievements.php' ? 'active' : '' ?>">
+            <i class="fas fa-trophy"></i>
+            <span>Achievements</span>
+        </a>
+
+        <a href="<?= BASE_URL ?>pages/student/profile.php"
+            class="nav-item <?= $current_page === 'profile.php' ? 'active' : '' ?>">
+            <i class="fas fa-user-gear"></i>
+            <span>Profile</span>
+        </a>
     </nav>
     <div class="sb-footer">
-        <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="sidebar-logout-link"><i class="fas fa-sign-out-alt"></i>
+            <span>Log Out</span></a>
     </div>
 </aside>
+
+<!-- Logout Confirmation Modal -->
+<div id="logoutModal" class="logout-modal-overlay" aria-hidden="true">
+    <div class="logout-modal-card" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+        <div class="logout-modal-icon-wrap">
+            <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <h3 id="logoutModalTitle">Confirm Logout</h3>
+        <p>Are you sure you want to log out of your VB Explorer student account?</p>
+        <div class="logout-modal-actions">
+            <button type="button" class="logout-btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="logout-btn-confirm"><i
+                    class="fas fa-sign-out-alt"></i> Log Out</a>
+        </div>
+    </div>
+</div>
 
 <script>
     function toggleMobileMenu() {
         document.body.classList.toggle('sidebar-open');
     }
+
+    function showLogoutModal(e) {
+        if (e) e.preventDefault();
+        const modal = document.getElementById('logoutModal');
+        if (modal) {
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+    }
+
+    function closeLogoutModal() {
+        const modal = document.getElementById('logoutModal');
+        if (modal) {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Intercept all links targeting logout.php across student pages
+        const logoutLinks = document.querySelectorAll('a[href*="logout.php"]');
+        logoutLinks.forEach(function (link) {
+            if (!link.classList.contains('logout-btn-confirm')) {
+                link.addEventListener('click', showLogoutModal);
+            }
+        });
+
+        // Close modal when clicking outside card or pressing Escape key
+        const modal = document.getElementById('logoutModal');
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeLogoutModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    });
 </script>

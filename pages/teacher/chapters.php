@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -268,7 +268,7 @@ if (!$course_id) {
                     <?= htmlspecialchars($course_name) ?>
                 </p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
         <div class="content">
 
@@ -298,12 +298,12 @@ if (!$course_id) {
                 <div class="chapter-body" id="chapter1">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=1&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 1: How to install VB.NET using Visual Studio 2022
                                         <span class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -333,12 +333,12 @@ if (!$course_id) {
                 <div class="chapter-body" id="chapter2">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -349,12 +349,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 3: Basic Controls and Their Properties <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -383,12 +383,12 @@ if (!$course_id) {
                 <div class="chapter-body" id="chapter3">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 4: Variable and Constant Declaration <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -399,12 +399,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -415,12 +415,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 6: Exception Handling <span class="unlocked-tag"><i
                                                 class="fas fa-key"></i> UNLOCKED + KEYS REVEALED</span></div>
@@ -447,12 +447,12 @@ if (!$course_id) {
                 <div class="chapter-body" id="chapter4">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 7: Introduction to If...Then...Else Statement <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -462,12 +462,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 8: The If...ElseIf...Else Statement <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -477,12 +477,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 9: The Select Case Statement <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -492,12 +492,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 10: Nested Control Structure <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -525,12 +525,12 @@ if (!$course_id) {
                 <div class="chapter-body" id="chapter5">
                     <ul class="topic-list">
                         <li class="topic-item">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 11: Introduction to Arrays <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -540,12 +540,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 12: 2D Arrays — Detailed Lesson <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -555,12 +555,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 13: Static vs. Dynamic Arrays <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS
@@ -570,12 +570,12 @@ if (!$course_id) {
                             </div>
                         </li>
                         <li class="topic-item" style="margin-top:.3rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
-                            <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon ti-lesson"><i class="fas fa-layer-group"></i></div>
                             </a>
                             <div>
-                                <a href="/capstone/pages/teacher/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
+                                <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 14: ListBox with Arrays <span
                                             class="unlocked-tag"><i class="fas fa-key"></i> UNLOCKED + KEYS

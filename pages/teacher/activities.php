@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -11,7 +11,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -39,7 +39,7 @@ if (isset($_POST['add_activity'])) {
         $stmt = $conn->prepare("INSERT INTO activities (course_id, title, instructions) VALUES (?, ?, ?)");
         $stmt->bind_param("iss", $course_id, $title, $instructions);
         if ($stmt->execute()) {
-            header("Location: /capstone/pages/teacher/activities.php?course_id=$course_id&message=Activity added successfully");
+            header("Location: " . BASE_URL . "pages/teacher/activities.php?course_id=$course_id&message=Activity added successfully");
             exit();
         }
     } else {
@@ -53,7 +53,7 @@ if (isset($_GET['delete_id'])) {
     $stmt = $conn->prepare("DELETE FROM activities WHERE id = ? AND course_id = ?");
     $stmt->bind_param("ii", $delete_id, $course_id);
     $stmt->execute();
-    header("Location: /capstone/pages/teacher/activities.php?course_id=$course_id&message=Activity deleted");
+    header("Location: " . BASE_URL . "pages/teacher/activities.php?course_id=$course_id&message=Activity deleted");
     exit();
 }
 
@@ -204,7 +204,8 @@ foreach ($activities as &$activity) {
                 <h1>Activities</h1>
                 <p><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -213,14 +214,15 @@ foreach ($activities as &$activity) {
                     <h1><i class="fas fa-tasks" style="margin-right:.4rem"></i>Activities</h1>
                     <p><?= htmlspecialchars($course['course_name'] ?? '') ?></p>
                 </div>
-                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
+                <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
 
             <?php if ($message): ?>
                 <div
                     class="flash <?= str_contains($message, 'deleted') || str_contains($message, 'Error') ? ($message === 'Activity deleted' ? 'success' : 'error') : 'success' ?>">
-                    <?= htmlspecialchars($message) ?></div>
+                    <?= htmlspecialchars($message) ?>
+                </div>
             <?php endif; ?>
 
             <!-- Add form -->
@@ -267,7 +269,7 @@ foreach ($activities as &$activity) {
                                 <div class="act-actions">
                                     <span class="sub-badge"><i class="fas fa-check-circle"></i>
                                         <?= $activity['submission_count'] ?> Submitted</span>
-                                    <a href="/capstone/pages/teacher/view_submissions.php?activity_id=<?= $activity['id'] ?>&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>pages/teacher/view_submissions.php?activity_id=<?= $activity['id'] ?>&course_id=<?= $course_id ?>"
                                         class="btn-secondary btn-sm"><i class="fas fa-eye"></i> Submissions</a>
                                     <a href="?course_id=<?= $course_id ?>&delete_id=<?= $activity['id'] ?>"
                                         class="btn-danger btn-sm" onclick="return confirm('Delete this activity?')"><i

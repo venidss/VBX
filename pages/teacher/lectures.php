@@ -3,7 +3,7 @@ session_start();
 include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
-    header("Location: /capstone/pages/auth/login.php");
+    header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
 
@@ -11,7 +11,7 @@ $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
 
 if (!$course_id) {
-    header("Location: /capstone/pages/teacher/dashboard.php");
+    header("Location: " . BASE_URL . "pages/teacher/dashboard.php");
     exit();
 }
 
@@ -55,7 +55,7 @@ if (isset($_POST['add_lecture'])) {
         $stmt = $conn->prepare("INSERT INTO lectures (course_id, title, content) VALUES (?, ?, ?)");
         $stmt->bind_param("iss", $course_id, $title, $content);
         if ($stmt->execute()) {
-            header("Location: /capstone/pages/teacher/lectures.php?course_id=$course_id&message=Lecture added successfully");
+            header("Location: " . BASE_URL . "pages/teacher/lectures.php?course_id=$course_id&message=Lecture added successfully");
             exit();
         }
     } else {
@@ -212,7 +212,8 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                 <h1>Lectures</h1>
                 <p><?= htmlspecialchars($course['course_name'] ?? 'Course') ?></p>
             </div>
-            <a href="/capstone/pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
         </div>
         <div class="content">
 
@@ -221,20 +222,25 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                     <h1><i class="fas fa-book" style="margin-right:.4rem"></i>Lectures</h1>
                     <p><?= htmlspecialchars($course['course_name'] ?? '') ?></p>
                 </div>
-                <a href="/capstone/pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
+                <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="back-link"><i
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
 
             <!-- Simulation Answer Keys Link for Teacher -->
-            <div class="panel" style="margin-bottom: 1.25rem; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; border: 2px solid #6A5AE0; border-radius:14px; box-shadow:0 8px 24px rgba(106,90,224,0.15);">
-                <div class="panel-body" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.25rem 1.5rem;">
+            <div class="panel"
+                style="margin-bottom: 1.25rem; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: white; border: 2px solid #6A5AE0; border-radius:14px; box-shadow:0 8px 24px rgba(106,90,224,0.15);">
+                <div class="panel-body"
+                    style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.25rem 1.5rem;">
                     <div>
-                        <h4 style="font-size:1.05rem; font-weight:700; margin:0 0 0.3rem; color:#a5b4fc; display:flex; align-items:center; gap:0.5rem;">
+                        <h4
+                            style="font-size:1.05rem; font-weight:700; margin:0 0 0.3rem; color:#a5b4fc; display:flex; align-items:center; gap:0.5rem;">
                             <i class="fas fa-key" style="color:#22c55e"></i> Simulation Solution & Answer Keys
                         </h4>
-                        <p style="font-size:0.85rem; opacity:0.85; margin:0;">Access all VB.NET interactive simulation problems with the right answer keys and working solution code.</p>
+                        <p style="font-size:0.85rem; opacity:0.85; margin:0;">Access all VB.NET interactive simulation
+                            problems with the right answer keys and working solution code.</p>
                     </div>
-                    <a href="/capstone/pages/teacher/simulation_answers.php" class="btn-primary" style="background:#22c55e; color:white; border:none; text-decoration:none; padding:0.6rem 1.25rem; border-radius:8px; font-weight:700; display:inline-flex; align-items:center; gap:0.5rem; transition:transform 0.2s;">
+                    <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php" class="btn-primary"
+                        style="background:#22c55e; color:white; border:none; text-decoration:none; padding:0.6rem 1.25rem; border-radius:8px; font-weight:700; display:inline-flex; align-items:center; gap:0.5rem; transition:transform 0.2s;">
                         <i class="fas fa-key"></i> View Simulation Answer Keys ➔
                     </a>
                 </div>
@@ -294,11 +300,11 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                     <?php endif; ?>
                                 </div>
                                 <div class="lec-actions">
-                                    <a href="/capstone/views/view_lecture.php?id=<?= $lecture['id'] ?>"
+                                    <a href="<?= BASE_URL ?>views/view_lecture.php?id=<?= $lecture['id'] ?>"
                                         class="btn-secondary btn-sm" target="_blank"><i class="fas fa-eye"></i> View</a>
-                                    <a href="/capstone/views/edit_lecture.php?id=<?= $lecture['id'] ?>"
+                                    <a href="<?= BASE_URL ?>views/edit_lecture.php?id=<?= $lecture['id'] ?>"
                                         class="btn-primary btn-sm"><i class="fas fa-edit"></i> Edit</a>
-                                    <a href="/capstone/handlers/delete_lecture.php?id=<?= $lecture['id'] ?>&course_id=<?= $course_id ?>"
+                                    <a href="<?= BASE_URL ?>handlers/delete_lecture.php?id=<?= $lecture['id'] ?>&course_id=<?= $course_id ?>"
                                         class="btn-danger btn-sm" onclick="return confirm('Delete this lecture?')"><i
                                             class="fas fa-trash"></i> Delete</a>
                                 </div>

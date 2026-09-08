@@ -2,13 +2,14 @@
 $current = basename($_SERVER['PHP_SELF']);
 $admin_name = $_SESSION['fullname'] ?? 'Admin';
 if (!defined('BASE_URL')) {
-    define('BASE_URL', (strpos($_SERVER['SCRIPT_NAME'] ?? '', '/capstone/') === 0) ? '/capstone/' : '/');
+    require_once __DIR__ . '/../../../config/db.php';
 }
 ?>
 <!-- Modern Mobile Top Header -->
 <div class="mobile-topbar-header">
     <div class="mobile-brand-group">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" style="width:34px;height:34px;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo"
+            style="width:34px;height:34px;border-radius:8px;">
         <span>VB Explorer</span>
     </div>
     <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Mobile Navigation">
@@ -18,7 +19,8 @@ if (!defined('BASE_URL')) {
 
 <aside class="sidebar">
     <div class="sb-brand">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb" style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb"
+            style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>
             <p>Admin Portal</p>
@@ -34,11 +36,21 @@ if (!defined('BASE_URL')) {
         </div>
     </div>
     <nav class="sb-nav">
-        <a href="<?= BASE_URL ?>pages/admin/dashboard.php"      class="nav-item <?= $current==='dashboard.php'?'active':'' ?>"><i class="fas fa-th-large"></i> <span>Dashboard</span></a>
-        <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="nav-item <?= $current==='create_teacher.php'?'active':'' ?>"><i class="fas fa-user-plus"></i> <span>Create Teacher</span></a>
-        <a href="<?= BASE_URL ?>pages/admin/teachers.php"       class="nav-item <?= $current==='teachers.php'?'active':'' ?>"><i class="fas fa-chalkboard-teacher"></i> <span>Registered Teachers</span></a>
-        <a href="<?= BASE_URL ?>pages/admin/students.php"       class="nav-item <?= $current==='students.php'?'active':'' ?>"><i class="fas fa-user-graduate"></i> <span>All Students</span></a>
-        <a href="<?= BASE_URL ?>pages/admin/sections.php"       class="nav-item <?= $current==='sections.php'?'active':'' ?>"><i class="fas fa-users"></i> <span>Students by Section</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/dashboard.php"
+            class="nav-item <?= $current === 'dashboard.php' ? 'active' : '' ?>"><i class="fas fa-th-large"></i>
+            <span>Dashboard</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/create_teacher.php"
+            class="nav-item <?= $current === 'create_teacher.php' ? 'active' : '' ?>"><i class="fas fa-user-plus"></i>
+            <span>Create Teacher</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/teachers.php"
+            class="nav-item <?= $current === 'teachers.php' ? 'active' : '' ?>"><i class="fas fa-chalkboard-teacher"></i>
+            <span>Registered Teachers</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/students.php"
+            class="nav-item <?= $current === 'students.php' ? 'active' : '' ?>"><i class="fas fa-user-graduate"></i> <span>All
+                Students</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/sections.php"
+            class="nav-item <?= $current === 'sections.php' ? 'active' : '' ?>"><i class="fas fa-users"></i> <span>Students by
+                Section</span></a>
     </nav>
     <div class="sb-footer">
         <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>

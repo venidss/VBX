@@ -10,37 +10,70 @@ $student_id = $_SESSION['user_id'];
 $success_msg = '';
 $error_msg = '';
 
+// Fetch user data
+$u = $conn->prepare("SELECT username, fullname, grade_section, student_number, password FROM users WHERE id=?");
+if ($u) {
+    $u->bind_param("i", $student_id);
+    $u->execute();
+    $user = $u->get_result()->fetch_assoc();
+} else {
+    $user = [];
+}
+
 // Handle profile update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $fullname = trim($_POST['fullname'] ?? '');
+    $current_password = $_POST['current_password'] ?? '';
     $new_password = $_POST['new_password'] ?? '';
+    $confirm_password = $_POST['confirm_password'] ?? '';
 
     if (empty($fullname)) {
         $error_msg = "Full name cannot be empty.";
     } else {
-        if (!empty($new_password)) {
-            $hashed = password_hash($new_password, PASSWORD_BCRYPT);
-            $stmt = $conn->prepare("UPDATE users SET fullname=?, password=? WHERE id=?");
-            $stmt->bind_param("ssi", $fullname, $hashed, $student_id);
-        } else {
-            $stmt = $conn->prepare("UPDATE users SET fullname=? WHERE id=?");
-            $stmt->bind_param("si", $fullname, $student_id);
+        $update_password = false;
+        $hashed = '';
+
+        if (!empty($current_password) || !empty($new_password) || !empty($confirm_password)) {
+            if (empty($current_password)) {
+                $error_msg = "Please enter your current password.";
+            } elseif (empty($new_password)) {
+                $error_msg = "Please enter a new password.";
+            } elseif (empty($confirm_password)) {
+                $error_msg = "Please confirm your new password.";
+            } elseif (!password_verify($current_password, $user['password'] ?? '')) {
+                $error_msg = "Current password is incorrect.";
+            } elseif ($new_password !== $confirm_password) {
+                $error_msg = "New passwords do not match.";
+            } elseif (strlen($new_password) < 6) {
+                $error_msg = "New password must be at least 6 characters long.";
+            } else {
+                $update_password = true;
+                $hashed = password_hash($new_password, PASSWORD_BCRYPT);
+            }
         }
 
-        if ($stmt->execute()) {
-            $_SESSION['fullname'] = $fullname;
-            $success_msg = "Profile updated successfully!";
-        } else {
-            $error_msg = "Error updating profile.";
+        if (empty($error_msg)) {
+            if ($update_password) {
+                $stmt = $conn->prepare("UPDATE users SET fullname=?, password=? WHERE id=?");
+                $stmt->bind_param("ssi", $fullname, $hashed, $student_id);
+            } else {
+                $stmt = $conn->prepare("UPDATE users SET fullname=? WHERE id=?");
+                $stmt->bind_param("si", $fullname, $student_id);
+            }
+
+            if ($stmt->execute()) {
+                $_SESSION['fullname'] = $fullname;
+                $success_msg = "Profile updated successfully!";
+                $user['fullname'] = $fullname;
+                if ($update_password) {
+                    $user['password'] = $hashed;
+                }
+            } else {
+                $error_msg = "Error updating profile.";
+            }
         }
     }
 }
-
-// Fetch user data
-$u = $conn->prepare("SELECT username, fullname, grade_section, student_number, created_at FROM users WHERE id=?");
-$u->bind_param("i", $student_id);
-$u->execute();
-$user = $u->get_result()->fetch_assoc();
 
 $student_name = $user['fullname'] ?? 'Student';
 $student_sec = $user['grade_section'] ?? 'Unassigned';
@@ -59,7 +92,7 @@ $initials = strtoupper(substr($student_name, 0, 1));
     <style>
         .profile-container {
             display: grid;
-            grid-template-columns: 320px 1fr;
+            grid-template-columns: 1fr 320px;
             gap: 1.5rem;
             align-items: start;
         }
@@ -258,45 +291,21 @@ $initials = strtoupper(substr($student_name, 0, 1));
         <div class="content">
             <?php if ($success_msg): ?>
                 <div class="alert-box alert-success"><i class="fas fa-check-circle"></i>
-                    <?= htmlspecialchars($success_msg) ?></div>
+                    <?= htmlspecialchars($success_msg) ?>
+                </div>
             <?php endif; ?>
             <?php if ($error_msg): ?>
                 <div class="alert-box alert-error"><i class="fas fa-exclamation-circle"></i>
-                    <?= htmlspecialchars($error_msg) ?></div>
+                    <?= htmlspecialchars($error_msg) ?>
+                </div>
             <?php endif; ?>
 
             <div class="profile-container">
-                <!-- Left Info Card -->
-                <div class="profile-card">
-                    <div class="profile-card-header">
-                        <div class="profile-big-avatar"><?= $initials ?></div>
-                        <h2><?= htmlspecialchars($student_name) ?></h2>
-                        <p>Student Account</p>
-                    </div>
-                    <div class="profile-info-list">
-                        <div class="info-item">
-                            <div class="info-icon"><i class="fas fa-user"></i></div>
-                            <div class="info-text">
-                                <label>Username</label>
-                                <span>@<?= htmlspecialchars($username) ?></span>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-icon"><i class="fas fa-users"></i></div>
-                            <div class="info-text">
-                                <label>Section</label>
-                                <span><?= htmlspecialchars($student_sec) ?></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Edit Form -->
+                <!-- Left Edit Form -->
                 <div class="form-card">
                     <h3><i class="fas fa-user-edit"></i> Edit Profile Information</h3>
                     <form method="POST" action="">
-                        <div class="form-group">
-                            <label>Full Name</label>
+                        <div class="form-group"> <label>Full Name</label>
                             <input type="text" name="fullname" value="<?= htmlspecialchars($student_name) ?>" required>
                         </div>
 
@@ -307,16 +316,57 @@ $initials = strtoupper(substr($student_name, 0, 1));
                         </div>
 
                         <div class="form-group">
-                            <label>New Password (leave blank to keep current)</label>
+                            <label>Current Password</label>
+                            <input type="password" name="current_password" placeholder="Enter current password...">
+                        </div>
+
+                        <div class="form-group"> <label>New Password</label>
                             <input type="password" name="new_password" placeholder="Enter new password...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" name="confirm_password" placeholder="Confirm new password...">
                         </div>
 
                         <button type="submit" name="update_profile" class="btn-save"><i class="fas fa-save"></i> Save
                             Changes</button>
                     </form>
                 </div>
+
+                <!-- Right Info Card -->
+                <div class=" profile-card">
+                            <div class="profile-card-header"> <div class="profile-big-avatar">
+                                <?= $initials ?>
+                            </div>
+                            <h2>
+                                <?= htmlspecialchars($student_name) ?>
+                            </h2>
+                            <p>Student Account</p>
+                </div>
+                <div class="profile-info-list">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-user"></i></div>
+                        <div class="info-text">
+                            <label>Username</label>
+                            <span>@
+                                <?= htmlspecialchars($username) ?>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-users"></i></div>
+                        <div class="info-text">
+                            <label>Section</label>
+                            <span>
+                                <?= htmlspecialchars($student_sec) ?>
+                            </span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
+    </div>
     </div>
 </body>
 
