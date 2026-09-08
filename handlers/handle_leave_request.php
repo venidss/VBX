@@ -9,11 +9,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
 }
 
 $teacher_id = $_SESSION['user_id'];
-$request_id = intval($_POST['request_id'] ?? 0);
+$request_id = isset($_POST['request_id']) && is_numeric($_POST['request_id']) ? (int) $_POST['request_id'] : -1;
 $action = $_POST['action'] ?? ''; // 'approve' or 'reject'
 $note = trim($_POST['note'] ?? '');
 
-if (!$request_id || !in_array($action, ['approve', 'reject'])) {
+if ($request_id < 0 || !in_array($action, ['approve', 'reject'])) {
     echo json_encode(['success' => false, 'message' => 'Invalid request.']);
     exit();
 }

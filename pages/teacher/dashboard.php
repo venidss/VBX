@@ -20,8 +20,8 @@ $teacher_uname = $uRow['username'] ?? '';
 $nameParts = explode(' ', trim($teacher_name));
 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
-// Fetch sections for dropdown
-$sectionsResult = $conn->query("SELECT id, name FROM sections ORDER BY name ASC");
+// Fetch sections for dropdown (grouped by name to ensure no duplicates)
+$sectionsResult = $conn->query("SELECT MIN(id) AS id, name FROM sections GROUP BY name ORDER BY name ASC");
 $allSections = [];
 while ($sRow = $sectionsResult->fetch_assoc()) {
     $allSections[] = $sRow;

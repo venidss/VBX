@@ -25,7 +25,7 @@ if ($stmt->get_result()->num_rows === 0) {
 }
 
 // Course info
-$cs = $conn->prepare("SELECT id, course_name, code FROM courses WHERE id=?");
+$cs = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name, u.email AS instructor_email FROM courses c LEFT JOIN users u ON c.teacher_id = u.id WHERE c.id=?");
 $cs->bind_param("i", $course_id);
 $cs->execute();
 $course = $cs->get_result()->fetch_assoc();
@@ -408,8 +408,16 @@ $message = $_GET['message'] ?? '';
 
       <!-- Course Banner -->
       <div class="course-banner">
-        <div class="course-code-pill"><i class="fas fa-hashtag"
-            style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">
+          <div class="course-code-pill" style="margin-bottom:0;"><i class="fas fa-hashtag"
+              style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
+          <?php if (!empty($course['instructor_name'])): ?>
+            <div class="instructor-pill" style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
+              <i class="fas fa-chalkboard-teacher"></i>
+              <span>Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></span>
+            </div>
+          <?php endif; ?>
+        </div>
         <h1><?= htmlspecialchars($course['course_name']) ?></h1>
         <p>Welcome! Select a section below to get started with your coursework.</p>
       </div>

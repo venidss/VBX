@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
 }
 
 // Get all enrolled courses
-$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code FROM courses c JOIN enrollments e ON c.id=e.course_id WHERE e.student_id=? ORDER BY e.id DESC");
+$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name FROM courses c JOIN enrollments e ON c.id=e.course_id LEFT JOIN users u ON c.teacher_id = u.id WHERE e.student_id=? ORDER BY e.id DESC");
 $stmt->bind_param("i", $student_id);
 $stmt->execute();
 $coursesResult = $stmt->get_result();
@@ -113,13 +113,13 @@ $icons_c = ['📘', '📗', '📙', '📕', '📓'];
 $secColors = ['Luna' => '#dbeafe|#1d4ed8', 'Rizal' => '#fef9c3|#92400e', 'Palma' => '#fce7f3|#9d174d', 'Mabini' => '#ede9fe|#5b21b6', 'Bonifacio' => '#dcfce7|#166534'];
 
 // Fetch pending leave requests for this student
-$lrStmt = $conn->prepare("SELECT course_id FROM leave_requests WHERE student_id=? AND status='pending'");
+$lrStmt = $conn->prepare("SELECT id, course_id FROM leave_requests WHERE student_id=? AND status='pending'");
 $lrStmt->bind_param("i", $student_id);
 $lrStmt->execute();
 $lrResult = $lrStmt->get_result();
 $pendingLeave = [];
 while ($lr = $lrResult->fetch_assoc()) {
-  $pendingLeave[] = $lr['course_id'];
+  $pendingLeave[$lr['course_id']] = $lr['id'];
 }
 
 // Achievements, XP & Gamification Stats
@@ -1238,16 +1238,30 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                       </div>
                       <div class="cbc-info">
                         <h4 class="cbc-title"><?= htmlspecialchars($c['course_name']) ?></h4>
-                        <span class="cbc-code-badge"><i class="fas fa-hashtag"></i>
-                          <?= htmlspecialchars($c['code']) ?></span>
+                        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem;">
+                          <span class="cbc-code-badge"><i class="fas fa-hashtag"></i>
+                            <?= htmlspecialchars($c['code']) ?></span>
+                          <?php if (!empty($c['instructor_name'])): ?>
+                            <span
+                              style="font-size:.73rem;color:#6b7280;font-weight:500;display:inline-flex;align-items:center;gap:.3rem;"><i
+                                class="fas fa-chalkboard-teacher" style="color:#6A5AE0"></i>
+                              <?= htmlspecialchars($c['instructor_name']) ?></span>
+                          <?php endif; ?>
+                        </div>
                       </div>
                     </div>
                     <div class="cbc-right">
                       <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $c['id'] ?>" class="cbc-btn-enter">
                         Enter Classroom <i class="fas fa-arrow-right"></i>
                       </a>
-                      <?php if (in_array($c['id'], $pendingLeave)): ?>
-                        <div class="pending-badge"><i class="fas fa-clock"></i> Leave Pending Approval</div>
+                      <?php if (isset($pendingLeave[$c['id']])): ?>
+                        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                          <div class="pending-badge"><i class="fas fa-clock"></i> Leave Pending Approval</div>
+                          <button class="cbc-btn-leave" style="background:#fee2e2;color:#dc2626;border-color:#fecaca"
+                            onclick="openCancelLeaveModal(<?= $pendingLeave[$c['id']] ?>, '<?= htmlspecialchars(addslashes($c['course_name'])) ?>')">
+                            <i class="fas fa-times-circle"></i> Cancel Request
+                          </button>
+                        </div>
                       <?php else: ?>
                         <button class="cbc-btn-leave"
                           onclick="openLeaveModal(<?= $c['id'] ?>, '<?= htmlspecialchars(addslashes($c['course_name'])) ?>')">
@@ -1300,9 +1314,11 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
               </div>
               <div>
                 <h4 style="font-size:0.95rem;font-weight:700;color:#14172B;margin:0 0 0.25rem 0;">
-                  <?= htmlspecialchars($todayTip['title']) ?></h4>
+                  <?= htmlspecialchars($todayTip['title']) ?>
+                </h4>
                 <p style="font-size:0.85rem;color:#475569;margin:0;line-height:1.45;">
-                  <?= htmlspecialchars($todayTip['desc']) ?></p>
+                  <?= htmlspecialchars($todayTip['desc']) ?>
+                </p>
               </div>
             </div>
           </div>
@@ -1396,6 +1412,32 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     </div>
   </div>
 
+  <!-- Custom Cancel Leave Request Confirmation Modal Card -->
+  <div id="cancelLeaveModal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,23,43,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+    <div
+      style="background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(106,90,224,.18);padding:2rem 2rem 1.5rem;max-width:420px;width:90%;animation:modalIn .22s cubic-bezier(.4,0,.2,1);">
+      <div
+        style="width:56px;height:56px;border-radius:16px;background:#FEE2E2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 1rem;">
+        <i class="fas fa-undo"></i>
+      </div>
+      <h3 style="font-size:1.1rem;font-weight:700;color:#14172B;text-align:center;margin:0 0 .4rem;">Cancel Leave
+        Request?</h3>
+      <p style="font-size:.87rem;color:#5A5980;text-align:center;margin:0 0 1.5rem;line-height:1.6;">
+        Are you sure you want to cancel your pending leave request for <strong id="cancelCourseName"
+          style="color:#14172B;"></strong>?
+      </p>
+      <div style="display:flex;gap:.75rem;justify-content:center;">
+        <button onclick="closeCancelLM()"
+          style="flex:1;padding:.65rem 1rem;border-radius:10px;border:1.5px solid #E6E9FF;background:#fff;color:#5A5980;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;">Keep
+          Request</button>
+        <button id="confirmCancelBtn" onclick="confirmCancelLeaveRequest()"
+          style="flex:1;padding:.65rem 1rem;border-radius:10px;border:none;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;color:#fff;background:linear-gradient(135deg,#f87171,#dc2626);">Yes,
+          Cancel Request</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let _leaveCourseId = null;
 
@@ -1455,7 +1497,55 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
         });
     }
 
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLM(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeLM(); closeCancelLM(); }
+    });
+
+    // Cancel Leave Request Modal Logic
+    let _cancelRequestId = null;
+
+    function openCancelLeaveModal(requestId, courseName) {
+      _cancelRequestId = requestId;
+      document.getElementById('cancelCourseName').textContent = courseName;
+      document.getElementById('cancelLeaveModal').style.display = 'flex';
+    }
+
+    function closeCancelLM() {
+      document.getElementById('cancelLeaveModal').style.display = 'none';
+      _cancelRequestId = null;
+    }
+
+    document.getElementById('cancelLeaveModal')?.addEventListener('click', function(e) {
+      if (e.target === this) closeCancelLM();
+    });
+
+    function confirmCancelLeaveRequest() {
+      if (!_cancelRequestId) return;
+      const btn = document.getElementById('confirmCancelBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Canceling...';
+
+      const fd = new FormData();
+      fd.append('request_id', _cancelRequestId);
+
+      fetch('<?= BASE_URL ?>handlers/cancel_leave_request.php', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            btn.innerHTML = '<i class="fas fa-check"></i> Canceled!';
+            setTimeout(() => location.reload(), 1000);
+          } else {
+            alert(data.message || 'Failed to cancel request.');
+            btn.disabled = false;
+            btn.innerHTML = 'Yes, Cancel Request';
+          }
+        })
+        .catch(() => {
+          alert('Network error. Please try again.');
+          btn.disabled = false;
+          btn.innerHTML = 'Yes, Cancel Request';
+        });
+    }
 
     // Join Course by Code
     function joinCourse() {

@@ -612,10 +612,91 @@ $leaveCount = $leaveRequests->num_rows;
         </div>
     </div>
 
+    <!-- Custom Confirmation Modal -->
+    <div id="leaveModal"
+        style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,23,43,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+        <div
+            style="background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(106,90,224,.18);padding:2rem 2rem 1.5rem;max-width:420px;width:90%;animation:modalIn .22s cubic-bezier(.4,0,.2,1);">
+            <div id="modalIcon"
+                style="width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 1rem;">
+            </div>
+            <h3 id="modalTitle"
+                style="font-size:1.1rem;font-weight:700;color:#14172B;text-align:center;margin:0 0 .4rem;"></h3>
+            <p id="modalBody"
+                style="font-size:.87rem;color:#5A5980;text-align:center;margin:0 0 1.5rem;line-height:1.6;"></p>
+            <div style="display:flex;gap:.75rem;justify-content:center;">
+                <button onclick="closeLeaveModal()"
+                    style="flex:1;padding:.65rem 1rem;border-radius:10px;border:1.5px solid #E6E9FF;background:#fff;color:#5A5980;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;">Cancel</button>
+                <button id="modalConfirmBtn"
+                    style="flex:1;padding:.65rem 1rem;border-radius:10px;border:none;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;color:#fff;"></button>
+            </div>
+        </div>
+    </div>
+    <style>
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(.93) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+
     <script>
+        let _pendingRequestId = null;
+        let _pendingAction = null;
+
         function handleLeave(requestId, action) {
-            const label = action === 'approve' ? 'approve (unenroll student)' : 'reject';
-            if (!confirm('Are you sure you want to ' + label + ' this leave request?')) return;
+            _pendingRequestId = requestId;
+            _pendingAction = action;
+
+            const modal = document.getElementById('leaveModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            const btn = document.getElementById('modalConfirmBtn');
+
+            if (action === 'approve') {
+                icon.style.background = '#DCFCE7';
+                icon.style.color = '#16a34a';
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                title.textContent = 'Approve Leave Request?';
+                body.textContent = 'This will unenroll the student from the course. This action cannot be undone.';
+                btn.textContent = 'Yes, Approve';
+                btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+            } else {
+                icon.style.background = '#FEE2E2';
+                icon.style.color = '#dc2626';
+                icon.innerHTML = '<i class="fas fa-times-circle"></i>';
+                title.textContent = 'Reject Leave Request?';
+                body.textContent = 'The student will remain enrolled in this course. Are you sure you want to reject this request?';
+                btn.textContent = 'Yes, Reject';
+                btn.style.background = 'linear-gradient(135deg,#f87171,#dc2626)';
+            }
+
+            modal.style.display = 'flex';
+            btn.onclick = confirmLeaveAction;
+        }
+
+        function closeLeaveModal() {
+            document.getElementById('leaveModal').style.display = 'none';
+            _pendingRequestId = null;
+            _pendingAction = null;
+        }
+
+        // Close modal when clicking backdrop
+        document.getElementById('leaveModal').addEventListener('click', function (e) {
+            if (e.target === this) closeLeaveModal();
+        });
+
+        function confirmLeaveAction() {
+            const requestId = _pendingRequestId;
+            const action = _pendingAction;
+            closeLeaveModal();
 
             const row = document.getElementById('lr-' + requestId);
             if (row) row.style.opacity = '0.5';
@@ -636,14 +717,22 @@ $leaveCount = $leaveRequests->num_rows;
                             setTimeout(() => { row.remove(); location.reload(); }, 1500);
                         }
                     } else {
-                        alert(data.message || 'Error processing request.');
+                        showToast(data.message || 'Error processing request.', 'error');
                         if (row) row.style.opacity = '1';
                     }
                 })
                 .catch(() => {
-                    alert('Network error. Please try again.');
+                    showToast('Network error. Please try again.', 'error');
                     if (row) row.style.opacity = '1';
                 });
+        }
+
+        function showToast(msg, type) {
+            const t = document.createElement('div');
+            t.style.cssText = 'position:fixed;bottom:1.5rem;right:1.5rem;z-index:10000;background:' + (type === 'error' ? '#fee2e2' : '#dcfce7') + ';color:' + (type === 'error' ? '#dc2626' : '#16a34a') + ';border-radius:12px;padding:.8rem 1.25rem;font-size:.85rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.1);animation:modalIn .22s ease;';
+            t.innerHTML = '<i class="fas fa-' + (type === 'error' ? 'exclamation-circle' : 'check-circle') + '" style="margin-right:.4rem"></i>' + msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
         }
     </script>
 </body>
