@@ -1,10 +1,10 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-  header("Location: " . BASE_URL . "pages/auth/login.php");
-  exit();
-}
+
+// Temporarily disabled achievements page - redirect to dashboard
+header("Location: " . BASE_URL . "pages/student/dashboard.php");
+exit();
 
 $student_id = $_SESSION['user_id'];
 $u = $conn->prepare("SELECT fullname,grade_section FROM users WHERE id=?");
@@ -21,7 +21,8 @@ $enrollmentCount = getStudentEnrollmentCount($conn, $student_id);
 $newBadges = checkAndAwardAchievement($conn, $student_id, 'enrollments_count', $enrollmentCount);
 $myAchievements = getUserAchievements($conn, $student_id);
 $totalXP = array_reduce($myAchievements, function ($sum, $item) {
-  return $sum + (int) ($item['points'] ?? 0); }, 0);
+  return $sum + (int) ($item['points'] ?? 0);
+}, 0);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -157,7 +158,6 @@ $totalXP = array_reduce($myAchievements, function ($sum, $item) {
         <h1>Achievements</h1>
         <p>Your earned badges and XP points.</p>
       </div>
-      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
 

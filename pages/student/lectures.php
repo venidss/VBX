@@ -451,9 +451,66 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
       margin-bottom: 12px
     }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg)
+    /* ── MOBILE RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .content {
+        padding: 0.85rem;
+      }
+
+      .topbar {
+        padding: 0.85rem 1rem;
+      }
+
+      .lec-banner {
+        padding: 1rem 1.15rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border-radius: 12px;
+      }
+
+      .lec-banner h1 {
+        font-size: 1.1rem;
+      }
+
+      .lec-back {
+        width: 100%;
+        justify-content: center;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .lecture-card {
+        border-radius: 12px;
+      }
+
+      .lc-header {
+        padding: 0.85rem 1rem;
+        gap: 0.65rem;
+      }
+
+      .lc-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 0.95rem;
+      }
+
+      .lc-title {
+        font-size: 0.88rem;
+      }
+
+      .lc-body {
+        padding: 0.85rem 1rem;
+      }
+
+      .btn-open,
+      .btn-dl {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.78rem;
+      }
+
+      .feedback-section {
+        padding: 0.85rem 1rem;
       }
     }
   </style>
@@ -466,7 +523,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
         <h1>Lectures</h1>
         <p><?= htmlspecialchars($course['course_name']) ?></p>
       </div>
-      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
 
@@ -523,7 +579,8 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 <div class="lc-title"><?= htmlspecialchars($lecture['title']) ?></div>
                 <?php if ($is_file): ?>
                   <div style="font-size:.72rem;color:#9ca3af;margin-top:.15rem"><i class="fas fa-paperclip"></i>
-                    <?= htmlspecialchars($file_name) ?></div>
+                    <?= htmlspecialchars($file_name) ?>
+                  </div>
                 <?php endif; ?>
               </div>
               <span class="file-badge" style="margin-left:auto;background:<?= $bg ?>;color:<?= $fg ?>"><?= $label ?></span>

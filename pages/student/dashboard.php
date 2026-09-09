@@ -106,7 +106,32 @@ $stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instru
 $stmt->bind_param("i", $student_id);
 $stmt->execute();
 $coursesResult = $stmt->get_result();
-$courseCount = $coursesResult->num_rows;
+$enrolledCourses = [];
+while ($row = $coursesResult->fetch_assoc()) {
+  $enrolledCourses[] = $row;
+}
+$courseCount = count($enrolledCourses);
+$primaryCourseName = $courseCount > 0 ? $enrolledCourses[0]['course_name'] : 'Not Enrolled';
+
+// Activities Completed
+$activityCount = 0;
+$actStmt = $conn->prepare("SELECT COUNT(DISTINCT activity_id) AS c FROM activity_submissions WHERE student_id=?");
+if ($actStmt) {
+  $actStmt->bind_param("i", $student_id);
+  $actStmt->execute();
+  $activityCount = $actStmt->get_result()->fetch_assoc()['c'] ?? 0;
+  $actStmt->close();
+}
+
+// Sections Done
+$sectionsDoneCount = 0;
+$secStmt = $conn->prepare("SELECT COUNT(DISTINCT section_id) AS c FROM student_section_progress WHERE student_id=? AND unlocked=1");
+if ($secStmt) {
+  $secStmt->bind_param("i", $student_id);
+  $secStmt->execute();
+  $sectionsDoneCount = $secStmt->get_result()->fetch_assoc()['c'] ?? 0;
+  $secStmt->close();
+}
 
 $grads = ['linear-gradient(135deg,#667eea,#764ba2)', 'linear-gradient(135deg,#f093fb,#f5576c)', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'linear-gradient(135deg,#43e97b,#38f9d7)', 'linear-gradient(135deg,#fa709a,#fee140)'];
 $icons_c = ['📘', '📗', '📙', '📕', '📓'];
@@ -299,7 +324,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     /* ── Stats KPI Cards Grid ── */
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 1.1rem;
     }
 
@@ -1070,19 +1095,135 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     /* ── MOBILE RESPONSIVE ── */
     @media (max-width: 768px) {
       .content {
-        padding: 1rem;
+        padding: 0.85rem;
+        gap: 0.85rem;
+      }
+
+      .topbar {
+        padding: 0.85rem 1rem;
+      }
+
+      .topbar-left h1 {
+        font-size: 1.2rem;
+      }
+
+      .welcome-hero {
+        padding: 1rem 1.15rem;
+        border-radius: 14px;
+        margin-bottom: 0.85rem !important;
+      }
+
+      .welcome-hero h2 {
+        font-size: 1.2rem;
+      }
+
+      .hero-tag {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+      }
+
+      .hero-icon-graphic {
+        display: none;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.65rem;
+        margin-bottom: 0.85rem !important;
+      }
+
+      .stat-card {
+        padding: 0.65rem 0.75rem;
+        border-radius: 12px;
+        gap: 0.6rem;
+      }
+
+      .stat-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      .stat-val {
+        font-size: 0.95rem !important;
+      }
+
+      .stat-label {
+        font-size: 0.68rem;
       }
 
       .dash-body {
         grid-template-columns: 1fr;
+        gap: 0.85rem;
       }
 
       .profile-panel {
         order: -1;
+        border-radius: 12px;
       }
 
-      .stats-row {
-        grid-template-columns: 1fr;
+      .profile-avatar-block {
+        padding: 1rem;
+      }
+
+      .big-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 1.2rem;
+      }
+
+      .profile-name {
+        font-size: 0.95rem;
+      }
+
+      .profile-sec-badge {
+        font-size: 0.7rem;
+      }
+
+      .profile-details-list {
+        padding: 0.6rem 0.85rem;
+      }
+
+      .pf-item {
+        padding: 0.45rem 0;
+        font-size: 0.78rem;
+      }
+
+      .panel {
+        border-radius: 12px;
+      }
+
+      .panel-header {
+        padding: 0.85rem 1rem;
+      }
+
+      .panel-header h3 {
+        font-size: 0.88rem;
+      }
+
+      .courses-list-wrap {
+        padding: 0.85rem;
+        gap: 0.75rem;
+      }
+
+      .course-banner-card {
+        padding: 0.85rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .cbc-right {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .cbc-btn-enter {
+        width: 100%;
+        justify-content: center;
+        padding: 0.55rem 1rem;
+        font-size: 0.8rem;
       }
     }
   </style>
@@ -1093,9 +1234,10 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     <div class="topbar">
       <div class="topbar-left">
         <h1>Dashboard</h1>
-        <p>Welcome back, <?= htmlspecialchars($student_name) ?> 👋</p>
+        <p>Welcome back,
+          <?= htmlspecialchars($student_name) ?> 👋
+        </p>
       </div>
-      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
 
     <div class="content">
@@ -1103,7 +1245,9 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
       <div class="welcome-hero" style="margin-bottom: 1.25rem;">
         <div class="hero-content">
           <div class="hero-tag"><i class="fas fa-sparkles"></i> VB Explorer Student Portal</div>
-          <h2>Welcome back, <?= htmlspecialchars($student_name) ?>! 👋</h2>
+          <h2>Welcome back,
+            <?= htmlspecialchars($student_name) ?>! 👋
+          </h2>
           <p style="margin-bottom: 0;">Ready to continue your Visual Basic programming journey today?</p>
         </div>
         <div class="hero-icon-graphic">
@@ -1114,30 +1258,16 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
       <!-- Quick Stats KPI Row -->
       <div class="stats-row" style="margin-bottom: 1.25rem;">
         <div class="stat-card">
-          <div class="stat-icon" style="background:#F3F0FF;color:#6A5AE0;">
-            <i class="fas fa-bolt"></i>
-          </div>
-          <div class="stat-info">
-            <div class="stat-val"><?= number_format($totalXP) ?> XP</div>
-            <div class="stat-label">Total Experience Points</div>
-          </div>
-        </div>
-        <div class="stat-card">
           <div class="stat-icon" style="background:#E0F2FE;color:#0284C7;">
             <i class="fas fa-book-open"></i>
           </div>
-          <div class="stat-info">
-            <div class="stat-val"><?= $courseCount ?></div>
-            <div class="stat-label">Enrolled Courses</div>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon" style="background:#FEF3C7;color:#D97706;">
-            <i class="fas fa-trophy"></i>
-          </div>
-          <div class="stat-info">
-            <div class="stat-val"><?= $badgeCount ?></div>
-            <div class="stat-label">Unlocked Badges</div>
+          <div class="stat-info" style="min-width: 0;">
+            <div class="stat-val"
+              style="font-size: 1.05rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;"
+              title="<?= htmlspecialchars($primaryCourseName) ?>">
+              <?= htmlspecialchars($primaryCourseName) ?>
+            </div>
+            <div class="stat-label">Enrolled Course</div>
           </div>
         </div>
         <div class="stat-card">
@@ -1145,8 +1275,32 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
             <i class="fas fa-list-check"></i>
           </div>
           <div class="stat-info">
-            <div class="stat-val"><?= $quizCount ?></div>
-            <div class="stat-label">Quizzes Completed</div>
+            <div class="stat-val">
+              <?= $quizCount ?>
+            </div>
+            <div class="stat-label">Quizzes Passed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#F3F0FF;color:#6A5AE0;">
+            <i class="fas fa-tasks"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-val">
+              <?= $activityCount ?>
+            </div>
+            <div class="stat-label">Activities Completed</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#FEF3C7;color:#D97706;">
+            <i class="fas fa-book-reader"></i>
+          </div>
+          <div class="stat-info">
+            <div class="stat-val">
+              <?= $sectionsDoneCount ?>
+            </div>
+            <div class="stat-label">Sections Done</div>
           </div>
         </div>
       </div>
@@ -1174,7 +1328,9 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                 <div class="sec-lock-icon"><i class="fas fa-check-circle"></i></div>
                 <div>
                   <div style="font-size:.88rem;font-weight:600;color:#1a1a2e">You are enrolled in Section
-                    <strong><?= htmlspecialchars($student_sec) ?></strong>
+                    <strong>
+                      <?= htmlspecialchars($student_sec) ?>
+                    </strong>
                   </div>
                   <div style="font-size:.75rem;color:#6b7280;margin-top:.2rem">Section enrollment is locked. Contact
                     your admin to change it.</div>
@@ -1228,7 +1384,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
             <?php if ($courseCount > 0):
               $gi = 0; ?>
               <div class="courses-list-wrap">
-                <?php while ($c = $coursesResult->fetch_assoc()):
+                <?php foreach ($enrolledCourses as $c):
                   $g = $grads[$gi % count($grads)];
                   $ic = $icons_c[$gi++ % count($icons_c)]; ?>
                   <div class="course-banner-card">
@@ -1237,15 +1393,19 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                         <?= $ic ?>
                       </div>
                       <div class="cbc-info">
-                        <h4 class="cbc-title"><?= htmlspecialchars($c['course_name']) ?></h4>
+                        <h4 class="cbc-title">
+                          <?= htmlspecialchars($c['course_name']) ?>
+                        </h4>
                         <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.2rem;">
                           <span class="cbc-code-badge"><i class="fas fa-hashtag"></i>
-                            <?= htmlspecialchars($c['code']) ?></span>
+                            <?= htmlspecialchars($c['code']) ?>
+                          </span>
                           <?php if (!empty($c['instructor_name'])): ?>
                             <span
                               style="font-size:.73rem;color:#6b7280;font-weight:500;display:inline-flex;align-items:center;gap:.3rem;"><i
                                 class="fas fa-chalkboard-teacher" style="color:#6A5AE0"></i>
-                              <?= htmlspecialchars($c['instructor_name']) ?></span>
+                              <?= htmlspecialchars($c['instructor_name']) ?>
+                            </span>
                           <?php endif; ?>
                         </div>
                       </div>
@@ -1270,7 +1430,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                       <?php endif; ?>
                     </div>
                   </div>
-                <?php endwhile; ?>
+                <?php endforeach; ?>
               </div>
             <?php else: ?>
               <?php if (!empty($student_sec)): ?>
@@ -1329,52 +1489,29 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
         <div class="profile-panel">
           <div class="profile-header"><i class="fas fa-user-circle"></i> My Profile & Level</div>
           <div class="profile-avatar-block">
-            <div class="big-avatar"><?= $initials ?></div>
-            <div class="profile-name"><?= htmlspecialchars($student_name) ?></div>
-            <div class="profile-sec"><?= htmlspecialchars($student_sec ?: 'No Section Assigned') ?></div>
-          </div>
-
-          <!-- Level Progress Bar -->
-          <div style="padding:1.1rem 1.25rem;border-bottom:1px solid #F0F2FE;">
-            <div
-              style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;font-weight:700;margin-bottom:0.45rem;">
-              <span style="color:#6A5AE0;"><i class="fas fa-shield-halved"></i> Level <?= $currentLevel ?>
-                Explorer</span>
-              <span style="color:#64748B;font-size:0.78rem;"><?= $xpInCurrentLevel ?> / <?= $xpNextLevel ?> XP</span>
+            <div class="big-avatar">
+              <?= $initials ?>
             </div>
-            <div style="width:100%;height:8px;background:#F3F0FF;border-radius:10px;overflow:hidden;">
-              <div
-                style="width:<?= $levelProgressPct ?>%;height:100%;background:linear-gradient(90deg, #6A5AE0, #7B61FF);border-radius:10px;">
-              </div>
+            <div class="profile-name">
+              <?= htmlspecialchars($student_name) ?>
+            </div>
+            <div class="profile-sec">
+              <?= htmlspecialchars($student_sec ?: 'No Section Assigned') ?>
             </div>
           </div>
 
           <div class="profile-fields">
-            <?php foreach ([['Full Name', $student_name], ['Section', $student_sec ?: 'Unassigned'], ['Total XP', number_format($totalXP) . ' XP']] as [$lbl, $val]): ?>
+            <?php foreach ([['Full Name', $student_name], ['Section', $student_sec ?: 'Unassigned']] as [$lbl, $val]): ?>
               <div class="pf-row">
-                <span class="pf-label"><?= $lbl ?></span>
-                <span class="pf-val" <?= $lbl === 'Total XP' ? 'style="color:#6A5AE0;font-weight:700;"' : '' ?>><?= htmlspecialchars($val) ?></span>
+                <span class="pf-label">
+                  <?= $lbl ?>
+                </span>
+                <span class="pf-val">
+                  <?= htmlspecialchars($val) ?>
+                </span>
               </div>
             <?php endforeach; ?>
           </div>
-
-          <!-- Recent Achievements Preview -->
-          <?php if (!empty($myAchievements)): ?>
-            <div style="padding:0.9rem 1.25rem;border-top:1px solid #f3f4f6;">
-              <div
-                style="font-size:0.73rem;font-weight:700;color:#5A5980;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.6rem;">
-                Top Badges
-              </div>
-              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                <?php foreach (array_slice($myAchievements, 0, 3) as $ach): ?>
-                  <span title="<?= htmlspecialchars($ach['title']) ?>"
-                    style="background:#F3F0FF;color:#6A5AE0;padding:0.3rem 0.6rem;border-radius:8px;font-size:0.75rem;font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;">
-                    <i class="fas <?= htmlspecialchars($ach['icon']) ?>"></i> <?= htmlspecialchars($ach['title']) ?>
-                  </span>
-                <?php endforeach; ?>
-              </div>
-            </div>
-          <?php endif; ?>
 
           <div class="profile-footer">© 2024 VB Explorer Student Portal</div>
         </div>
@@ -1515,7 +1652,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
       _cancelRequestId = null;
     }
 
-    document.getElementById('cancelLeaveModal')?.addEventListener('click', function(e) {
+    document.getElementById('cancelLeaveModal')?.addEventListener('click', function (e) {
       if (e.target === this) closeCancelLM();
     });
 

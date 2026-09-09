@@ -432,6 +432,84 @@ $leaveCount = $leaveRequests->num_rows;
             background: #dc2626;
             color: #fff
         }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media (max-width: 768px) {
+
+            html,
+            body,
+            .main {
+                height: auto !important;
+                overflow: auto !important;
+            }
+
+            .content-scroll {
+                overflow: visible !important;
+            }
+
+            .container-padding {
+                padding: 0.85rem !important;
+            }
+
+            .course-banner {
+                padding: 1.25rem !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+
+            .course-banner h1 {
+                font-size: 1.25rem !important;
+            }
+
+            .panel-header {
+                padding: 0.85rem 1rem !important;
+            }
+
+            .panel-body {
+                padding: 0.85rem !important;
+            }
+
+            .qa-list {
+                gap: 0.65rem !important;
+            }
+
+            .qa-item {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.75rem !important;
+                padding: 0.85rem 1rem !important;
+            }
+
+            .qa-label {
+                font-size: 0.85rem !important;
+                gap: 0.65rem !important;
+            }
+
+            .qa-label i {
+                width: 30px !important;
+                height: 30px !important;
+                font-size: 0.85rem !important;
+                flex-shrink: 0 !important;
+            }
+
+            .btn-primary-custom {
+                width: 100% !important;
+                justify-content: center !important;
+                text-align: center !important;
+                padding: 0.6rem 1rem !important;
+            }
+
+            .lr-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
+
+            .lr-actions {
+                width: 100% !important;
+                justify-content: flex-end !important;
+                margin-top: 0.5rem !important;
+            }
+        }
     </style>
 </head>
 
@@ -555,13 +633,13 @@ $leaveCount = $leaveRequests->num_rows;
                                 </a>
                             </div>
 
-                            <div class="qa-item">
+                            <!-- <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-layer-group"></i> Manage Interactive Lesson
                                     Sections</div>
                                 <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php" class="btn-primary-custom">
                                     <i class="fas fa-arrow-right"></i> Manage Sections
                                 </a>
-                            </div>
+                            </div> -->
 
                             <div class="qa-item">
                                 <div class="qa-label"><i class="fas fa-cog"></i> Course Settings</div>

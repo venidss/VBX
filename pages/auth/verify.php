@@ -48,8 +48,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         $pending = $_SESSION['pending_register'];
         $hashed_password = password_hash($pending['password'], PASSWORD_DEFAULT);
 
-        $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, grade_section) VALUES (?, ?, 'student', ?, ?, ?)");
-        $stmt->bind_param("sssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['grade_section']);
+        // Auto-generate student_number based on year (e.g. 260001, 260002...)
+        $yearPrefix = date('y');
+        $maxNum = 0;
+        $numStmt = $conn->prepare("SELECT student_number FROM users WHERE student_number LIKE CONCAT(?, '%') AND student_number REGEXP '^[0-9]+$' ORDER BY student_number DESC LIMIT 1");
+        if ($numStmt) {
+            $numStmt->bind_param("s", $yearPrefix);
+            $numStmt->execute();
+            $numRes = $numStmt->get_result();
+            if ($row = $numRes->fetch_assoc()) {
+                $lastSeq = intval(substr($row['student_number'], 2));
+                if ($lastSeq > 0) {
+                    $maxNum = $lastSeq;
+                }
+            }
+            $numStmt->close();
+        }
+        $newStudentNumber = $yearPrefix . str_pad($maxNum + 1, 4, '0', STR_PAD_LEFT);
+
+        $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, grade_section, student_number) VALUES (?, ?, 'student', ?, ?, ?, ?)");
+        $stmt->bind_param("ssssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['grade_section'], $newStudentNumber);
 
         if ($stmt->execute()) {
             // Clear verification session

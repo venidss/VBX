@@ -61,7 +61,7 @@ if (!in_array($current_section_id, $unlocked_ids)) {
 }
 
 // Fetch quiz for current section (one quiz per section)
-$quiz_stmt = $conn->prepare("SELECT * FROM section_quizzes WHERE section_id = ? LIMIT 1");
+$quiz_stmt = $conn->prepare("SELECT * FROM section_quizzes WHERE section_id = ? ORDER BY id ASC LIMIT 1");
 $quiz_stmt->bind_param("i", $current_section_id);
 $quiz_stmt->execute();
 $quiz = $quiz_stmt->get_result()->fetch_assoc();
@@ -863,9 +863,6 @@ foreach ($all_sections as $s) {
                     <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
                         class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-arrow-left me-1"></i>Chapters
-                    </a>
-                    <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn btn-sm btn-outline-danger">
-                        <i class="fas fa-sign-out-alt"></i>
                     </a>
                 </div>
             </div>

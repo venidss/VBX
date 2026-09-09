@@ -1,8 +1,8 @@
 <?php
 $current_page = basename($_SERVER['PHP_SELF']);
-$teacher_id   = $_SESSION['user_id'] ?? 0;
+$teacher_id = $_SESSION['user_id'] ?? 0;
 $teacher_name = $_SESSION['fullname'] ?? 'Teacher';
-$initials     = strtoupper(substr($teacher_name, 0, 1));
+$initials = strtoupper(substr($teacher_name, 0, 1));
 ?>
 <!-- FontAwesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -202,7 +202,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .sidebar:hover ~ .main,
+    .sidebar:hover~.main,
     body:has(.sidebar:hover) .main {
         margin-left: 230px;
     }
@@ -238,6 +238,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         overflow: hidden;
         margin-bottom: 1.5rem;
     }
+
     .panel-header {
         padding: 1.1rem 1.5rem;
         border-bottom: 1.5px solid #E6E9FF;
@@ -246,6 +247,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         align-items: center;
         justify-content: space-between;
     }
+
     .panel-header h3 {
         font-size: 1rem;
         font-weight: 700;
@@ -255,9 +257,11 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         align-items: center;
         gap: 0.5rem;
     }
+
     .panel-header h3 i {
         color: #6A5AE0;
     }
+
     .panel-body {
         padding: 1.5rem;
     }
@@ -266,6 +270,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
     .form-group {
         margin-bottom: 1.2rem;
     }
+
     .form-label {
         display: block;
         font-size: 0.85rem;
@@ -273,6 +278,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         color: #374151;
         margin-bottom: 0.45rem;
     }
+
     .form-control {
         width: 100%;
         padding: 0.65rem 0.9rem;
@@ -285,11 +291,13 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         outline: none;
         transition: all 0.2s ease;
     }
+
     .form-control:focus {
         background: #ffffff;
         border-color: #6A5AE0;
         box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
     }
+
     textarea.form-control {
         resize: vertical;
         min-height: 80px;
@@ -313,6 +321,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         transition: all 0.2s ease;
         box-shadow: 0 4px 12px rgba(106, 90, 224, 0.2);
     }
+
     .btn-primary:hover {
         opacity: 0.92;
         transform: translateY(-1px);
@@ -334,6 +343,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         text-decoration: none;
         transition: all 0.2s ease;
     }
+
     .btn-secondary:hover {
         background: #6A5AE0;
         color: #ffffff !important;
@@ -356,6 +366,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         text-decoration: none;
         transition: all 0.2s ease;
     }
+
     .btn-danger:hover {
         background: #DC2626;
         color: #ffffff !important;
@@ -379,11 +390,13 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         align-items: center;
         gap: 0.5rem;
     }
+
     .flash.success {
         background: #F0FDF4;
         border: 1.5px solid #BBF7D0;
         color: #16A34A;
     }
+
     .flash.error {
         background: #FEF2F2;
         border: 1.5px solid #FECACA;
@@ -396,12 +409,14 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         text-align: center;
         color: #9CA3AF;
     }
+
     .empty-state i {
         font-size: 2.2rem;
         color: #CBD5E1;
         margin-bottom: 0.6rem;
         display: block;
     }
+
     .empty-state p {
         font-size: 0.9rem;
         color: #6B7280;
@@ -429,7 +444,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
             align-items: center;
             justify-content: space-between;
             background: #FFFFFF;
-            padding: 0.75rem 1.25rem;
+            padding: 0.5rem 0.9rem;
             border-bottom: 1px solid #E6E9FF;
             position: sticky;
             top: 0;
@@ -440,23 +455,28 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         .mobile-brand-group {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.5rem;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: #14172B;
+        }
+
+        .mobile-brand-group img {
+            width: 28px !important;
+            height: 28px !important;
         }
 
         .mobile-menu-btn {
             background: #F3F0FF;
             color: #6A5AE0;
             border: 1.5px solid #E6E9FF;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 0.95rem;
             cursor: pointer;
         }
 
@@ -464,7 +484,7 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
             width: 100% !important;
             height: auto !important;
             position: fixed !important;
-            top: 57px !important;
+            top: 45px !important;
             left: 0 !important;
             right: 0 !important;
             z-index: 9998 !important;
@@ -474,69 +494,183 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
             overflow: hidden !important;
             pointer-events: none !important;
             transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease !important;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
             white-space: normal !important;
-            border-bottom-left-radius: 16px;
-            border-bottom-right-radius: 16px;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
             padding: 0 !important;
         }
 
         body.sidebar-open .sidebar {
-            max-height: 550px !important;
+            max-height: 290px !important;
             opacity: 1 !important;
             pointer-events: auto !important;
-            padding: 0.5rem 0 1rem !important;
+            padding: 0.25rem 0 0.5rem !important;
+            overflow-y: auto !important;
         }
 
-        .sb-brand, .sb-drawer-close, .sidebar-overlay {
+        .sb-brand,
+        .sb-drawer-close,
+        .sidebar-overlay {
             display: none !important;
         }
 
-        .sb-brand-text, .sb-pinfo, .nav-item span, .sb-footer a span {
+        .sb-brand-text,
+        .sb-pinfo,
+        .nav-item span,
+        .sb-footer a span {
             opacity: 1 !important;
+        }
+
+        .sb-profile {
+            padding: 0.5rem 0.85rem !important;
+            gap: 0.5rem !important;
+        }
+
+        .sb-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 0.8rem !important;
+            border-radius: 8px !important;
+        }
+
+        .sb-pname {
+            font-size: 0.78rem !important;
+        }
+
+        .sb-psec {
+            font-size: 0.65rem !important;
+        }
+
+        .sb-nav {
+            padding: 0.35rem 0.5rem !important;
+            gap: 0.2rem !important;
+        }
+
+        .nav-item {
+            padding: 0.45rem 0.65rem !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            gap: 0.6rem !important;
+        }
+
+        .nav-item i {
+            font-size: 0.95rem !important;
+            width: 18px !important;
+        }
+
+        /* Hide Logout in Mobile Navigation Drawer */
+        .sb-footer {
+            display: none !important;
         }
 
         .topbar {
             flex-direction: column;
             align-items: flex-start;
-            gap: 0.75rem;
-            padding: 1rem;
+            gap: 0.5rem;
+            padding: 0.85rem 1rem !important;
+        }
+
+        .topbar h1 {
+            font-size: 1.15rem !important;
+        }
+
+        .topbar p {
+            font-size: 0.75rem !important;
         }
 
         .content {
             padding: 0.85rem !important;
         }
 
-        .dash-body, .dash-stats, .dashboard-stats, .grid-container, .courses-grid, .nav-cards, .badges-grid, .top-panels-grid, .stats-row {
+        /* Mobile Grid & Container Collapse */
+        .dash-body,
+        .dash-stats,
+        .dashboard-stats,
+        .grid-container,
+        .courses-grid,
+        .nav-cards,
+        .badges-grid,
+        .top-panels-grid,
+        .stats-row,
+        .profile-container,
+        .stats-grid,
+        .form-row,
+        .grid-2,
+        .grid-3,
+        .card-grid,
+        .summary-grid,
+        .chapter-grid {
             grid-template-columns: 1fr !important;
         }
 
-        .sec-select-row, .enroll-input-row, .create-input-group {
+        .sec-select-row,
+        .enroll-input-row,
+        .create-input-group,
+        .filter-row,
+        .search-row,
+        .action-bar {
             flex-direction: column !important;
             align-items: stretch !important;
             width: 100% !important;
             gap: 0.65rem !important;
         }
 
-        .sec-select-row .f-group, .enroll-input-row input, .btn-green, .btn-primary, .btn-create {
+        .sec-select-row .f-group,
+        .enroll-input-row input,
+        .btn-green,
+        .btn-primary,
+        .btn-create,
+        .btn-save,
+        .btn-add {
             width: 100% !important;
         }
 
-        .btn-green, .btn-primary, .btn-create {
+        .btn-green,
+        .btn-primary,
+        .btn-create,
+        .btn-save,
+        .btn-add,
+        .btn-primary-custom {
             display: flex !important;
             justify-content: center !important;
             text-align: center !important;
+        }
+
+        .qa-item {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+        }
+
+        .qa-item .btn-primary-custom {
+            width: 100% !important;
         }
 
         .pf-row {
             word-break: break-word;
         }
 
-        table, .table-wrap {
-            display: block;
-            overflow-x: auto;
-            white-space: nowrap;
-            width: 100%;
+        /* Mobile Table Responsiveness */
+        table,
+        .table-wrap,
+        .table-responsive {
+            display: block !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+            width: 100% !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Modal Dialog Responsiveness */
+        .modal-content,
+        .modal-body,
+        .dialog-box {
+            width: 94% !important;
+            max-width: 520px !important;
+            margin: 15px auto !important;
+            padding: 1rem !important;
+            box-sizing: border-box !important;
         }
     }
 </style>
@@ -544,7 +678,8 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
 <!-- Modern Mobile Top Header -->
 <div class="mobile-topbar-header">
     <div class="mobile-brand-group">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" style="width:34px;height:34px;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo"
+            style="width:34px;height:34px;border-radius:8px;">
         <span>VB Explorer</span>
     </div>
     <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Mobile Navigation">
@@ -554,7 +689,8 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
 
 <aside class="sidebar">
     <div class="sb-brand">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb" style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
+        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb"
+            style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>
             <p>Teacher Portal</p>
@@ -574,23 +710,39 @@ $initials     = strtoupper(substr($teacher_name, 0, 1));
         <a href="<?= BASE_URL ?>pages/teacher/chapters.php"
             class="nav-item <?= ($current_page === 'chapters.php' || $current_page === 'lesson.php') ? 'active' : '' ?>"><i
                 class="fas fa-book-open"></i> <span>Chapters & Lessons</span></a>
-        <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php"
+        <!-- <a href="<?= BASE_URL ?>pages/teacher/lesson_sections.php"
             class="nav-item <?= $current_page === 'lesson_sections.php' ? 'active' : '' ?>"><i
-                class="fas fa-layer-group"></i> <span>Lesson Sections</span></a>
+                class="fas fa-layer-group"></i> <span>Lesson Sections</span></a> -->
         <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php"
             class="nav-item <?= $current_page === 'simulation_answers.php' ? 'active' : '' ?>"><i
                 class="fas fa-key"></i> <span>Simulation Answers</span></a>
         <a href="<?= BASE_URL ?>views/section_quiz_scores.php"
             class="nav-item <?= $current_page === 'section_quiz_scores.php' ? 'active' : '' ?>"><i
                 class="fas fa-chart-bar"></i> <span>All Scores</span></a>
+        <a href="<?= BASE_URL ?>pages/teacher/profile.php"
+            class="nav-item <?= $current_page === 'profile.php' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i>
+            <span>Profile</span></a>
     </nav>
-    <div class="sb-footer">
-        <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>
-    </div>
 </aside>
 
 <script>
     function toggleMobileMenu() {
         document.body.classList.toggle('sidebar-open');
     }
+
+    document.addEventListener('click', function (e) {
+        const sidebar = document.querySelector('.sidebar');
+        const menuBtn = document.querySelector('.mobile-menu-btn');
+        if (document.body.classList.contains('sidebar-open')) {
+            if (sidebar && !sidebar.contains(e.target) && menuBtn && !menuBtn.contains(e.target)) {
+                document.body.classList.remove('sidebar-open');
+            }
+        }
+    });
+
+    document.querySelectorAll('.sb-nav .nav-item').forEach(function (link) {
+        link.addEventListener('click', function () {
+            document.body.classList.remove('sidebar-open');
+        });
+    });
 </script>

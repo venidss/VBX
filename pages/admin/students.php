@@ -64,13 +64,123 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>All Students – VB Explorer Admin</title>
   <?php include __DIR__ . '/includes/admin_style.php'; ?>
+  <style>
+    /* ── Mobile student card list ── */
+    .student-card-list {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .tbl-wrap {
+        display: none !important;
+      }
+
+      .student-card-list {
+        display: block;
+      }
+
+      .sc-item {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 0.65rem 1rem;
+      }
+
+      .sc-item:last-child {
+        border-bottom: none;
+      }
+
+      .sc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        gap: 0.75rem;
+      }
+
+      .sc-name-group {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex: 1;
+      }
+
+      .sc-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .sc-chevron {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-left: 0.25rem;
+        transition: transform 0.2s;
+      }
+
+      .sc-item.open .sc-chevron {
+        transform: rotate(180deg);
+      }
+
+      .sc-details {
+        display: none;
+        padding: 0.6rem 0.75rem 0.3rem;
+        background: #f9f9ff;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        gap: 0.35rem;
+        flex-direction: column;
+      }
+
+      .sc-item.open .sc-details {
+        display: flex;
+      }
+
+      .sc-detail-row {
+        display: flex;
+        gap: 0.5rem;
+        color: #374151;
+      }
+
+      .sc-detail-label {
+        font-weight: 600;
+        color: #5A5980;
+        min-width: 90px;
+      }
+
+      /* ── Topbar mobile override ── */
+      .topbar {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        padding: 0.55rem 1rem !important;
+        gap: 0.6rem !important;
+      }
+
+      .topbar-search-form {
+        display: none !important;
+      }
+
+      .content-search-bar {
+        display: flex !important;
+      }
+
+      .topbar-right {
+        margin-left: auto;
+      }
+
+      .topbar .btn-logout {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <?php include __DIR__ . '/includes/sidebar.php'; ?>
   <div class="main">
     <div class="topbar">
-      <form method="GET" style="display:flex;gap:.5rem;align-items:center">
+      <form method="GET" class="topbar-search-form" style="display:flex;gap:.5rem;align-items:center">
         <div style="position:relative">
           <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search students..."
             style="border:1.5px solid #e5e7eb;border-radius:8px;padding:.42rem .9rem .42rem 2.2rem;font-size:.82rem;font-family:'Inter',sans-serif;outline:none;width:210px;background:#f9fafb url(\"
@@ -96,6 +206,27 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
       </div>
     </div>
     <div class="content">
+
+      <!-- Mobile-only search/filter bar (shown below topbar in content) -->
+      <form method="GET" class="content-search-bar"
+        style="display:none;gap:.5rem;margin-bottom:0.75rem;align-items:center;width:100%">
+        <input type="text" name="q" value="<?= htmlspecialchars($search) ?>" placeholder="Search students..."
+          style="flex:0 1 43%;border:1.5px solid #e5e7eb;border-radius:8px;padding:.45rem .9rem .45rem 2.1rem;font-size:.82rem;font-family:'Inter',sans-serif;outline:none;background:#f9fafb url(\"
+          data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24'
+          fill='none' stroke='%239ca3af' stroke-width='2' %3E%3Ccircle cx='11' cy='11' r='8' /%3E%3Cpath
+          d='m21 21-4.35-4.35' /%3E%3C/svg%3E\") no-repeat .65rem center;min-width:0">
+        <select name="section" onchange="this.form.submit()"
+          style="flex:1;border:1.5px solid #e5e7eb;border-radius:8px;padding:.45rem .6rem;font-size:.82rem;font-family:'Inter',sans-serif;outline:none;background:#f9fafb;min-width:0">
+          <option value="">All Sections</option>
+          <?php $sections_list->data_seek(0);
+          while ($s = $sections_list->fetch_assoc()):
+            $sel = ($section === $s['grade_section']) ? 'selected' : ''; ?>
+            <option value="<?= $s['grade_section'] ?>" <?= $sel ?>><?= $s['grade_section'] ?></option>
+          <?php endwhile; ?>
+        </select>
+        <input type="hidden" name="p" value="1">
+      </form>
+
       <div class="page-head" style="display:flex;align-items:center;justify-content:space-between">
         <div>
           <h1>All Registered Students</h1>
@@ -119,34 +250,84 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
               </tr>
             </thead>
             <tbody>
-              <?php if ($rows && $rows->num_rows > 0):
-                $colors = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d'];
-                $ci = 0;
-                while ($r = $rows->fetch_assoc()):
-                  $fullname = $r['fullname'] ?? '';
-                  $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
-                  $color = $colors[$ci++ % count($colors)]; ?>
-                  <tr>
-                    <td style="display:flex;align-items:center"><span class="av-init"
-                        style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($fullname) ?></td>
-                    <td><?= htmlspecialchars($r['student_number'] ?? '') ?></td>
-                    <td><?= htmlspecialchars($r['grade_section'] ?? '') ?></td>
-                    <td style="display:flex;gap:.5rem;align-items:center">
-                      <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
-                        style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit
-                        profile</button>
-                      <span style="color:#e5e7eb">|</span>
-                      <button onclick="openDeleteModal(<?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($fullname)) ?>')"
-                        style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0;color:#DC2626">Delete</button>
-                    </td>
-                  </tr>
-                <?php endwhile; else: ?>
+              <?php
+              // Rewind result to allow double-iteration
+              $rowsArr = $rows ? $rows->fetch_all(MYSQLI_ASSOC) : [];
+              $colors = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d'];
+              $ci = 0;
+              foreach ($rowsArr as $r):
+                $fullname = $r['fullname'] ?? '';
+                $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
+                $color = $colors[$ci++ % count($colors)]; ?>
+                <tr>
+                  <td style="display:flex;align-items:center"><span class="av-init"
+                      style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($fullname) ?></td>
+                  <td><?= htmlspecialchars($r['student_number'] ?? '') ?></td>
+                  <td><?= htmlspecialchars($r['grade_section'] ?? '') ?></td>
+                  <td style="display:flex;gap:.5rem;align-items:center">
+                    <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
+                      style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit</button>
+                    <span style="color:#e5e7eb">|</span>
+                    <button onclick="openDeleteModal(<?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($fullname)) ?>')"
+                      style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0;color:#DC2626">Delete</button>
+                  </td>
+                </tr>
+              <?php endforeach;
+              if (empty($rowsArr)): ?>
                 <tr>
                   <td colspan="4" style="text-align:center;color:#9ca3af;padding:2rem">No students found.</td>
                 </tr>
               <?php endif; ?>
             </tbody>
           </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div class="student-card-list">
+          <?php $ci2 = 0;
+          foreach ($rowsArr as $r):
+            $fullname = $r['fullname'] ?? '';
+            $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
+            $color = $colors[$ci2++ % count($colors)];
+            ?>
+            <div class="sc-item" onclick="toggleCard(this)">
+              <div class="sc-header">
+                <div class="sc-name-group">
+                  <span class="av-init"
+                    style="background:<?= $color ?>;width:32px;height:32px;font-size:.75rem;flex-shrink:0"><?= $init ?></span>
+                  <span style="font-size:.85rem;font-weight:600;color:#14172B"><?= htmlspecialchars($fullname) ?></span>
+                </div>
+                <div class="sc-actions" onclick="event.stopPropagation()">
+                  <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
+                    style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;padding:.25rem .5rem;background:#f3f0ff;border-radius:6px">Edit</button>
+                  <button onclick="openDeleteModal(<?= $r['id'] ?>, '<?= htmlspecialchars(addslashes($fullname)) ?>')"
+                    style="background:none;border:1px solid #fee2e2;cursor:pointer;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;padding:.25rem .5rem;color:#DC2626;background:#fff5f5;border-radius:6px">Delete</button>
+                </div>
+                <i class="fas fa-chevron-down sc-chevron"></i>
+              </div>
+              <div class="sc-details">
+                <div class="sc-detail-row">
+                  <span class="sc-detail-label">Student #:</span>
+                  <span><?= htmlspecialchars($r['student_number'] ?? '—') ?></span>
+                </div>
+                <div class="sc-detail-row">
+                  <span class="sc-detail-label">Section:</span>
+                  <span><?= htmlspecialchars($r['grade_section'] ?? '—') ?></span>
+                </div>
+                <div class="sc-detail-row">
+                  <span class="sc-detail-label">Email:</span>
+                  <span><?= htmlspecialchars($r['email'] ?? '—') ?></span>
+                </div>
+                <div class="sc-detail-row">
+                  <span class="sc-detail-label">Username:</span>
+                  <span><?= htmlspecialchars($r['username'] ?? '—') ?></span>
+                </div>
+              </div>
+            </div>
+          <?php endforeach;
+          if (empty($rowsArr)): ?>
+            <p style="text-align:center;color:#9ca3af;padding:2rem;font-size:.85rem">No students found.</p>
+          <?php endif; ?>
         </div>
         <div class="tbl-footer">
           <span>Showing <?= $rows ? min($perPage, $total - ($page - 1) * $perPage) : 0 ?> of <?= $total ?>
@@ -179,7 +360,8 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
         <div style="display:flex;align-items:center;gap:.6rem">
           <div
             style="width:34px;height:34px;background:#fee2e2;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#dc2626;font-size:.9rem">
-            <i class="fas fa-trash"></i></div>
+            <i class="fas fa-trash"></i>
+          </div>
           <div>
             <div style="font-weight:700;font-size:.95rem;color:#1a1a2e">Delete Student</div>
             <div style="font-size:.72rem;color:#9ca3af" id="delStudentName"></div>
@@ -207,6 +389,11 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
     </div>
   </div>
 
+  <script>
+    function toggleCard(el) {
+      el.classList.toggle('open');
+    }
+  </script>
   <script>
     let _deleteStudentId = null;
     function openDeleteModal(id, name) {

@@ -398,7 +398,6 @@ $message = $_GET['message'] ?? '';
             style="color:#7B61FF;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left"
               style="font-size:.7rem"></i> Back to Dashboard</a></p>
       </div>
-      <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </div>
     <div class="content">
 
@@ -408,11 +407,13 @@ $message = $_GET['message'] ?? '';
 
       <!-- Course Banner -->
       <div class="course-banner">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">
+        <div
+          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">
           <div class="course-code-pill" style="margin-bottom:0;"><i class="fas fa-hashtag"
               style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
           <?php if (!empty($course['instructor_name'])): ?>
-            <div class="instructor-pill" style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
+            <div class="instructor-pill"
+              style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
               <i class="fas fa-chalkboard-teacher"></i>
               <span>Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></span>
             </div>

@@ -23,6 +23,15 @@ if ($sections) {
   }
 }
 
+// Fetch all students grouped by grade_section upfront
+$studentsBySection = [];
+$allStudsRes = $conn->query("SELECT id, fullname, student_number, email, username, grade_section FROM users WHERE role='student' ORDER BY fullname");
+if ($allStudsRes) {
+  while ($st = $allStudsRes->fetch_assoc()) {
+    $studentsBySection[$st['grade_section']][] = $st;
+  }
+}
+
 $icons = ['fa-star', 'fa-bolt', 'fa-graduation-cap', 'fa-fire', 'fa-leaf', 'fa-gem', 'fa-trophy'];
 $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2', '#059669'];
 ?><!DOCTYPE html>
@@ -166,6 +175,100 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
     .quick-new .btn-new:hover {
       opacity: .88
+    }
+
+    /* ── Mobile student card list & Dropdown ── */
+    .mobile-sec-select {
+      display: none;
+    }
+    .student-card-list {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .sec-cards-grid .sec-card {
+        display: none !important;
+      }
+      .mobile-sec-select {
+        display: block;
+        width: 100%;
+        padding: 0.8rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 9px;
+        background: #fff;
+        font-size: 0.95rem;
+        font-family: 'Inter', sans-serif;
+        color: #14172B;
+        outline: none;
+        margin-bottom: 1rem;
+      }
+      .mobile-sec-select:focus {
+        border-color: #6A5AE0;
+      }
+      .tbl-wrap {
+        display: none !important;
+      }
+      .student-card-list {
+        display: block;
+      }
+      .sc-item {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 0.65rem 1rem;
+      }
+      .sc-item:last-child {
+        border-bottom: none;
+      }
+      .sc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        gap: 0.75rem;
+      }
+      .sc-name-group {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex: 1;
+      }
+      .sc-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .sc-chevron {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-left: 0.25rem;
+        transition: transform 0.2s;
+      }
+      .sc-item.open .sc-chevron {
+        transform: rotate(180deg);
+      }
+      .sc-details {
+        display: none;
+        padding: 0.6rem 0.75rem 0.3rem;
+        background: #f9f9ff;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        gap: 0.35rem;
+        flex-direction: column;
+      }
+      .sc-item.open .sc-details {
+        display: flex;
+      }
+      .sc-detail-row {
+        display: flex;
+        gap: 0.5rem;
+        color: #374151;
+      }
+      .sc-detail-label {
+        font-weight: 600;
+        color: #5A5980;
+        min-width: 90px;
+      }
     }
 
     /* Per-section student list */
@@ -366,12 +469,21 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
           <h3><i class="fas fa-th-large"></i> Section Overview</h3>
         </div>
         <div class="sec-cards-grid">
+          <select class="mobile-sec-select" onchange="selectSectionDropdown(this.value)">
+            <?php foreach ($secRows as $s):
+              $slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($s['grade_section']));
+            ?>
+            <option value="<?= $slug ?>"><?= htmlspecialchars($s['grade_section']) ?></option>
+            <?php endforeach; ?>
+          </select>
           <?php foreach ($secRows as $idx => $s):
             $pct = round(($s['cnt'] / $maxCount) * 100);
             $icon = $icons[$idx % count($icons)];
-            $color = $colors_bar[$idx % count($colors_bar)]; ?>
-            <div class="sec-card"
-              onclick="selectSection('<?= htmlspecialchars(strtolower($s['grade_section'])) ?>', this)">
+            $color = $colors_bar[$idx % count($colors_bar)];
+            $slug = preg_replace('/[^a-z0-9]+/', '-', strtolower($s['grade_section']));
+            $activeClass = ($idx === 0) ? 'active' : '';
+            ?>
+            <div class="sec-card <?= $activeClass ?>" onclick="selectSection('<?= $slug ?>', this)">
               <i class="fas <?= $icon ?> s-icon"></i>
               <div class="s-label">Section</div>
               <div class="s-name"><?= htmlspecialchars($s['grade_section']) ?></div>
@@ -392,19 +504,18 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       </div>
 
       <!-- Detailed list per section -->
-      <?php foreach ($secRows as $s):
-        $stmt = $conn->prepare("SELECT id, fullname, student_number FROM users WHERE role='student' AND grade_section=? ORDER BY fullname");
-        $stmt->bind_param("s", $s['grade_section']);
-        $stmt->execute();
-        $studs = $stmt->get_result();
-        $sec = strtolower($s['grade_section']);
+      <?php foreach ($secRows as $idx => $s):
+        $secName = $s['grade_section'];
+        $sec = strtolower($secName);
+        $slug = preg_replace('/[^a-z0-9]+/', '-', $sec);
         $secClass = in_array($sec, ['luna', 'rizal', 'palma', 'mabini', 'bonifacio']) ? "sec-$sec" : "sec-default";
+        $studList = $studentsBySection[$secName] ?? [];
+        $displayStyle = ($idx === 0) ? 'block' : 'none';
         ?>
-        <div class="panel sec-detail" id="detail-<?= htmlspecialchars(strtolower($s['grade_section'])) ?>"
-          style="display: none;">
+        <div class="panel sec-detail" id="detail-<?= $slug ?>" style="display:<?= $displayStyle ?>;">
           <div class="panel-header">
-            <h3><i class="fas fa-users"></i> <?= htmlspecialchars($s['grade_section']) ?></h3>
-            <span class="badge-pill badge-green"><?= $s['cnt'] ?> Students</span>
+            <h3><i class="fas fa-users"></i> <?= htmlspecialchars($secName) ?></h3>
+            <span class="badge-pill badge-green"><?= count($studList) ?> Students</span>
           </div>
           <div class="tbl-wrap">
             <table>
@@ -418,23 +529,24 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
                 </tr>
               </thead>
               <tbody>
-                <?php if ($studs && $studs->num_rows > 0):
+                <?php if (!empty($studList)):
                   $colors = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d'];
                   $ci = 0;
-                  while ($r = $studs->fetch_assoc()):
-                    $init = strtoupper(substr($r['fullname'], 0, 1) . (strpos($r['fullname'], ' ') !== false ? substr($r['fullname'], strpos($r['fullname'], ' ') + 1, 1) : ''));
+                  foreach ($studList as $r):
+                    $fullname = $r['fullname'] ?? '';
+                    $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
                     $color = $colors[$ci++ % count($colors)]; ?>
                     <tr>
                       <td><?= $r['id'] ?></td>
                       <td style="display:flex;align-items:center"><span class="av-init"
-                          style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($r['fullname']) ?></td>
+                          style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($fullname) ?></td>
                       <td><?= htmlspecialchars($r['student_number'] ?? '') ?></td>
-                      <td><span class="sec-badge <?= $secClass ?>"><?= htmlspecialchars($s['grade_section']) ?></span></td>
+                      <td><span class="sec-badge <?= $secClass ?>"><?= htmlspecialchars($secName) ?></span></td>
                       <td><button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
                           style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit
                           profile</button></td>
                     </tr>
-                  <?php endwhile;
+                  <?php endforeach;
                 else: ?>
                   <tr>
                     <td colspan="5" style="text-align:center;color:#9ca3af;padding:2rem">No students enrolled in this
@@ -443,6 +555,48 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
                 <?php endif; ?>
               </tbody>
             </table>
+          </div>
+          
+          <!-- Mobile Card List -->
+          <div class="student-card-list">
+            <?php if (!empty($studList)):
+              $ci2 = 0;
+              foreach ($studList as $r):
+                $fullname = $r['fullname'] ?? '';
+                $init = strtoupper(substr($fullname, 0, 1) . (strpos($fullname, ' ') !== false ? substr($fullname, strpos($fullname, ' ') + 1, 1) : ''));
+                $color = $colors[$ci2++ % count($colors)];
+            ?>
+              <div class="sc-item" onclick="toggleCard(this)">
+                <div class="sc-header">
+                  <div class="sc-name-group">
+                    <span class="av-init" style="background:<?= $color ?>;width:32px;height:32px;font-size:.75rem;flex-shrink:0"><?= $init ?></span>
+                    <span style="font-size:.85rem;font-weight:600;color:#14172B"><?= htmlspecialchars($fullname) ?></span>
+                  </div>
+                  <div class="sc-actions" onclick="event.stopPropagation()">
+                    <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green" style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit</button>
+                    <i class="fas fa-chevron-down sc-chevron" onclick="this.parentElement.parentElement.click()"></i>
+                  </div>
+                </div>
+                <div class="sc-details" onclick="event.stopPropagation()">
+                  <div class="sc-detail-row">
+                    <span class="sc-detail-label">ID</span>
+                    <span><?= htmlspecialchars($r['id']) ?></span>
+                  </div>
+                  <div class="sc-detail-row">
+                    <span class="sc-detail-label">Student #</span>
+                    <span><?= htmlspecialchars($r['student_number'] ?? '') ?></span>
+                  </div>
+                  <div class="sc-detail-row">
+                    <span class="sc-detail-label">Section</span>
+                    <span><span class="sec-badge <?= $secClass ?>" style="padding:.2rem .4rem;font-size:.7rem"><?= htmlspecialchars($secName) ?></span></span>
+                  </div>
+                </div>
+              </div>
+            <?php endforeach; else: ?>
+              <div class="sc-item" style="text-align:center;color:#9ca3af;padding:2rem;">
+                No students enrolled in this section.
+              </div>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>
@@ -482,14 +636,29 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
   </div>
 
   <script>
-    const BASE_URL = '<?= BASE_URL ?>';
+    window.BASE_URL = window.BASE_URL || '<?= BASE_URL ?>';
+
+    function toggleCard(el) {
+      el.classList.toggle('open');
+    }
+
+    function selectSectionDropdown(secName) {
+      document.querySelectorAll('.sec-detail').forEach(p => p.style.display = 'none');
+      const detailPanel = document.getElementById('detail-' + secName);
+      if (detailPanel) {
+        detailPanel.style.display = 'block';
+      }
+    }
 
     function selectSection(secName, cardElem) {
       document.querySelectorAll('.sec-card').forEach(c => c.classList.remove('active'));
       cardElem.classList.add('active');
       document.querySelectorAll('.sec-detail').forEach(p => p.style.display = 'none');
       const detailPanel = document.getElementById('detail-' + secName);
-      if (detailPanel) detailPanel.style.display = 'block';
+      if (detailPanel) {
+        detailPanel.style.display = 'block';
+        setTimeout(() => detailPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      }
     }
 
     function createNewSection() {

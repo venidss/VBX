@@ -9,10 +9,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $first_name_raw = trim($_POST['first_name'] ?? '');
     $last_name_raw = trim($_POST['last_name'] ?? '');
     $mi_raw = trim($_POST['middle_initial'] ?? '');
+    $username_raw = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_pass = $_POST['confirm_password'] ?? '';
-    $grade_section = $_POST['grade_section'] ?? '';
+    $grade_level = trim($_POST['grade_level'] ?? '');
+    $section_name = trim($_POST['section_name'] ?? '');
+
+    // Format username (lowercase, alphanumeric & underscore)
+    $username = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', $username_raw));
 
     // Auto-capitalize First Name & Last Name (First letter of each word capitalized)
     $first_name = ucwords(strtolower($first_name_raw));
@@ -29,14 +34,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $fullname = $first_name . ' ' . $last_name;
     }
 
-    // Use email address as unique username for seamless login
-    $username = $email;
+    // Construct 2-level Grade & Section string (e.g. "Grade 11 - Luna")
+    if (!empty($grade_level) && !empty($section_name)) {
+        $grade_section = $grade_level . ' - ' . $section_name;
+    } else {
+        $grade_section = $section_name ?: $grade_level;
+    }
 
-    if (empty($first_name) || empty($last_name) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_section)) {
+    if (empty($first_name) || empty($last_name) || empty($username) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_level) || empty($section_name)) {
         $message = "Please fill in all required fields.";
         $messageType = "error";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Invalid email address format.";
+        $messageType = "error";
+    } elseif (strlen($username) < 3) {
+        $message = "Username must be at least 3 characters long and contain letters, numbers, or underscores.";
         $messageType = "error";
     } elseif ($password !== $confirm_pass) {
         $message = "Passwords do not match.";
@@ -45,19 +57,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Password must be at least 8 characters long.";
         $messageType = "error";
     } else {
-        // Check if email is already registered
-        $stmt = $conn->prepare("SELECT id FROM users WHERE email = ? OR username = ?");
+        // Check if username or email is already registered
+        $stmt = $conn->prepare("SELECT username, email FROM users WHERE username = ? OR email = ?");
         if (!$stmt) {
-            $message = "Database error (email check): " . $conn->error;
+            $message = "Database error: " . $conn->error;
             $messageType = "error";
         } else {
-            $stmt->bind_param("ss", $email, $email);
+            $stmt->bind_param("ss", $username, $email);
             $stmt->execute();
-            $stmt->store_result();
-            $emailTaken = $stmt->num_rows > 0;
+            $res = $stmt->get_result();
+
+            $emailTaken = false;
+            $usernameTaken = false;
+
+            while ($r = $res->fetch_assoc()) {
+                if (!empty($r['email']) && strtolower($r['email']) === strtolower($email)) {
+                    $emailTaken = true;
+                }
+                if (!empty($r['username']) && strtolower($r['username']) === strtolower($username)) {
+                    $usernameTaken = true;
+                }
+            }
             $stmt->close();
 
-            if ($emailTaken) {
+            if ($usernameTaken) {
+                $message = "Username is already taken. Please choose another username.";
+                $messageType = "error";
+            } elseif ($emailTaken) {
                 $message = "Email address is already registered. Please login or use another email.";
                 $messageType = "error";
             } else {
@@ -583,8 +609,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </div>
                     </div>
 
+                    <!-- Username & Email Row -->
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-at"></i> Username</div>
+                        <div class="input-wrap">
+                            <input type="text" name="username" id="username" placeholder="Choose a username" required
+                                pattern="[A-Za-z0-9_]+" title="Letters, numbers, and underscores only"
+                                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
+                        </div>
+                        <div class="field-hint">Unique username for login</div>
+                    </div>
+
                     <!-- Email Address -->
-                    <div class="field-group full-width">
+                    <div class="field-group">
                         <div class="field-label"><i class="fas fa-envelope"></i> Email Address</div>
                         <div class="input-wrap">
                             <input type="email" name="email" id="email" placeholder="Enter your email address" required
@@ -592,17 +629,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </div>
                     </div>
 
-                    <!-- Section -->
-                    <div class="field-group full-width">
-                        <div class="field-label"><i class="fas fa-users"></i> Section</div>
+                    <!-- 2-Level Academic Info: Grade Level & Section -->
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-layer-group"></i> Grade Level (Level 1)</div>
                         <div class="input-wrap select-wrap">
-                            <select name="grade_section" id="grade_section" required>
+                            <select name="grade_level" id="grade_level" required>
+                                <option value="">-- Select Grade Level --</option>
+                                <option value="Grade 11" <?= (($_POST['grade_level'] ?? '') === 'Grade 11') ? 'selected' : '' ?>>Grade 11</option>
+                                <option value="Grade 12" <?= (($_POST['grade_level'] ?? '') === 'Grade 12') ? 'selected' : '' ?>>Grade 12</option>
+                            </select>
+                            <i class="fas fa-chevron-down select-arrow"></i>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-users"></i> Section (Level 2)</div>
+                        <div class="input-wrap select-wrap">
+                            <select name="section_name" id="section_name" required>
                                 <option value="">-- Select Section --</option>
                                 <?php
                                 $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
                                 if ($resSec) {
                                     while ($sRow = $resSec->fetch_assoc()) {
-                                        $selected = (($_POST['grade_section'] ?? '') === $sRow['name']) ? 'selected' : '';
+                                        $selected = (($_POST['section_name'] ?? '') === $sRow['name']) ? 'selected' : '';
                                         echo '<option value="' . htmlspecialchars($sRow['name']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
                                     }
                                 }

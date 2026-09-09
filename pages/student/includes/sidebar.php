@@ -176,8 +176,9 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
-    /* Footer / Logout */
+    /* Footer / Logout (Hidden on Desktop Sidebar) */
     .sb-footer {
+        display: none !important;
         padding: 0.85rem 0.6rem;
         border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
@@ -459,7 +460,7 @@ if (!$sb_course_id && isset($conn) && $student_id) {
             align-items: center;
             justify-content: space-between;
             background: #FFFFFF;
-            padding: 0.75rem 1.25rem;
+            padding: 0.5rem 0.9rem;
             border-bottom: 1px solid #E6E9FF;
             position: sticky;
             top: 0;
@@ -470,23 +471,28 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         .mobile-brand-group {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.5rem;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 0.9rem;
             color: #14172B;
+        }
+
+        .mobile-brand-group img {
+            width: 28px !important;
+            height: 28px !important;
         }
 
         .mobile-menu-btn {
             background: #F3F0FF;
             color: #6A5AE0;
             border: 1.5px solid #E6E9FF;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 0.95rem;
             cursor: pointer;
         }
 
@@ -494,7 +500,7 @@ if (!$sb_course_id && isset($conn) && $student_id) {
             width: 100% !important;
             height: auto !important;
             position: fixed !important;
-            top: 57px !important;
+            top: 45px !important;
             left: 0 !important;
             right: 0 !important;
             z-index: 9998 !important;
@@ -504,18 +510,19 @@ if (!$sb_course_id && isset($conn) && $student_id) {
             overflow: hidden !important;
             pointer-events: none !important;
             transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease !important;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
             white-space: normal !important;
-            border-bottom-left-radius: 16px;
-            border-bottom-right-radius: 16px;
+            border-bottom-left-radius: 14px;
+            border-bottom-right-radius: 14px;
             padding: 0 !important;
         }
 
         body.sidebar-open .sidebar {
-            max-height: 500px !important;
+            max-height: 290px !important;
             opacity: 1 !important;
             pointer-events: auto !important;
-            padding: 0.5rem 0 1rem !important;
+            padding: 0.25rem 0 0.5rem !important;
+            overflow-y: auto !important;
         }
 
         .sb-brand,
@@ -529,6 +536,48 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         .nav-item span,
         .sb-footer a span {
             opacity: 1 !important;
+        }
+
+        .sb-profile {
+            padding: 0.5rem 0.85rem !important;
+            gap: 0.5rem !important;
+        }
+
+        .sb-avatar {
+            width: 32px !important;
+            height: 32px !important;
+            font-size: 0.8rem !important;
+            border-radius: 8px !important;
+        }
+
+        .sb-pname {
+            font-size: 0.78rem !important;
+        }
+
+        .sb-psec {
+            font-size: 0.65rem !important;
+        }
+
+        .sb-nav {
+            padding: 0.35rem 0.5rem !important;
+            gap: 0.2rem !important;
+        }
+
+        .nav-item {
+            padding: 0.45rem 0.65rem !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            gap: 0.6rem !important;
+        }
+
+        .nav-item i {
+            font-size: 0.95rem !important;
+            width: 18px !important;
+        }
+
+        /* Mobile Logout hidden from nav dropdown */
+        .sb-footer {
+            display: none !important;
         }
 
         .topbar {
@@ -804,11 +853,11 @@ if (!$sb_course_id && isset($conn) && $student_id) {
             <span>VB.NET Simulator</span>
         </a>
 
-        <a href="<?= BASE_URL ?>pages/student/achievements.php"
+        <!-- <a href="<?= BASE_URL ?>pages/student/achievements.php"
             class="nav-item <?= $current_page === 'achievements.php' ? 'active' : '' ?>">
             <i class="fas fa-trophy"></i>
             <span>Achievements</span>
-        </a>
+        </a> -->
 
         <a href="<?= BASE_URL ?>pages/student/profile.php"
             class="nav-item <?= $current_page === 'profile.php' ? 'active' : '' ?>">

@@ -43,22 +43,41 @@ if (!defined('BASE_URL')) {
             class="nav-item <?= $current === 'create_teacher.php' ? 'active' : '' ?>"><i class="fas fa-user-plus"></i>
             <span>Create Teacher</span></a>
         <a href="<?= BASE_URL ?>pages/admin/teachers.php"
-            class="nav-item <?= $current === 'teachers.php' ? 'active' : '' ?>"><i class="fas fa-chalkboard-teacher"></i>
+            class="nav-item <?= $current === 'teachers.php' ? 'active' : '' ?>"><i
+                class="fas fa-chalkboard-teacher"></i>
             <span>Registered Teachers</span></a>
         <a href="<?= BASE_URL ?>pages/admin/students.php"
-            class="nav-item <?= $current === 'students.php' ? 'active' : '' ?>"><i class="fas fa-user-graduate"></i> <span>All
+            class="nav-item <?= $current === 'students.php' ? 'active' : '' ?>"><i class="fas fa-user-graduate"></i>
+            <span>All
                 Students</span></a>
         <a href="<?= BASE_URL ?>pages/admin/sections.php"
-            class="nav-item <?= $current === 'sections.php' ? 'active' : '' ?>"><i class="fas fa-users"></i> <span>Students by
+            class="nav-item <?= $current === 'sections.php' ? 'active' : '' ?>"><i class="fas fa-users"></i>
+            <span>Students by
                 Section</span></a>
+        <a href="<?= BASE_URL ?>pages/admin/profile.php"
+            class="nav-item <?= $current === 'profile.php' ? 'active' : '' ?>"><i class="fas fa-user-shield"></i>
+            <span>Admin Profile</span></a>
     </nav>
-    <div class="sb-footer">
-        <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Log Out</span></a>
-    </div>
 </aside>
 
 <script>
     function toggleMobileMenu() {
         document.body.classList.toggle('sidebar-open');
     }
+
+    document.addEventListener('click', function (e) {
+        const sidebar = document.querySelector('.sidebar');
+        const menuBtn = document.querySelector('.mobile-menu-btn');
+        if (document.body.classList.contains('sidebar-open')) {
+            if (sidebar && !sidebar.contains(e.target) && menuBtn && !menuBtn.contains(e.target)) {
+                document.body.classList.remove('sidebar-open');
+            }
+        }
+    });
+
+    document.querySelectorAll('.sb-nav .nav-item').forEach(function (link) {
+        link.addEventListener('click', function () {
+            document.body.classList.remove('sidebar-open');
+        });
+    });
 </script>

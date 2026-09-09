@@ -239,6 +239,41 @@ $quizzes_stmt->close();
             grid-template-columns: 1fr 160px;
             gap: .75rem
         }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media (max-width: 768px) {
+
+            html,
+            body,
+            .main {
+                height: auto !important;
+                overflow: auto !important;
+            }
+
+            .content {
+                padding: 0.85rem !important;
+                overflow: visible !important;
+            }
+
+            .sec-info {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+            }
+
+            .quiz-item {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.65rem !important;
+            }
+
+            .inline-row {
+                grid-template-columns: 1fr !important;
+            }
+
+            .quiz-block div[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
     </style>
 </head>
 
