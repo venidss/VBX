@@ -129,13 +129,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($error_msg)) {
             if ($update_password) {
                 $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, profile_pic=?, password=? WHERE id=?");
-                $stmt->bind_param("ssssi", $fullname, $email, $profile_pic_path, $hashed, $student_id);
+                if (!$stmt) {
+                    // Fallback: profile_pic column may not exist on this server
+                    $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, password=? WHERE id=?");
+                    if ($stmt)
+                        $stmt->bind_param("sssi", $fullname, $email, $hashed, $student_id);
+                } else {
+                    $stmt->bind_param("ssssi", $fullname, $email, $profile_pic_path, $hashed, $student_id);
+                }
             } else {
                 $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, profile_pic=? WHERE id=?");
-                $stmt->bind_param("sssi", $fullname, $email, $profile_pic_path, $student_id);
+                if (!$stmt) {
+                    // Fallback: profile_pic column may not exist on this server
+                    $stmt = $conn->prepare("UPDATE users SET fullname=?, email=? WHERE id=?");
+                    if ($stmt)
+                        $stmt->bind_param("ssi", $fullname, $email, $student_id);
+                } else {
+                    $stmt->bind_param("sssi", $fullname, $email, $profile_pic_path, $student_id);
+                }
             }
 
-            if ($stmt->execute()) {
+            if ($stmt && $stmt->execute()) {
                 $_SESSION['fullname'] = $fullname;
                 $success_msg = "Profile updated successfully!";
                 $user['fullname'] = $fullname;
@@ -147,7 +161,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $error_msg = "Error saving profile details to database.";
             }
-            $stmt->close();
+            if ($stmt)
+                $stmt->close();
         }
     }
 }
