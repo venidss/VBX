@@ -13,6 +13,10 @@ $error_msg = '';
 
 // ── 1. Fetch user data ──
 $u = $conn->prepare("SELECT id, username, fullname, email, grade_section, student_number, password, profile_pic FROM users WHERE id=?");
+if (!$u) {
+    // Fallback if profile_pic column does not exist on this server
+    $u = $conn->prepare("SELECT id, username, fullname, email, grade_section, student_number, password FROM users WHERE id=?");
+}
 if ($u) {
     $u->bind_param("i", $student_id);
     $u->execute();
@@ -22,38 +26,11 @@ if ($u) {
     $user = [];
 }
 
-// ── Auto-generate student_number if empty, invalid, or "Not set" ──
-if (empty($user['student_number']) || $user['student_number'] === 'Not set' || !preg_match('/^\d{6}$/', $user['student_number'])) {
-    $yearPrefix = date('y');
-    $maxNum = 0;
-    $numStmt = $conn->prepare("SELECT student_number FROM users WHERE student_number LIKE CONCAT(?, '%') AND student_number REGEXP '^[0-9]{6}$' ORDER BY student_number DESC LIMIT 1");
-    if ($numStmt) {
-        $numStmt->bind_param("s", $yearPrefix);
-        $numStmt->execute();
-        $numRes = $numStmt->get_result();
-        if ($row = $numRes->fetch_assoc()) {
-            $lastSeq = intval(substr($row['student_number'], 2));
-            if ($lastSeq > 0) {
-                $maxNum = $lastSeq;
-            }
-        }
-        $numStmt->close();
-    }
-    $genStudentNum = $yearPrefix . str_pad($maxNum + 1, 4, '0', STR_PAD_LEFT);
-    $upNum = $conn->prepare("UPDATE users SET student_number=? WHERE id=?");
-    if ($upNum) {
-        $upNum->bind_param("si", $genStudentNum, $student_id);
-        $upNum->execute();
-        $upNum->close();
-        $user['student_number'] = $genStudentNum;
-    }
-}
-
 // ── 2. Handle Profile Update ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fullname = trim($_POST['fullname'] ?? ($user['fullname'] ?? ''));
     $email = trim($_POST['email'] ?? ($user['email'] ?? ''));
-    $student_number = $user['student_number']; // Read-only auto-generated
+    $student_number = trim($user['student_number'] ?? '');
     $current_password = $_POST['current_password'] ?? '';
     $new_password = $_POST['new_password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
@@ -214,7 +191,7 @@ if ($s_stmt) {
 $student_name = $user['fullname'] ?? 'Student';
 $student_email = $user['email'] ?? '';
 $student_sec = $user['grade_section'] ?? 'Unassigned';
-$student_num = $user['student_number'] ?? 'Not set';
+$student_num = !empty($user['student_number']) ? $user['student_number'] : 'Not set';
 $username = $user['username'] ?? '';
 $profile_pic = $user['profile_pic'] ?? '';
 $initials = strtoupper(substr($student_name, 0, 1));
@@ -712,6 +689,9 @@ $initials = strtoupper(substr($student_name, 0, 1));
 
                                 <h2><?= htmlspecialchars($student_name) ?></h2>
                                 <span class="role-badge">Student Account</span>
+                                <div style="margin-top: 0.35rem; font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.92);">
+                                    <i class="fas fa-id-card"></i> LRN: <?= htmlspecialchars($student_num) ?>
+                                </div>
 
                                 <?php if (!empty($profile_pic)): ?>
                                     <div style="margin-top: 0.35rem;">
@@ -724,6 +704,13 @@ $initials = strtoupper(substr($student_name, 0, 1));
                             </div>
 
                             <div class="profile-info-list">
+                                <div class="info-item">
+                                    <div class="info-icon"><i class="fas fa-id-card"></i></div>
+                                    <div class="info-text">
+                                        <label>LRN (Learner Reference Number)</label>
+                                        <span><?= htmlspecialchars($student_num) ?></span>
+                                    </div>
+                                </div>
                                 <div class="info-item">
                                     <div class="info-icon"><i class="fas fa-at"></i></div>
                                     <div class="info-text">
@@ -746,19 +733,6 @@ $initials = strtoupper(substr($student_name, 0, 1));
                                         <label>Section / Year</label>
                                         <span><?= htmlspecialchars($student_sec) ?></span>
                                     </div>
-                                </div>
-                                <div class="info-item">
-                                    <div class="info-icon"><i class="fas fa-id-card"></i></div>
-                                    <div class="info-text">
-                                        <label>Student ID</label>
-                                        <span><?= htmlspecialchars($student_num) ?></span>
-                                    </div>
-                                </div>
-                                <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #E6E9FF;">
-                                    <a href="<?= BASE_URL ?>pages/auth/logout.php"
-                                        style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; padding: 0.5rem 0.85rem; border-radius: 9px; background: #FEF2F2; color: #EF4444; text-decoration: none; font-weight: 600; font-size: 0.82rem; border: 1px solid #FCA5A5; transition: all 0.2s ease;">
-                                        <i class="fas fa-sign-out-alt"></i> Log Out Account
-                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -784,9 +758,9 @@ $initials = strtoupper(substr($student_name, 0, 1));
                             </div>
 
                             <div class="form-row">
-                                <div class="form-group" onclick="showReadOnlyWarning(event, 'Student Number')"
+                                <div class="form-group" onclick="showReadOnlyWarning(event, 'LRN')"
                                     style="cursor:pointer;">
-                                    <label>Student Number</label>
+                                    <label>LRN (Learner Reference Number)</label>
                                     <input type="text" value="<?= htmlspecialchars($student_num) ?>" readonly
                                         tabindex="-1"
                                         style="background:#F4F5FB;cursor:pointer;color:#6B7280;font-weight:600;user-select:none;">

@@ -3631,6 +3631,7 @@ function safe_eval($code)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VB.NET Interactive Simulator - VB EXPLORER</title>
+    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>assets/logo.svg">
     <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/visual-studio.min.css" rel="stylesheet">
@@ -3880,7 +3881,9 @@ function safe_eval($code)
         .problems-container {
             flex: 1;
             display: flex;
+            flex-direction: column;
             overflow: hidden;
+            min-height: 0;
         }
 
         /* Problems list */
@@ -3916,6 +3919,8 @@ function safe_eval($code)
         /* Editor and Output */
         .editor-panel {
             flex: 1;
+            width: 100%;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -3927,10 +3932,13 @@ function safe_eval($code)
             border-bottom: 1px solid var(--border-color);
             font-size: 13px;
             line-height: 1.5;
+            flex-shrink: 0;
         }
 
         .editor-wrapper {
             flex: 1;
+            width: 100%;
+            min-height: 0;
             display: flex;
             gap: 10px;
             padding: 10px;
@@ -4111,6 +4119,8 @@ function safe_eval($code)
             background: var(--dark-bg);
             padding: 40px;
             text-align: center;
+            overflow-y: auto;
+            min-height: 0;
         }
 
         .problem-brief-card {
@@ -4481,6 +4491,7 @@ function safe_eval($code)
         .problems-dropdown-wrapper {
             position: relative;
             width: 100%;
+            flex-shrink: 0;
             padding: 8px 12px;
             background: rgba(15, 23, 42, 0.6);
             border-bottom: 1px solid var(--border-color);
@@ -4827,6 +4838,281 @@ function safe_eval($code)
                 height: auto !important;
             }
         }
+
+        /* ── Theme Toggle Button & Light/Dark Mode Styles ── */
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .theme-toggle-btn:hover {
+            background: rgba(106, 90, 224, 0.25);
+            border-color: #6A5AE0;
+            color: #ffffff;
+        }
+
+        .theme-toggle-btn i {
+            color: #fbbf24;
+            font-size: 13px;
+        }
+
+        /* Default Dark Mode CodeMirror Styling */
+        .CodeMirror {
+            background: #1e1e1e !important;
+            color: #d4d4d4 !important;
+        }
+
+        .CodeMirror-gutters {
+            background: #252526 !important;
+            border-right: 1px solid #454545 !important;
+        }
+
+        .CodeMirror-linenumber {
+            color: #858585 !important;
+        }
+
+        .CodeMirror-cursor {
+            border-left: 1.5px solid #ffffff !important;
+        }
+
+        .CodeMirror-selected {
+            background: rgba(106, 90, 224, 0.3) !important;
+        }
+
+        .cm-s-visual-studio .cm-keyword { color: #569cd6 !important; }
+        .cm-s-visual-studio .cm-string { color: #ce9178 !important; }
+        .cm-s-visual-studio .cm-comment { color: #6a9955 !important; }
+        .cm-s-visual-studio .cm-number { color: #b5cea8 !important; }
+        .cm-s-visual-studio .cm-variable { color: #9cdcfe !important; }
+
+        /* Light Mode Variables & Overrides */
+        body.sim-light-mode {
+            --dark-bg: #f4f6fb;
+            --sidebar-bg: #ffffff;
+            --text-light: #1e293b;
+            --border-color: #dbe2ef;
+            --success: #059669;
+            --error: #dc2626;
+            --warning: #d97706;
+        }
+
+        body.sim-light-mode .theme-toggle-btn {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .theme-toggle-btn:hover {
+            background: #eef2ff;
+            border-color: #6A5AE0;
+            color: #4f46e5;
+        }
+
+        body.sim-light-mode .theme-toggle-btn i {
+            color: #6A5AE0;
+        }
+
+        body.sim-light-mode .topics-sidebar h6 {
+            color: #475569;
+        }
+
+        body.sim-light-mode #topbarLinks a {
+            background: #f1f5f9 !important;
+            color: #1e293b !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        body.sim-light-mode #topbarLinks a:hover {
+            background: #e2e8f0 !important;
+        }
+
+        body.sim-light-mode .topic-btn {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .topic-btn small {
+            color: #64748b !important;
+        }
+
+        body.sim-light-mode .topic-btn:hover {
+            background: #eef2ff;
+            border-color: #a5b4fc;
+        }
+
+        body.sim-light-mode .topic-btn.active {
+            background: rgba(106, 90, 224, 0.12);
+            border-color: #6A5AE0;
+            color: #4f46e5;
+        }
+
+        body.sim-light-mode .header h3 {
+            color: #1e293b;
+        }
+
+        body.sim-light-mode #topicDesc {
+            color: #64748b !important;
+        }
+
+        body.sim-light-mode .problems-dropdown-wrapper {
+            background: #eef2ff;
+            border-bottom-color: #dbe2ef;
+        }
+
+        body.sim-light-mode .problems-dropdown-btn {
+            background: #ffffff;
+            border-color: #6A5AE0;
+            color: #1e293b;
+            box-shadow: 0 2px 8px rgba(106, 90, 224, 0.1);
+        }
+
+        body.sim-light-mode .problems-dropdown-btn:hover,
+        body.sim-light-mode .problems-dropdown-btn.open {
+            background: #f5f3ff;
+            border-color: #4f46e5;
+        }
+
+        body.sim-light-mode .problems-dropdown-btn .dropdown-arrow {
+            color: #6A5AE0;
+        }
+
+        body.sim-light-mode .problems-dropdown-menu {
+            background: #ffffff;
+            border-color: #6A5AE0;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+        }
+
+        body.sim-light-mode .problem-dropdown-item {
+            color: #334155;
+        }
+
+        body.sim-light-mode .problem-dropdown-item:hover {
+            background: rgba(106, 90, 224, 0.1);
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .problem-dropdown-item.active {
+            background: linear-gradient(135deg, rgba(106, 90, 224, 0.16), rgba(79, 140, 255, 0.12));
+            color: #4338ca;
+        }
+
+        body.sim-light-mode .problem-dropdown-item.completed-problem {
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .problem-brief-card {
+            background: #ffffff;
+            border-color: #dbe2ef;
+            box-shadow: 0 8px 24px rgba(106, 90, 224, 0.08);
+        }
+
+        body.sim-light-mode .problem-brief-title {
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .problem-brief-desc {
+            color: #475569;
+        }
+
+        body.sim-light-mode .problem-brief-expected {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #6A5AE0;
+        }
+
+        body.sim-light-mode .problem-brief-expected strong {
+            color: #1e293b !important;
+        }
+
+        body.sim-light-mode .problem-description {
+            background: #ffffff;
+            color: #1e293b;
+            border-bottom-color: #dbe2ef;
+        }
+
+        body.sim-light-mode .gui-preview {
+            background: #f8fafc;
+            border-color: #dbe2ef;
+        }
+
+        body.sim-light-mode .output-panel {
+            background: #ffffff;
+            border-color: #dbe2ef;
+        }
+
+        body.sim-light-mode .output-content {
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .btn-hint {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        body.sim-light-mode .btn-hint:hover {
+            background: #e2e8f0;
+        }
+
+        body.sim-light-mode .btn-run {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        body.sim-light-mode .success-modal {
+            background: #ffffff;
+            color: #1e293b;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+        }
+
+        body.sim-light-mode .success-modal h3 {
+            color: #1e293b;
+        }
+
+        body.sim-light-mode .success-modal p {
+            color: #475569;
+        }
+
+        body.sim-light-mode .CodeMirror {
+            background: #ffffff !important;
+            color: #1e293b !important;
+        }
+
+        body.sim-light-mode .CodeMirror-gutters {
+            background: #f8fafc !important;
+            border-right: 1px solid #e2e8f0 !important;
+        }
+
+        body.sim-light-mode .CodeMirror-linenumber {
+            color: #64748b !important;
+        }
+
+        body.sim-light-mode .CodeMirror-cursor {
+            border-left: 1.5px solid #1e293b !important;
+        }
+
+        body.sim-light-mode .CodeMirror-selected {
+            background: rgba(106, 90, 224, 0.16) !important;
+        }
+
+        body.sim-light-mode .cm-s-visual-studio .cm-keyword { color: #0000ff !important; }
+        body.sim-light-mode .cm-s-visual-studio .cm-string { color: #a31515 !important; }
+        body.sim-light-mode .cm-s-visual-studio .cm-comment { color: #008000 !important; }
+        body.sim-light-mode .cm-s-visual-studio .cm-number { color: #098658 !important; }
+        body.sim-light-mode .cm-s-visual-studio .cm-variable { color: #1e293b !important; }
     </style>
 </head>
 
@@ -4869,6 +5155,10 @@ function safe_eval($code)
                             <small id="topicDesc" style="color: #999;"></small>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
+                            <button type="button" id="simThemeToggleBtn" class="theme-toggle-btn" onclick="toggleSimTheme()" title="Switch between Light and Dark Mode">
+                                <i class="fas fa-sun" id="simThemeIcon"></i>
+                                <span id="simThemeLabel">Light Mode</span>
+                            </button>
                             <span id="difficultyBadge" class="difficulty-badge" style="display:none;"></span>
                             <div id="codingTimer" class="timer-badge" style="display:none;"
                                 title="Tab Switches (Anti-Cheat)">
@@ -5746,7 +6036,10 @@ function safe_eval($code)
 
             // Lock UI elements completely
             document.querySelector('.topics-sidebar').classList.add('sidebar-locked');
-            document.getElementById('problemsList').classList.add('sidebar-locked');
+            const pListEl = document.getElementById('problemsList');
+            if (pListEl) pListEl.classList.add('sidebar-locked');
+            const pDropEl = document.getElementById('problemsDropdownWrapper');
+            if (pDropEl) pDropEl.classList.add('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'none'; // Hide back/logout buttons
 
             // Show Tab Switch Counter
@@ -5775,7 +6068,7 @@ function safe_eval($code)
 
             // Show the editor wrapper
             document.getElementById('editorWrapper').style.display = 'flex';
-            if (window.innerWidth <= 992) {
+            if (window.innerWidth <= 992 && typeof switchMobileTab === 'function') {
                 switchMobileTab('editor');
             }
 
@@ -5790,7 +6083,10 @@ function safe_eval($code)
         function unlockCoding() {
             isCodingLocked = false;
             document.querySelector('.topics-sidebar').classList.remove('sidebar-locked');
-            document.getElementById('problemsList').classList.remove('sidebar-locked');
+            const pListEl = document.getElementById('problemsList');
+            if (pListEl) pListEl.classList.remove('sidebar-locked');
+            const pDropEl = document.getElementById('problemsDropdownWrapper');
+            if (pDropEl) pDropEl.classList.remove('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'flex'; // Restore topbar links
 
             // Keep counter visible, but change color
@@ -5965,7 +6261,7 @@ function safe_eval($code)
                         const timeTaken = document.getElementById('timerText').textContent;
 
                         html += `<div class="validation-result validation-success">${data.message} ${!isAlreadyCompleted ? `<br><strong>Tab Switches: ${timeTaken}</strong>` : ''}</div>`;
-                        html += `<div style="margin-top: 10px; color: #fff;">Output:</div>`;
+                        html += `<div style="margin-top: 10px; color: var(--text-light);">Output:</div>`;
                         html += `<pre class="output-success">${escapeHtml(cleanOutput(data.output))}</pre>`;
 
                         if (!isAlreadyCompleted) {
@@ -5989,11 +6285,11 @@ function safe_eval($code)
                         hideVicenteChecking();
                         html += `<div class="validation-result validation-error">${data.message}</div>`;
                         if (data.output) {
-                            html += `<div style="margin-top: 10px; color: #fff;">Your Output:</div>`;
+                            html += `<div style="margin-top: 10px; color: var(--text-light);">Your Output:</div>`;
                             html += `<pre class="output-warning">${escapeHtml(cleanOutput(data.output))}</pre>`;
                         }
                         if (data.expected) {
-                            html += `<div style="margin-top: 10px; color: #fff;">Expected Output:</div>`;
+                            html += `<div style="margin-top: 10px; color: var(--text-light);">Expected Output:</div>`;
                             html += `<pre class="output-success">${escapeHtml(data.expected)}</pre>`;
                         }
 
@@ -6387,35 +6683,54 @@ function safe_eval($code)
             }
         }
 
-        // Re-render problems list for a given topic
+        // Re-render problems list / dropdown for a given topic
         function refreshProblemsList(topicKey) {
             const topic = topics[topicKey];
             if (!topic) return;
 
-            const problemsList = document.getElementById('problemsList');
-            problemsList.innerHTML = '';
+            const dropdownMenu = document.getElementById('problemsDropdownMenu');
+            if (dropdownMenu) {
+                dropdownMenu.innerHTML = '';
+                topic.problems.forEach((problem) => {
+                    const item = document.createElement('div');
+                    item.className = 'problem-dropdown-item' + (currentProblem && currentProblem.id === problem.id ? ' active' : '');
+                    item.setAttribute('data-id', problem.id);
 
-            topic.problems.forEach((problem, idx) => {
-                const item = document.createElement('div');
-                item.className = 'problem-item';
+                    if (completedProblems[problem.id]) {
+                        item.className += ' completed-problem';
+                        item.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#22c55e; font-weight:600;">Completed</small>`;
+                        item.onclick = () => {
+                            selectProblem(topicKey, problem.id);
+                            toggleProblemDropdown(true);
+                        };
+                    } else if (isProblemUnlocked(topicKey, problem.id)) {
+                        item.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span>`;
+                        item.onclick = () => {
+                            selectProblem(topicKey, problem.id);
+                            toggleProblemDropdown(true);
+                        };
+                    } else {
+                        item.className += ' locked-item';
+                        item.innerHTML = `<i class="fas fa-lock" style="color:#64748b; font-size:11px;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#64748b;">Locked</small>`;
+                        item.onclick = () => {
+                            showCustomAlert('Please complete the previous problem first!');
+                            toggleProblemDropdown(true);
+                        };
+                    }
 
-                if (completedProblems[problem.id]) {
-                    item.className += ' completed-problem';
-                    item.innerHTML = `<i class="fas fa-check-circle" style="margin-right:5px;"></i> ${problem.title}`;
-                    item.onclick = () => selectProblem(topicKey, problem.id);
-                    if (currentProblem && currentProblem.id === problem.id) item.classList.add('active');
-                } else if (isProblemUnlocked(topicKey, problem.id)) {
-                    item.textContent = problem.title;
-                    item.onclick = () => selectProblem(topicKey, problem.id);
-                    if (currentProblem && currentProblem.id === problem.id) item.classList.add('active');
-                } else {
-                    item.className += ' locked-item';
-                    item.innerHTML = `<i class="fas fa-lock" style="margin-right:5px; font-size:10px;"></i> ${problem.title}`;
-                    item.onclick = () => showCustomAlert('Please complete the previous problem first!');
+                    dropdownMenu.appendChild(item);
+                });
+            }
+
+            if (currentProblem) {
+                const selectedLabel = document.getElementById('selectedProblemLabel');
+                if (selectedLabel) {
+                    let statusBadge = completedProblems[currentProblem.id]
+                        ? ` <span style="color:#22c55e; font-size:0.75rem; font-weight:600;">(Completed)</span>`
+                        : '';
+                    selectedLabel.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span>${escapeHtml(currentProblem.title)}</span>${statusBadge}`;
                 }
-
-                problemsList.appendChild(item);
-            });
+            }
         }
 
         // ── Prof. Vicente Checking Overlay Functions ──
@@ -6486,6 +6801,36 @@ function safe_eval($code)
                 hideHintComic();
             }
         }
+
+        // ── Simulation Area Light / Dark Theme Toggle ──
+        function applySimTheme(theme) {
+            const isLight = (theme === 'light');
+            document.body.classList.toggle('sim-light-mode', isLight);
+            const iconEl = document.getElementById('simThemeIcon');
+            const labelEl = document.getElementById('simThemeLabel');
+            if (iconEl && labelEl) {
+                if (isLight) {
+                    iconEl.className = 'fas fa-moon';
+                    labelEl.textContent = 'Dark Mode';
+                } else {
+                    iconEl.className = 'fas fa-sun';
+                    labelEl.textContent = 'Light Mode';
+                }
+            }
+            if (typeof editor !== 'undefined' && editor) {
+                setTimeout(() => editor.refresh(), 20);
+            }
+        }
+
+        function toggleSimTheme() {
+            const isCurrentlyLight = document.body.classList.contains('sim-light-mode');
+            const nextTheme = isCurrentlyLight ? 'dark' : 'light';
+            localStorage.setItem('vb_sim_theme', nextTheme);
+            applySimTheme(nextTheme);
+        }
+
+        // Restore saved theme preference on load
+        applySimTheme(localStorage.getItem('vb_sim_theme') || 'dark');
 
         // Initialize on load
         initializeUI();

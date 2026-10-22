@@ -48,23 +48,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         $pending = $_SESSION['pending_register'];
         $hashed_password = password_hash($pending['password'], PASSWORD_DEFAULT);
 
-        // Auto-generate student_number based on year (e.g. 260001, 260002...)
-        $yearPrefix = date('y');
-        $maxNum = 0;
-        $numStmt = $conn->prepare("SELECT student_number FROM users WHERE student_number LIKE CONCAT(?, '%') AND student_number REGEXP '^[0-9]+$' ORDER BY student_number DESC LIMIT 1");
-        if ($numStmt) {
-            $numStmt->bind_param("s", $yearPrefix);
-            $numStmt->execute();
-            $numRes = $numStmt->get_result();
-            if ($row = $numRes->fetch_assoc()) {
-                $lastSeq = intval(substr($row['student_number'], 2));
-                if ($lastSeq > 0) {
-                    $maxNum = $lastSeq;
-                }
-            }
-            $numStmt->close();
+        // Ensure student_number column exists for storing LRN
+        $colCheck = $conn->query("SHOW COLUMNS FROM users LIKE 'student_number'");
+        if ($colCheck && $colCheck->num_rows === 0) {
+            $conn->query("ALTER TABLE users ADD COLUMN student_number VARCHAR(50) DEFAULT NULL AFTER grade_section");
         }
-        $newStudentNumber = $yearPrefix . str_pad($maxNum + 1, 4, '0', STR_PAD_LEFT);
+
+        // Use LRN entered during registration (fallback to auto-generated if empty)
+        $newStudentNumber = trim($pending['lrn'] ?? ($pending['student_number'] ?? ''));
+        if (empty($newStudentNumber)) {
+            $yearPrefix = date('y');
+            $maxNum = 0;
+            $numStmt = $conn->prepare("SELECT student_number FROM users WHERE student_number LIKE CONCAT(?, '%') AND student_number REGEXP '^[0-9]+$' ORDER BY student_number DESC LIMIT 1");
+            if ($numStmt) {
+                $numStmt->bind_param("s", $yearPrefix);
+                $numStmt->execute();
+                $numRes = $numStmt->get_result();
+                if ($row = $numRes->fetch_assoc()) {
+                    $lastSeq = intval(substr($row['student_number'], 2));
+                    if ($lastSeq > 0) {
+                        $maxNum = $lastSeq;
+                    }
+                }
+                $numStmt->close();
+            }
+            $newStudentNumber = $yearPrefix . str_pad($maxNum + 1, 4, '0', STR_PAD_LEFT);
+        }
 
         $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, grade_section, student_number) VALUES (?, ?, 'student', ?, ?, ?, ?)");
         $stmt->bind_param("ssssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['grade_section'], $newStudentNumber);
@@ -94,6 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Email Verification - VB Explorer</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>

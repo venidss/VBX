@@ -58,6 +58,10 @@ if (!defined('BASE_URL')) {
             class="nav-item <?= $current === 'profile.php' ? 'active' : '' ?>"><i class="fas fa-user-shield"></i>
             <span>Admin Profile</span></a>
     </nav>
+    <div class="sb-footer">
+        <a href="<?= BASE_URL ?>pages/auth/logout.php"><i class="fas fa-sign-out-alt"></i>
+            <span>Log Out</span></a>
+    </div>
 </aside>
 
 <script>

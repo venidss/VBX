@@ -12,7 +12,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VB Explorer | Visual Basic Learning Management System</title>
+    <title>VB Explorer</title>
     <meta name="description"
         content="An interactive learning management system for Visual Basic programming. Features hands-on code exercises, GUI form simulations, and automated activity evaluation.">
     <link rel="icon" type="image/svg+xml" href="assets/logo.svg">

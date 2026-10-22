@@ -19,6 +19,8 @@ if (!$sb_course_id && isset($conn) && $student_id) {
     }
 }
 ?>
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>assets/logo.svg">
 <!-- FontAwesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts: Inter -->
@@ -176,9 +178,8 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
-    /* Footer / Logout (Hidden on Desktop Sidebar) */
+    /* Footer / Logout */
     .sb-footer {
-        display: none !important;
         padding: 0.85rem 0.6rem;
         border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
@@ -518,7 +519,7 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         }
 
         body.sidebar-open .sidebar {
-            max-height: 290px !important;
+            max-height: 420px !important;
             opacity: 1 !important;
             pointer-events: auto !important;
             padding: 0.25rem 0 0.5rem !important;
@@ -575,9 +576,22 @@ if (!$sb_course_id && isset($conn) && $student_id) {
             width: 18px !important;
         }
 
-        /* Mobile Logout hidden from nav dropdown */
+        /* Mobile Logout in nav dropdown */
         .sb-footer {
-            display: none !important;
+            display: block !important;
+            padding: 0.35rem 0.5rem !important;
+        }
+
+        .sb-footer a {
+            padding: 0.45rem 0.65rem !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            gap: 0.6rem !important;
+        }
+
+        .sb-footer a i {
+            font-size: 0.95rem !important;
+            width: 18px !important;
         }
 
         .topbar {

@@ -812,12 +812,6 @@ $initials            = strtoupper(substr($teacher_name, 0, 1));
                                         <span>Course Instructor</span>
                                     </div>
                                 </div>
-                                <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #E6E9FF;">
-                                    <a href="<?= BASE_URL ?>pages/auth/logout.php"
-                                        style="display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; padding: 0.5rem 0.85rem; border-radius: 9px; background: #FEF2F2; color: #EF4444; text-decoration: none; font-weight: 600; font-size: 0.82rem; border: 1px solid #FCA5A5; transition: all 0.2s ease;">
-                                        <i class="fas fa-sign-out-alt"></i> Log Out Account
-                                    </a>
-                                </div>
                             </div>
                         </div>
 

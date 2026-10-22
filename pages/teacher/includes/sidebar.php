@@ -4,6 +4,8 @@ $teacher_id = $_SESSION['user_id'] ?? 0;
 $teacher_name = $_SESSION['fullname'] ?? 'Teacher';
 $initials = strtoupper(substr($teacher_name, 0, 1));
 ?>
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>assets/logo.svg">
 <!-- FontAwesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- Google Fonts: Inter -->
@@ -502,7 +504,7 @@ $initials = strtoupper(substr($teacher_name, 0, 1));
         }
 
         body.sidebar-open .sidebar {
-            max-height: 290px !important;
+            max-height: 420px !important;
             opacity: 1 !important;
             pointer-events: auto !important;
             padding: 0.25rem 0 0.5rem !important;
@@ -559,9 +561,22 @@ $initials = strtoupper(substr($teacher_name, 0, 1));
             width: 18px !important;
         }
 
-        /* Hide Logout in Mobile Navigation Drawer */
+        /* Mobile Logout in Navigation Drawer */
         .sb-footer {
-            display: none !important;
+            display: block !important;
+            padding: 0.35rem 0.5rem !important;
+        }
+
+        .sb-footer a {
+            padding: 0.45rem 0.65rem !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            gap: 0.6rem !important;
+        }
+
+        .sb-footer a i {
+            font-size: 0.95rem !important;
+            width: 18px !important;
         }
 
         .topbar {
@@ -723,6 +738,10 @@ $initials = strtoupper(substr($teacher_name, 0, 1));
             class="nav-item <?= $current_page === 'profile.php' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i>
             <span>Profile</span></a>
     </nav>
+    <div class="sb-footer">
+        <a href="<?= BASE_URL ?>pages/auth/logout.php" class="sidebar-logout-link"><i class="fas fa-sign-out-alt"></i>
+            <span>Log Out</span></a>
+    </div>
 </aside>
 
 <script>

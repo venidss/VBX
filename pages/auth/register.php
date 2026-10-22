@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $first_name_raw = trim($_POST['first_name'] ?? '');
     $last_name_raw = trim($_POST['last_name'] ?? '');
     $mi_raw = trim($_POST['middle_initial'] ?? '');
+    $lrn = trim($_POST['lrn'] ?? ($_POST['student_number'] ?? ''));
     $username_raw = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -41,8 +42,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $grade_section = $section_name ?: $grade_level;
     }
 
-    if (empty($first_name) || empty($last_name) || empty($username) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_level) || empty($section_name)) {
+    if (empty($first_name) || empty($last_name) || empty($lrn) || empty($username) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_level) || empty($section_name)) {
         $message = "Please fill in all required fields.";
+        $messageType = "error";
+    } elseif (!preg_match('/^\d+$/', $lrn)) {
+        $message = "LRN must contain numbers only.";
         $messageType = "error";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Invalid email address format.";
@@ -57,18 +61,29 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Password must be at least 8 characters long.";
         $messageType = "error";
     } else {
-        // Check if username or email is already registered
-        $stmt = $conn->prepare("SELECT username, email FROM users WHERE username = ? OR email = ?");
+        // Check if username, email, or LRN is already registered
+        $stmt = $conn->prepare("SELECT username, email, student_number FROM users WHERE username = ? OR email = ? OR student_number = ?");
+        $hasLrnCol = true;
+        if (!$stmt) {
+            $hasLrnCol = false;
+            $stmt = $conn->prepare("SELECT username, email FROM users WHERE username = ? OR email = ?");
+        }
+
         if (!$stmt) {
             $message = "Database error: " . $conn->error;
             $messageType = "error";
         } else {
-            $stmt->bind_param("ss", $username, $email);
+            if ($hasLrnCol) {
+                $stmt->bind_param("sss", $username, $email, $lrn);
+            } else {
+                $stmt->bind_param("ss", $username, $email);
+            }
             $stmt->execute();
             $res = $stmt->get_result();
 
             $emailTaken = false;
             $usernameTaken = false;
+            $lrnTaken = false;
 
             while ($r = $res->fetch_assoc()) {
                 if (!empty($r['email']) && strtolower($r['email']) === strtolower($email)) {
@@ -77,10 +92,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (!empty($r['username']) && strtolower($r['username']) === strtolower($username)) {
                     $usernameTaken = true;
                 }
+                if (!empty($r['student_number']) && trim($r['student_number']) === $lrn) {
+                    $lrnTaken = true;
+                }
             }
             $stmt->close();
 
-            if ($usernameTaken) {
+            if ($lrnTaken) {
+                $message = "LRN is already registered. Please check your LRN or login to your existing account.";
+                $messageType = "error";
+            } elseif ($usernameTaken) {
                 $message = "Username is already taken. Please choose another username.";
                 $messageType = "error";
             } elseif ($emailTaken) {
@@ -95,6 +116,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     'first_name' => $first_name,
                     'last_name' => $last_name,
                     'middle_initial' => $middle_initial,
+                    'lrn' => $lrn,
+                    'student_number' => $lrn,
                     'email' => $email,
                     'username' => $username,
                     'password' => $password,
@@ -125,6 +148,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration - VB Explorer</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -607,6 +631,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                     oninput="capitalizeWords(this)">
                             </div>
                         </div>
+                    </div>
+
+                    <!-- LRN (Learner Reference Number) -->
+                    <div class="field-group full-width">
+                        <div class="field-label"><i class="fas fa-id-card"></i> LRN (Learner Reference Number)</div>
+                        <div class="input-wrap">
+                            <input type="text" name="lrn" id="lrn" placeholder="Enter your LRN" required
+                                maxlength="12" inputmode="numeric" pattern="[0-9]+"
+                                title="Numbers only"
+                                value="<?= htmlspecialchars($_POST['lrn'] ?? ($_POST['student_number'] ?? '')) ?>"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                        <div class="field-hint">Your official Learner Reference Number (visible on your student profile)</div>
                     </div>
 
                     <!-- Username & Email Row -->
