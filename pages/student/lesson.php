@@ -968,6 +968,17 @@ foreach ($all_sections as $s) {
                                             <?php if ($q['question_type'] === 'identification'): ?>
                                                 <input type="text" class="id-input" id="ans-<?= $q['id'] ?>"
                                                     placeholder="Type your answer here…">
+                                            <?php elseif ($q['question_type'] === 'true_false'): ?>
+                                                <label class="choice-label" onclick="selectChoice(this, <?= $q['id'] ?>, 0)">
+                                                    <input type="radio" name="q<?= $q['id'] ?>" value="True">
+                                                    <span class="choice-ltr">T</span>
+                                                    <span>True</span>
+                                                </label>
+                                                <label class="choice-label" onclick="selectChoice(this, <?= $q['id'] ?>, 0)">
+                                                    <input type="radio" name="q<?= $q['id'] ?>" value="False">
+                                                    <span class="choice-ltr">F</span>
+                                                    <span>False</span>
+                                                </label>
                                             <?php else: ?>
                                                 <?php $letters = ['A', 'B', 'C', 'D', 'E']; ?>
                                                 <?php foreach ($q['choices'] as $ci => $ch): ?>

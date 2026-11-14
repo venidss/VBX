@@ -776,18 +776,25 @@ $initials = strtoupper(substr($student_name, 0, 1));
                             <h3 style="margin-top:0.75rem"><i class="fas fa-lock"></i> Security & Password Change</h3>
                             <div class="form-group">
                                 <label>Current Password</label>
-                                <input type="password" name="current_password" placeholder="Enter current password...">
+                                <div style="position:relative">
+                                    <input type="password" name="current_password" id="stu_pw1" placeholder="Enter current password..." style="padding-right:2.5rem">
+                                    <button type="button" onclick="togglePw('stu_pw1',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>New Password</label>
-                                    <input type="password" name="new_password"
-                                        placeholder="Enter new password (min 6 chars)...">
+                                    <div style="position:relative">
+                                        <input type="password" name="new_password" id="stu_pw2" placeholder="Enter new password (min 6 chars)..." style="padding-right:2.5rem">
+                                        <button type="button" onclick="togglePw('stu_pw2',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label>Confirm New Password</label>
-                                    <input type="password" name="confirm_password"
-                                        placeholder="Re-enter new password...">
+                                    <div style="position:relative">
+                                        <input type="password" name="confirm_password" id="stu_pw3" placeholder="Re-enter new password..." style="padding-right:2.5rem">
+                                        <button type="button" onclick="togglePw('stu_pw3',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -802,6 +809,19 @@ $initials = strtoupper(substr($student_name, 0, 1));
     </div>
 
     <script>
+        function togglePw(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+                btn.style.color = '#6A5AE0';
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+                btn.style.color = '#9CA3AF';
+            }
+        }
         function showReadOnlyWarning(event, fieldName) {
             if (event) event.stopPropagation();
             let existingToast = document.getElementById('readOnlyToast');

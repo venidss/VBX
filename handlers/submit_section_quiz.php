@@ -72,7 +72,7 @@ foreach ($questions as $question) {
     if ($student_answer === '' || $student_answer === null)
         continue;
 
-    if ($qtype === 'identification') {
+    if ($qtype === 'identification' || $qtype === 'true_false') {
         $ca_stmt = $conn->prepare("SELECT choice_text FROM section_quiz_choices WHERE question_id = ? AND is_correct = 1 LIMIT 1");
         $ca_stmt->bind_param("i", $qid);
         $ca_stmt->execute();

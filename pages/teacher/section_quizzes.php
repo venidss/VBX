@@ -27,6 +27,11 @@ $sec_stmt->close();
 if (!$section)
     die("Section not found.");
 
+$col = $conn->query("SHOW COLUMNS FROM section_quiz_questions LIKE 'question_type'");
+if ($col && ($row = $col->fetch_assoc()) && strpos($row['Type'], 'true_false') === false) {
+    $conn->query("ALTER TABLE section_quiz_questions MODIFY question_type ENUM('multiple','identification','true_false') DEFAULT 'multiple'");
+}
+
 $message = '';
 $msg_type = 'success';
 
@@ -60,6 +65,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quiz'])) {
                         $cins->execute();
                         $cins->close();
                     }
+                } elseif ($qtype === 'true_false') {
+                    $tf_answer = strtolower(trim($q['tf_answer'] ?? 'true'));
+                    $true_correct = ($tf_answer !== 'false') ? 1 : 0;
+                    $false_correct = $true_correct ? 0 : 1;
+                    $cins = $conn->prepare("INSERT INTO section_quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, ?)");
+                    $true_text = 'True';
+                    $false_text = 'False';
+                    $cins->bind_param("isi", $question_id, $true_text, $true_correct);
+                    $cins->execute();
+                    $cins->bind_param("isi", $question_id, $false_text, $false_correct);
+                    $cins->execute();
+                    $cins->close();
                 } else {
                     $choices = $q['choices'] ?? [];
                     $correct_indexes = $q['correct'] ?? [];
@@ -382,18 +399,36 @@ $quizzes_stmt->close();
             <button type="button" class="btn-danger btn-sm" onclick="document.getElementById('q-${qCount}').remove()"><i class="fas fa-trash"></i></button>
         </div>
         <div style="display:grid;grid-template-columns:180px 1fr;gap:.75rem;margin-bottom:.75rem">
-            <div class="form-group" style="margin:0"><label class="form-label">Type</label><select name="questions[${qCount}][type]" class="form-control" onchange="toggleType(${qCount})"><option value="multiple">Multiple Choice</option><option value="identification">Identification</option></select></div>
+            <div class="form-group" style="margin:0"><label class="form-label">Type</label><select name="questions[${qCount}][type]" class="form-control" onchange="toggleType(${qCount})"><option value="multiple">Multiple Choice</option><option value="true_false">True or False</option><option value="identification">Identification</option></select></div>
             <div class="form-group" style="margin:0"><label class="form-label">Question Text *</label><input type="text" name="questions[${qCount}][text]" class="form-control" required placeholder="Enter question here"></div>
         </div>
         <div id="choices-${qCount}"><label class="form-label">Choices <span style="color:#9ca3af;font-weight:400;font-size:.75rem">(check the correct one)</span></label>${[1, 2, 3, 4].map(i => `<div class="choice-input"><input type="checkbox" name="questions[${qCount}][correct][]" value="${i}"><input type="text" name="questions[${qCount}][choices][]" class="form-control" placeholder="Choice ${i}" required></div>`).join('')}</div>
+        <div id="tf-${qCount}" style="display:none"><label class="form-label">Correct Answer *</label><div style="display:flex;gap:.75rem"><label style="display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1.5px solid #E6E9FF;border-radius:9px;padding:.5rem 1rem;font-weight:600"><input type="radio" name="questions[${qCount}][tf_answer]" value="true"> True</label><label style="display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1.5px solid #E6E9FF;border-radius:9px;padding:.5rem 1rem;font-weight:600"><input type="radio" name="questions[${qCount}][tf_answer]" value="false"> False</label></div></div>
         <div id="answer-${qCount}" style="display:none"><label class="form-label">Correct Answer</label><input type="text" name="questions[${qCount}][answer]" class="form-control" placeholder="Type the exact correct answer"></div>`;
             c.appendChild(d);
         }
         function toggleType(n) {
             const sel = document.querySelector(`select[name="questions[${n}][type]"]`);
-            const cho = document.getElementById('choices-' + n), ans = document.getElementById('answer-' + n);
-            if (sel.value === 'identification') { cho.style.display = 'none'; ans.style.display = 'block'; }
-            else { cho.style.display = 'block'; ans.style.display = 'none'; }
+            const cho = document.getElementById('choices-' + n);
+            const ans = document.getElementById('answer-' + n);
+            const tf = document.getElementById('tf-' + n);
+            const type = sel.value;
+            cho.style.display = type === 'multiple' ? 'block' : 'none';
+            ans.style.display = type === 'identification' ? 'block' : 'none';
+            tf.style.display = type === 'true_false' ? 'block' : 'none';
+            cho.querySelectorAll('input[type="text"]').forEach(inp => {
+                if (type === 'multiple') inp.setAttribute('required', 'required');
+                else inp.removeAttribute('required');
+            });
+            const answerInput = ans.querySelector('input[type="text"]');
+            if (answerInput) {
+                if (type === 'identification') answerInput.setAttribute('required', 'required');
+                else answerInput.removeAttribute('required');
+            }
+            tf.querySelectorAll('input[type="radio"]').forEach(inp => {
+                if (type === 'true_false') inp.setAttribute('required', 'required');
+                else inp.removeAttribute('required');
+            });
         }
         window.addEventListener('DOMContentLoaded', addQuestion);
     </script>

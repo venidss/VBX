@@ -37,13 +37,13 @@ if (isset($_POST['add_lecture'])) {
     $content = '';
 
     if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] == 0) {
-        $uploadDir = 'uploads/lectures/';
+        $uploadDir = __DIR__ . '/../../uploads/lectures/';
         if (!is_dir($uploadDir))
             mkdir($uploadDir, 0777, true);
         $filename = basename($_FILES['lecture_file']['name']);
         $targetFile = $uploadDir . time() . "_" . preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
         if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
-            $content = $targetFile;
+            $content = 'uploads/lectures/' . basename($targetFile);
         } else {
             $message = "Failed to upload lecture file.";
         }

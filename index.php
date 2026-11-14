@@ -15,7 +15,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <title>VB Explorer</title>
     <meta name="description"
         content="An interactive learning management system for Visual Basic programming. Features hands-on code exercises, GUI form simulations, and automated activity evaluation.">
-    <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+    <link rel="icon" type="image/png" href="assets/images/logo.png">
 
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -934,7 +934,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
     <header class="site-header">
         <div class="header-container">
             <a href="index.php" class="brand-logo">
-                <img src="assets/logo.svg" alt="VB Explorer Logo"
+                <img src="assets/images/logo.png" alt="VB Explorer Logo"
                     style="width: 38px; height: 38px; border-radius: 8px;">
                 <span>VB Explorer</span>
             </a>
@@ -1191,7 +1191,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
         <div class="footer-grid">
             <div
                 style="display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: #fff; font-size: 1.1rem;">
-                <img src="assets/logo.svg" alt="VB Explorer Logo"
+                <img src="assets/images/logo.png" alt="VB Explorer Logo"
                     style="width: 32px; height: 32px; border-radius: 6px;">
                 VB Explorer Learning System
             </div>

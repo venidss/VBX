@@ -137,7 +137,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
             }
         }
-        $conn->close();
     }
 }
 ?>
@@ -148,7 +147,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration - VB Explorer</title>
-    <link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+    <link rel="icon" type="image/png" href="../../assets/images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -160,13 +159,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             padding: 0;
         }
 
+        html, body {
+            height: auto;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             background: linear-gradient(135deg, #EEEAFF 0%, #F3F0FF 40%, #FAFAFF 100%);
+            background-attachment: fixed;
             padding: 2rem 1rem;
         }
 
@@ -176,11 +178,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             border-radius: 24px;
             width: 100%;
             max-width: 980px;
+            margin: 0 auto;
             display: grid;
             grid-template-columns: 380px 1fr;
             box-shadow: 0 20px 60px rgba(106, 90, 224, 0.12);
-            overflow: hidden;
-            min-height: 580px;
         }
 
         /* ── Left Hero Panel ── */
@@ -195,6 +196,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             text-align: center;
             color: #ffffff;
             overflow: hidden;
+            border-radius: 24px 0 0 24px;
         }
 
         .hero-panel::before {
@@ -302,6 +304,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             flex-direction: column;
             justify-content: flex-start;
             background: #ffffff;
+            border-radius: 0 24px 24px 0;
         }
 
         .form-header {
@@ -321,12 +324,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             color: #6b7280;
         }
 
-        /* ── Alerts ── */
         .alert-msg {
             border-radius: 12px;
             padding: 0.85rem 1.1rem;
             font-size: 0.875rem;
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
             display: flex;
             align-items: center;
             gap: 0.6rem;
@@ -343,6 +345,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             border: 1px solid #E6E9FF;
             color: #6A5AE0;
         }
+
+
 
         /* ── Form Fields Grid ── */
         .form-grid {
@@ -564,7 +568,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <!-- Left Hero Panel -->
         <div class="hero-panel">
             <div class="brand-top">
-                <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="brand-logo">
+                <img src="../../assets/images/logo.png" alt="VB Explorer Logo" class="brand-logo">
                 <span class="brand-name">VB Explorer</span>
             </div>
 
@@ -587,9 +591,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
             <?php if (!empty($message)): ?>
-                <div class="alert-msg <?= $messageType ?>">
-                    <i class="fas <?= $messageType === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle' ?>"></i>
-                    <span><?= $message ?></span>
+                <div class="alert-msg <?= $messageType === 'error' ? 'error' : 'success' ?>">
+                    <i class="fas fa-<?= $messageType === 'error' ? 'exclamation-circle' : 'check-circle' ?>"></i>
+                    <span><?= htmlspecialchars($message) ?></span>
                 </div>
             <?php endif; ?>
 
@@ -685,11 +689,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             <select name="section_name" id="section_name" required>
                                 <option value="">-- Select Section --</option>
                                 <?php
-                                $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
-                                if ($resSec) {
-                                    while ($sRow = $resSec->fetch_assoc()) {
-                                        $selected = (($_POST['section_name'] ?? '') === $sRow['name']) ? 'selected' : '';
-                                        echo '<option value="' . htmlspecialchars($sRow['name']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
+                                if (isset($conn) && $conn && !$conn->connect_error) {
+                                    try {
+                                        $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
+                                        if ($resSec) {
+                                            while ($sRow = $resSec->fetch_assoc()) {
+                                                $selected = (($_POST['section_name'] ?? '') === $sRow['name']) ? 'selected' : '';
+                                                echo '<option value="' . htmlspecialchars($sRow['name']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
+                                            }
+                                        }
+                                    } catch (Throwable $e) {
+                                        error_log("Sections load error: " . $e->getMessage());
                                     }
                                 }
                                 ?>

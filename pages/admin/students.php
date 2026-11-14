@@ -232,7 +232,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
           <h1>All Registered Students</h1>
           <p>Global student enrollment database.</p>
         </div>
-        <a href="#" onclick="window.print()" class="btn-green"><i class="fas fa-download"></i> Export List</a>
+        <a href="<?= BASE_URL ?>pages/admin/export_students_pdf.php?q=<?= urlencode($search) ?>&section=<?= urlencode($section) ?>" target="_blank" class="btn-green"><i class="fas fa-file-pdf"></i> Export PDF</a>
       </div>
       <div class="panel">
         <div class="panel-header">
@@ -244,7 +244,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
             <thead>
               <tr>
                 <th>Full Name</th>
-                <th>Student #</th>
+                <th>Learner's Reference No.</th>
                 <th>Grade &amp; Section</th>
                 <th>Action</th>
               </tr>
@@ -307,7 +307,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
               </div>
               <div class="sc-details">
                 <div class="sc-detail-row">
-                  <span class="sc-detail-label">Student #:</span>
+                  <span class="sc-detail-label">Learner's Reference No.:</span>
                   <span><?= htmlspecialchars($r['student_number'] ?? '—') ?></span>
                 </div>
                 <div class="sc-detail-row">

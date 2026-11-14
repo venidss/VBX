@@ -412,7 +412,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
 
 <body>
 
-    <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge">
+    <img src="../../assets/images/logo.png" alt="VB Explorer Logo" class="vb-badge">
 
     <div class="auth-card">
 

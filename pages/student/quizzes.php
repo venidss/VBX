@@ -608,6 +608,18 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                         <input type="text" class="id-input" name="q<?= $question['id'] ?>" placeholder="Type your answer here…"
                           required>
 
+                      <?php elseif ($qtype === 'true_false'): ?>
+                        <ul class="choice-list">
+                          <li class="choice-item">
+                            <input type="radio" name="q<?= $question['id'] ?>" id="q<?= $question['id'] ?>_true" value="True" required>
+                            <label for="q<?= $question['id'] ?>_true">True</label>
+                          </li>
+                          <li class="choice-item">
+                            <input type="radio" name="q<?= $question['id'] ?>" id="q<?= $question['id'] ?>_false" value="False" required>
+                            <label for="q<?= $question['id'] ?>_false">False</label>
+                          </li>
+                        </ul>
+
                       <?php else: ?>
                         <?php
                         $csmt = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id=? ORDER BY id");

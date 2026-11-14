@@ -62,7 +62,7 @@ while ($question = $questions_result->fetch_assoc()) {
     $is_correct     = 0;
     $correct_answer_text = '';
 
-    if ($question_type === 'identification') {
+    if ($question_type === 'identification' || $question_type === 'true_false') {
         // Get the stored correct answer
         $cs = $conn->prepare("SELECT choice_text FROM quiz_choices WHERE question_id = ? AND is_correct = 1 LIMIT 1");
         $cs->bind_param("i", $question_id);

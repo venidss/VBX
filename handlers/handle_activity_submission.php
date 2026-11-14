@@ -14,19 +14,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $submission_text = $_POST['submission_text'];
     $submission_file = '';
     
-    // Handle file upload
+    // Handle file upload (save under project root /uploads/submissions/)
     if (isset($_FILES['submission_file']) && $_FILES['submission_file']['error'] === UPLOAD_ERR_OK) {
-        $upload_dir = 'uploads/submissions/';
-        if (!file_exists($upload_dir)) {
+        $upload_dir = __DIR__ . '/../uploads/submissions/';
+        if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0777, true);
         }
-        
+
         $file_extension = pathinfo($_FILES['submission_file']['name'], PATHINFO_EXTENSION);
         $file_name = time() . '_' . uniqid() . '.' . $file_extension;
         $target_path = $upload_dir . $file_name;
-        
+        $relative_path = 'uploads/submissions/' . $file_name;
+
         if (move_uploaded_file($_FILES['submission_file']['tmp_name'], $target_path)) {
-            $submission_file = $target_path;
+            $submission_file = $relative_path;
         }
     }
 

@@ -102,6 +102,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $stmtC->close();
             }
+        } elseif ($question_type === 'true_false') {
+            $tf_answer = strtolower(trim($q['tf_answer'] ?? 'true'));
+            $true_correct = ($tf_answer !== 'false') ? 1 : 0;
+            $false_correct = $true_correct ? 0 : 1;
+            $stmtC = $conn->prepare("INSERT INTO quiz_choices (question_id, choice_text, is_correct) VALUES (?, ?, ?)");
+            if (!$stmtC) {
+                die("Prepare failed (insert true/false): " . $conn->error);
+            }
+            $true_text = 'True';
+            $false_text = 'False';
+            $stmtC->bind_param("isi", $question_id, $true_text, $true_correct);
+            if (!$stmtC->execute()) {
+                die("Execute failed (insert true/false): " . $stmtC->error);
+            }
+            $stmtC->bind_param("isi", $question_id, $false_text, $false_correct);
+            if (!$stmtC->execute()) {
+                die("Execute failed (insert true/false): " . $stmtC->error);
+            }
+            $stmtC->close();
         } else {
             // Save choices for multiple choice questions
             $correct_choices = array_map('intval', $q['correct'] ?? []);

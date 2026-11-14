@@ -33,14 +33,15 @@ if ($role === 'student') {
 }
 
 // File detection
-$is_file = false; $file_ext = ''; $web_path = '';
+$is_file = false; $file_ext = ''; $web_path = ''; $file_missing = false;
 if (!empty($lecture['content'])) {
     if (preg_match('/^(\.\/)?((uploads|Lectures)\/)/i', $lecture['content'])) {
+        $file_ext = strtolower(pathinfo($lecture['content'], PATHINFO_EXTENSION));
+        $web_path = BASE_URL . ltrim(str_replace('./','', $lecture['content']), '/');
         $abs = __DIR__ . '/../' . ltrim($lecture['content'],'./');
-        if (file_exists($abs)) {
-            $is_file  = true;
-            $file_ext = strtolower(pathinfo($lecture['content'], PATHINFO_EXTENSION));
-            $web_path = BASE_URL . ltrim(str_replace('./','', $lecture['content']), '/');
+        $is_file = true;
+        if (!file_exists($abs)) {
+            $file_missing = true;
         }
     }
 }
@@ -136,7 +137,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
 <!-- Topbar -->
 <div class="topbar">
   <div class="tb-left">
-    <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
+    <img src="<?= BASE_URL ?>assets/images/logo.png" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
     <div>
       <div class="tb-title"><?= htmlspecialchars($lecture['title']) ?></div>
       <div class="tb-course"><i class="fas fa-graduation-cap" style="font-size:.65rem"></i> <?= htmlspecialchars($lecture['course_name']) ?></div>
@@ -176,7 +177,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
     </div>
 
     <!-- Action buttons -->
-    <?php if ($is_file): ?>
+    <?php if ($is_file && !$file_missing): ?>
     <div class="action-strip">
       <a href="<?= htmlspecialchars($web_path) ?>" target="_blank" class="btn-action btn-primary-g">
         <i class="fas fa-external-link-alt"></i> Open in New Tab
@@ -196,7 +197,16 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1
     <div class="content-area">
       <?php if ($is_file): ?>
 
-        <?php if ($file_ext === 'pdf'): ?>
+        <?php if ($file_missing): ?>
+          <div class="file-info-box" style="border-color:#fca5a5;background:#fff5f5">
+            <div class="fi-icon" style="background:#fee2e2;color:#b91c1c"><i class="fas fa-exclamation-triangle"></i></div>
+            <div>
+              <div style="font-size:.88rem;font-weight:700;color:#b91c1c">File Not Found</div>
+              <div class="fi-name" style="color:#b91c1c">The file <strong><?= htmlspecialchars(basename($lecture['content'])) ?></strong> was not found on the server. The teacher may need to re-upload it.</div>
+            </div>
+          </div>
+
+        <?php elseif ($file_ext === 'pdf'): ?>
           <iframe src="<?= htmlspecialchars($web_path) ?>" class="pdf-frame" allowfullscreen></iframe>
 
         <?php elseif (in_array($file_ext,['jpg','jpeg','png','gif'])): ?>

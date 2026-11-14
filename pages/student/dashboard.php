@@ -102,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
 }
 
 // Get all enrolled courses
-$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name FROM courses c JOIN enrollments e ON c.id=e.course_id LEFT JOIN users u ON c.teacher_id = u.id WHERE e.student_id=? ORDER BY e.id DESC");
+$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name, s.name AS section_name FROM courses c JOIN enrollments e ON c.id=e.course_id LEFT JOIN users u ON c.teacher_id = u.id LEFT JOIN sections s ON c.section_id = s.id WHERE e.student_id=? ORDER BY e.id DESC");
 $stmt->bind_param("i", $student_id);
 $stmt->execute();
 $coursesResult = $stmt->get_result();
@@ -1405,6 +1405,13 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                               style="font-size:.73rem;color:#6b7280;font-weight:500;display:inline-flex;align-items:center;gap:.3rem;"><i
                                 class="fas fa-chalkboard-teacher" style="color:#6A5AE0"></i>
                               <?= htmlspecialchars($c['instructor_name']) ?>
+                            </span>
+                          <?php endif; ?>
+                          <?php if (!empty($c['section_name'])): ?>
+                            <span
+                              style="font-size:.73rem;color:#6b7280;font-weight:500;display:inline-flex;align-items:center;gap:.3rem;"><i
+                                class="fas fa-users" style="color:#6A5AE0"></i>
+                              Section: <?= htmlspecialchars($c['section_name']) ?>
                             </span>
                           <?php endif; ?>
                         </div>

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include __DIR__ . '/../config/db.php';
 
@@ -17,24 +17,36 @@ $quiz_id = (int) ($_GET['quiz_id'] ?? 0);
 $section_id = (int) ($_GET['section_id'] ?? 0);
 $lesson_filter = (int) ($_GET['lesson'] ?? 0);
 
-// Build score query
+// Build score query — always filter by teacher's enrolled students
 $where_parts = [];
 $params = [];
 $types = '';
 
+// Only show students enrolled in this teacher's courses (skip filter for admin)
+if ($_SESSION['role'] === 'teacher') {
+    $where_parts[] = "EXISTS (
+        SELECT 1 FROM enrollments e
+        JOIN courses c ON c.id = e.course_id
+        WHERE e.student_id = sqa.student_id
+          AND c.teacher_id = ?
+    )";
+    $params[] = $teacher_id;
+    $types .= 'i';
+}
+
 if ($quiz_id) {
     $where_parts[] = "sqa.section_quiz_id = ?";
-    $params[] = &$quiz_id;
+    $params[] = $quiz_id;
     $types .= 'i';
 }
 if ($section_id) {
     $where_parts[] = "sq.section_id = ?";
-    $params[] = &$section_id;
+    $params[] = $section_id;
     $types .= 'i';
 }
 if ($lesson_filter) {
     $where_parts[] = "ls.lesson_number = ?";
-    $params[] = &$lesson_filter;
+    $params[] = $lesson_filter;
     $types .= 'i';
 }
 

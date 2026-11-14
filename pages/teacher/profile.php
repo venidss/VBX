@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_leave_id'], $_
 }
 
 // ── Fetch teacher data ──
-$u = $conn->prepare("SELECT id, username, fullname, email, password, profile_pic, department, office_hours, last_login, email_notifications, created_at FROM users WHERE id=?");
+$u = $conn->prepare("SELECT id, username, fullname, email, password, profile_pic, department, office_hours, last_login, email_notifications FROM users WHERE id=?");
 if ($u) {
     $u->bind_param("i", $teacher_id);
     $u->execute();
@@ -870,52 +870,6 @@ $initials            = strtoupper(substr($teacher_name, 0, 1));
                             </div>
                         </div>
 
-                        <!-- Notification Settings -->
-                        <div class="form-card">
-                            <h3><i class="fas fa-bell"></i> Notifications & Preferences</h3>
-                            <div style="display:flex; align-items:center; justify-content:space-between; padding:0.25rem 0;">
-                                <div>
-                                    <strong style="font-size:0.85rem; color:#14172B; display:block;">Email Submissions & Alerts</strong>
-                                    <span style="font-size:0.75rem; color:#6B7280;">Receive email notifications when students submit activities or submit leave requests</span>
-                                </div>
-                                <label class="toggle-switch">
-                                    <input type="checkbox" name="email_notifications" value="1" <?= $email_notifications ? 'checked' : '' ?>>
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Leave Requests Widget -->
-                        <div class="form-card">
-                            <h3><i class="fas fa-calendar-minus"></i> Student Leave Requests</h3>
-                            <?php if (!empty($leave_requests)): ?>
-                                <?php foreach ($leave_requests as $lr): ?>
-                                    <div class="custom-list-item" style="flex-direction:column; align-items:flex-start; gap:0.35rem;">
-                                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
-                                            <strong style="color:#14172B;"><?= htmlspecialchars($lr['student_name']) ?></strong>
-                                            <span class="pill-badge pill-<?= htmlspecialchars($lr['status']) ?>">
-                                                <?= ucfirst(htmlspecialchars($lr['status'])) ?>
-                                            </span>
-                                        </div>
-                                        <div style="font-size:0.75rem; color:#4B5563;">
-                                            <em><?= htmlspecialchars($lr['course_name']) ?></em> — "<?= htmlspecialchars($lr['reason']) ?>"
-                                        </div>
-                                        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:3px;">
-                                            <span style="font-size:0.68rem; color:#9CA3AF;"><?= date('M j, Y g:i a', strtotime($lr['created_at'])) ?></span>
-                                            <?php if ($lr['status'] === 'pending'): ?>
-                                                <div style="display:flex; gap:0.4rem;">
-                                                    <button type="submit" form="leaveActionForm_<?= $lr['id'] ?>" class="btn-save" style="padding:0.25rem 0.6rem; font-size:0.72rem; margin:0; background:#10B981;">Approve</button>
-                                                    <button type="submit" form="leaveRejectForm_<?= $lr['id'] ?>" class="btn-save" style="padding:0.25rem 0.6rem; font-size:0.72rem; margin:0; background:#EF4444;">Reject</button>
-                                                </div>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <p style="font-size:0.8rem; color:#9CA3AF; text-align:center; padding:0.5rem 0;">No student leave requests found.</p>
-                            <?php endif; ?>
-                        </div>
-
                         <!-- Security & Session Info -->
                         <div class="form-card">
                             <h3><i class="fas fa-shield-alt"></i> Security & Session</h3>
@@ -931,16 +885,25 @@ $initials            = strtoupper(substr($teacher_name, 0, 1));
                             <h4 style="font-size:0.85rem; font-weight:700; color:#14172B; margin-bottom:0.6rem;"><i class="fas fa-key" style="color:#6A5AE0; margin-right:4px;"></i> Change Account Password</h4>
                             <div class="form-group">
                                 <label>Current Password</label>
-                                <input type="password" name="current_password" placeholder="Enter current password...">
+                                <div style="position:relative">
+                                    <input type="password" name="current_password" id="pw_current" placeholder="Enter current password..." style="padding-right:2.5rem">
+                                    <button type="button" onclick="togglePw('pw_current', this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;padding:0;font-size:0.9rem"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>New Password</label>
-                                    <input type="password" name="new_password" placeholder="Enter new password (min 6 chars)...">
+                                    <div style="position:relative">
+                                        <input type="password" name="new_password" id="pw_new" placeholder="Enter new password (min 6 chars)..." style="padding-right:2.5rem">
+                                        <button type="button" onclick="togglePw('pw_new', this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;padding:0;font-size:0.9rem"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label>Confirm New Password</label>
-                                    <input type="password" name="confirm_password" placeholder="Re-enter new password...">
+                                    <div style="position:relative">
+                                        <input type="password" name="confirm_password" id="pw_confirm" placeholder="Re-enter new password..." style="padding-right:2.5rem">
+                                        <button type="button" onclick="togglePw('pw_confirm', this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;padding:0;font-size:0.9rem"><i class="fas fa-eye"></i></button>
+                                    </div>
                                 </div>
                             </div>
 
@@ -952,23 +915,25 @@ $initials            = strtoupper(substr($teacher_name, 0, 1));
                 </div>
             </form>
 
-            <!-- Hidden Action Forms for Leave Approval/Rejection -->
-            <?php foreach ($leave_requests as $lr): ?>
-                <?php if ($lr['status'] === 'pending'): ?>
-                    <form id="leaveActionForm_<?= $lr['id'] ?>" method="POST" action="" style="display:none;">
-                        <input type="hidden" name="action_leave_id" value="<?= $lr['id'] ?>">
-                        <input type="hidden" name="leave_status" value="approved">
-                    </form>
-                    <form id="leaveRejectForm_<?= $lr['id'] ?>" method="POST" action="" style="display:none;">
-                        <input type="hidden" name="action_leave_id" value="<?= $lr['id'] ?>">
-                        <input type="hidden" name="leave_status" value="rejected">
-                    </form>
-                <?php endif; ?>
-            <?php endforeach; ?>
+
         </div>
     </div>
 
     <script>
+        function togglePw(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+                btn.style.color = '#6A5AE0';
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+                btn.style.color = '#9CA3AF';
+            }
+        }
+
         function showReadOnlyWarning(event, fieldName) {
             if (event) event.stopPropagation();
             let existingToast = document.getElementById('readOnlyToast');

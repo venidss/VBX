@@ -3,257 +3,454 @@ include __DIR__ . '/../config/db.php';
 session_start();
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
-    header('Location: ' . BASE_URL . 'pages/auth/login.php'); exit();
+    header('Location: ' . BASE_URL . 'pages/auth/login.php');
+    exit();
 }
 
-$student_id  = $_SESSION['user_id'];
+$student_id = $_SESSION['user_id'];
 $activity_id = intval($_GET['activity_id'] ?? 0);
 
-if (!$activity_id) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
+if (!$activity_id) {
+    header('Location: ' . BASE_URL . 'pages/student/dashboard.php');
+    exit();
+}
+
+// Sidebar vars
+$u = $conn->prepare("SELECT fullname, grade_section FROM users WHERE id=?");
+$u->bind_param("i", $student_id);
+$u->execute();
+$uRow = $u->get_result()->fetch_assoc();
+$student_name = $uRow['fullname'] ?? 'Student';
+$student_sec = $uRow['grade_section'] ?? '';
+$nameParts = explode(' ', trim($student_name));
+$initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
 // Fetch activity + course info
 $stmt = $conn->prepare("SELECT a.*, c.course_name, c.id AS course_id FROM activities a JOIN courses c ON a.course_id=c.id WHERE a.id=?");
-$stmt->bind_param("i",$activity_id); $stmt->execute();
+$stmt->bind_param("i", $activity_id);
+$stmt->execute();
 $activity = $stmt->get_result()->fetch_assoc();
 
-if (!$activity) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
+if (!$activity) {
+    header('Location: ' . BASE_URL . 'pages/student/dashboard.php');
+    exit();
+}
 
-$course_id   = $activity['course_id'];
+$course_id = $activity['course_id'];
 $course_name = $activity['course_name'];
 
 // Check enrollment
 $e = $conn->prepare("SELECT id FROM enrollments WHERE student_id=? AND course_id=?");
-$e->bind_param("ii",$student_id,$course_id); $e->execute();
-if ($e->get_result()->num_rows === 0) { header('Location: ' . BASE_URL . 'pages/student/dashboard.php'); exit(); }
+$e->bind_param("ii", $student_id, $course_id);
+$e->execute();
+if ($e->get_result()->num_rows === 0) {
+    header('Location: ' . BASE_URL . 'pages/student/dashboard.php');
+    exit();
+}
 
 // Existing submission
 $ss = $conn->prepare("SELECT * FROM activity_submissions WHERE activity_id=? AND student_id=?");
-$ss->bind_param("ii",$activity_id,$student_id); $ss->execute();
+$ss->bind_param("ii", $activity_id, $student_id);
+$ss->execute();
 $submission = $ss->get_result()->fetch_assoc();
 
-// Flash message from redirect
 $flash = '';
 if (isset($_GET['success'])) $flash = 'success';
-if (isset($_GET['error']))   $flash = 'error';
-if (isset($_GET['locked']))  $flash = 'locked';
+if (isset($_GET['error'])) $flash = 'error';
+if (isset($_GET['locked'])) $flash = 'locked';
 
-// Is this submission graded?
 $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
 ?>
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= htmlspecialchars($activity['title']) ?> – Submit Activity</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:#f0f2f5;min-height:100vh;color:#1a1a2e}
+<!DOCTYPE html>
+<html lang="en">
 
-/* Topbar */
-.topbar{background:#1a5c2a;padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
-.tb-left{display:flex;align-items:center;gap:.75rem}
-.tb-logo{background:#fff;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#1a5c2a;flex-shrink:0}
-.tb-title{font-size:.92rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
-.tb-course{font-size:.78rem;color:rgba(255,255,255,.7);margin-top:.05rem}
-.tb-btn{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-size:.8rem;font-weight:600;padding:.4rem .85rem;border-radius:8px;transition:background .2s}
-.tb-btn:hover{background:rgba(255,255,255,.28);color:#fff}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><?= htmlspecialchars($activity['title']) ?> – Submit Activity</title>
+    <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
+    <style>
+        html,
+        body {
+            height: 100%
+        }
 
-/* Wrapper */
-.wrapper{max-width:760px;margin:0 auto;padding:1.75rem 1.25rem 3rem}
+        .main {
+            height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
 
-/* Card */
-.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:1.25rem}
+        .topbar {
+            flex-shrink: 0
+        }
 
-/* Card header */
-.card-header{padding:1.25rem 1.5rem;border-bottom:1.5px solid #f3f4f6;display:flex;align-items:flex-start;gap:1rem}
-.ch-icon{width:46px;height:46px;border-radius:12px;background:#fef9c3;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.ch-title{font-size:1rem;font-weight:700;color:#1a1a2e;line-height:1.3;margin-bottom:.25rem}
-.ch-course{font-size:.78rem;color:#9ca3af;display:flex;align-items:center;gap:.35rem}
+        .content {
+            flex: 1;
+            padding: 1.25rem 1.75rem;
+            overflow-y: auto
+        }
 
-/* Instructions box */
-.instructions-box{padding:1rem 1.5rem;background:#f8fafc;border-bottom:1.5px solid #f3f4f6}
-.ins-label{font-size:.73rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
-.ins-text{font-size:.85rem;color:#374151;line-height:1.65;white-space:pre-wrap}
+        .submit-banner {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border-radius: 13px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem
+        }
 
-/* Previous submission info */
-.submission-info{padding:1rem 1.5rem;background:#f0fdf4;border-bottom:1.5px solid #bbf7d0;display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-start}
-.si-item{display:flex;flex-direction:column;gap:.1rem}
-.si-label{font-size:.7rem;font-weight:700;color:#166534;text-transform:uppercase;letter-spacing:.04em}
-.si-value{font-size:.83rem;color:#1a1a2e;font-weight:600}
-.grade-badge{display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;font-size:.85rem;font-weight:700;padding:.3rem .85rem;border-radius:20px}
-.pending-badge{display:inline-flex;align-items:center;gap:.4rem;background:#dbeafe;color:#2563eb;font-size:.8rem;font-weight:700;padding:.3rem .85rem;border-radius:20px}
-.fb-box{padding:.6rem 1rem;background:#fff;border:1.5px solid #bbf7d0;border-radius:9px;flex:1;min-width:200px}
-.fb-box .fb-label{font-size:.7rem;font-weight:700;color:#166534;margin-bottom:.2rem}
-.fb-box .fb-text{font-size:.82rem;color:#374151;font-style:italic}
+        .submit-banner h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0
+        }
 
-/* Flash messages */
-.flash{padding:.75rem 1rem;border-radius:9px;font-size:.83rem;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
-.flash.success{background:#dcfce7;color:#166534;border:1.5px solid #bbf7d0}
-.flash.error{background:#fee2e2;color:#b91c1c;border:1.5px solid #fecaca}
+        .submit-banner p {
+            font-size: .78rem;
+            opacity: .8;
+            margin: .2rem 0 0
+        }
 
-/* Form */
-.form-section{padding:1.25rem 1.5rem}
-.form-group{margin-bottom:1rem}
-.form-label{font-size:.8rem;font-weight:700;color:#374151;margin-bottom:.4rem;display:block}
-.form-control{width:100%;padding:.6rem .85rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.85rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;background:#fff;color:#1a1a2e}
-.form-control:focus{border-color:#1a5c2a;box-shadow:0 0 0 3px rgba(26,92,42,.08)}
-.file-note{font-size:.74rem;color:#9ca3af;margin-top:.3rem;display:flex;align-items:center;gap:.3rem}
-.current-file{font-size:.78rem;color:#6b7280;margin-top:.4rem;padding:.4rem .75rem;background:#f9fafb;border-radius:7px;display:inline-flex;align-items:center;gap:.4rem}
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: rgba(255, 255, 255, .18);
+            border: 1px solid rgba(255, 255, 255, .25);
+            color: #fff;
+            text-decoration: none;
+            font-size: .8rem;
+            font-weight: 600;
+            padding: .4rem .9rem;
+            border-radius: 8px;
+            transition: background .2s
+        }
 
-/* Form actions */
-.form-actions{display:flex;gap:.75rem;flex-wrap:wrap;padding-top:.5rem}
-.btn-primary-g{display:inline-flex;align-items:center;gap:.4rem;background:#1a5c2a;color:#fff;border:none;border-radius:9px;padding:.65rem 1.35rem;font-size:.85rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:background .2s}
-.btn-primary-g:hover{background:#14471f}
-.btn-secondary-g{display:inline-flex;align-items:center;gap:.4rem;background:#f0fdf4;color:#1a5c2a;text-decoration:none;border:1.5px solid #bbf7d0;border-radius:9px;padding:.65rem 1.35rem;font-size:.85rem;font-weight:700;transition:all .2s}
-.btn-secondary-g:hover{background:#dcfce7;color:#1a5c2a}
+        .back-link:hover {
+            background: rgba(255, 255, 255, .3);
+            color: #fff
+        }
 
-@media(max-width:600px){
-  .wrapper{padding:1rem .75rem 2rem}
-  .tb-title{max-width:200px;font-size:.82rem}
-  .form-actions{flex-direction:column}
-}
-</style>
-</head><body>
+        .flash {
+            padding: .75rem 1rem;
+            border-radius: 10px;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
 
-<!-- Topbar -->
-<div class="topbar">
-  <div class="tb-left">
-    <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="tb-logo" style="width:34px;height:34px;object-fit:contain;background:transparent;border-radius:8px;flex-shrink:0;">
-    <div>
-      <div class="tb-title"><?= htmlspecialchars($activity['title']) ?></div>
-      <div class="tb-course"><i class="fas fa-graduation-cap" style="font-size:.65rem"></i> <?= htmlspecialchars($course_name) ?></div>
-    </div>
-  </div>
-  <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="tb-btn">
-    <i class="fas fa-arrow-left"></i> Back to Activities
-  </a>
-</div>
+        .flash.success {
+            background: #DCFCE7;
+            color: #16a34a;
+            border: 1px solid #bbf7d0
+        }
 
-<div class="wrapper">
+        .flash.error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca
+        }
 
-  <?php if ($flash === 'success'): ?>
-  <div class="flash success"><i class="fas fa-check-circle"></i> Submission saved successfully!</div>
-  <?php elseif ($flash === 'locked'): ?>
-  <div class="flash error"><i class="fas fa-lock"></i> Your submission is already graded and cannot be updated.</div>
-  <?php elseif ($flash === 'error'): ?>
-  <div class="flash error"><i class="fas fa-exclamation-circle"></i> Something went wrong. Please try again.</div>
-  <?php endif; ?>
+        .sub-text {
+            background: #FAFAFF;
+            border-radius: 8px;
+            border: 1px solid #E6E9FF;
+            padding: .75rem 1rem;
+            font-size: .85rem;
+            color: #5A5980;
+            margin-bottom: .75rem;
+            white-space: pre-wrap;
+            line-height: 1.6
+        }
 
-  <!-- Activity card -->
-  <div class="card">
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem 1.25rem;
+            font-size: .82rem;
+            color: #5A5980;
+            margin-bottom: .5rem
+        }
 
-    <!-- Header -->
-    <div class="card-header">
-      <div class="ch-icon"><i class="fas fa-clipboard-list"></i></div>
-      <div>
-        <div class="ch-title"><?= htmlspecialchars($activity['title']) ?></div>
-        <div class="ch-course"><i class="fas fa-book-open"></i> <?= htmlspecialchars($course_name) ?></div>
-      </div>
-    </div>
+        .meta-row strong {
+            color: #14172B
+        }
 
-    <!-- Instructions -->
-    <?php if (!empty($activity['instructions'])): ?>
-    <div class="instructions-box">
-      <div class="ins-label"><i class="fas fa-info-circle"></i> Instructions</div>
-      <div class="ins-text"><?= htmlspecialchars($activity['instructions']) ?></div>
-    </div>
-    <?php endif; ?>
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: #DCFCE7;
+            color: #16a34a;
+            font-weight: 700;
+            font-size: .8rem;
+            padding: .3rem .75rem;
+            border-radius: 20px
+        }
 
-    <!-- Previous submission status -->
-    <?php if ($submission): ?>
-    <div class="submission-info">
-      <div class="si-item">
-        <div class="si-label">Submitted</div>
-        <div class="si-value"><?= date('M j, Y g:i A', strtotime($submission['submission_date'])) ?></div>
-      </div>
-      <div class="si-item">
-        <div class="si-label">Status</div>
-        <?php if (!empty($submission['grade'])): ?>
-          <span class="grade-badge"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($submission['grade']) ?>%</span>
-        <?php else: ?>
-          <span class="pending-badge"><i class="fas fa-clock"></i> Pending Grade</span>
-        <?php endif; ?>
-      </div>
-      <?php if (!empty($submission['feedback'])): ?>
-      <div class="fb-box">
-        <div class="fb-label"><i class="fas fa-comment"></i> Teacher Feedback</div>
-        <div class="fb-text"><?= htmlspecialchars($submission['feedback']) ?></div>
-      </div>
-      <?php endif; ?>
-    </div>
-    <?php endif; ?>
+        .pending-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: #EDE9FE;
+            color: #6A5AE0;
+            font-weight: 700;
+            font-size: .8rem;
+            padding: .3rem .75rem;
+            border-radius: 20px
+        }
 
-    <!-- Submission Form / Locked view -->
-    <?php if ($isGraded): ?>
-    <!-- LOCKED: already graded, read-only view -->
-    <div class="form-section">
-      <div style="background:#fef9c3;border:1.5px solid #fcd34d;border-radius:11px;padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:.75rem;margin-bottom:1.25rem">
-        <i class="fas fa-lock" style="color:#b45309;font-size:1.1rem;margin-top:.1rem"></i>
-        <div>
-          <div style="font-size:.85rem;font-weight:700;color:#b45309">Submission Locked</div>
-          <div style="font-size:.78rem;color:#92400e;margin-top:.15rem">Your submission has been graded and can no longer be edited.</div>
+        .form-group {
+            margin-bottom: 1rem
+        }
+
+        .form-label {
+            font-size: .8rem;
+            font-weight: 700;
+            color: #14172B;
+            margin-bottom: .4rem;
+            display: block
+        }
+
+        .form-label i {
+            color: #6A5AE0;
+            margin-right: .25rem
+        }
+
+        .form-control {
+            width: 100%;
+            padding: .65rem .85rem;
+            border: 1.5px solid #E6E9FF;
+            border-radius: 9px;
+            font-size: .85rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .2s;
+            background: #fff;
+            color: #14172B;
+            box-sizing: border-box
+        }
+
+        .form-control:focus {
+            border-color: #6A5AE0;
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, .12)
+        }
+
+        .file-note {
+            font-size: .74rem;
+            color: #9ca3af;
+            margin-top: .35rem
+        }
+
+        .current-file {
+            font-size: .78rem;
+            color: #5A5980;
+            margin-top: .45rem;
+            padding: .4rem .75rem;
+            background: #FAFAFF;
+            border: 1px solid #E6E9FF;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            text-decoration: none
+        }
+
+        .current-file:hover {
+            border-color: #7B61FF;
+            color: #6A5AE0
+        }
+
+        .form-actions {
+            display: flex;
+            gap: .6rem;
+            flex-wrap: wrap;
+            padding-top: .35rem
+        }
+
+        .locked-note {
+            background: #FEF3C7;
+            border: 1px solid #FCD34D;
+            border-radius: 10px;
+            padding: .85rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: .75rem;
+            margin-bottom: 1rem
+        }
+
+        .feedback-box {
+            background: #FAFAFF;
+            border: 1px solid #E6E9FF;
+            border-left: 4px solid #7B61FF;
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            font-size: .85rem;
+            color: #5A5980;
+            margin-top: .5rem
+        }
+
+        @media (max-width:768px) {
+            .content {
+                padding: .85rem
+            }
+
+            .form-actions {
+                flex-direction: column
+            }
+
+            .form-actions .btn-primary,
+            .form-actions .btn-secondary {
+                width: 100%;
+                justify-content: center
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Submit Activity</h1>
+                <p><?= htmlspecialchars($activity['title']) ?></p>
+            </div>
+            <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
-      </div>
-      <div class="form-group">
-        <div class="form-label"><i class="fas fa-pen" style="color:#1a5c2a"></i> Your Answer</div>
-        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:9px;padding:.75rem 1rem;font-size:.85rem;color:#374151;line-height:1.65;white-space:pre-wrap"><?= htmlspecialchars($submission['submission_text'] ?? '') ?></div>
-      </div>
-      <?php if (!empty($submission['submission_file'])): ?>
-      <div class="form-group">
-        <div class="form-label"><i class="fas fa-paperclip" style="color:#1a5c2a"></i> Attached File</div>
-        <div class="current-file">
-          <i class="fas fa-file" style="color:#6b7280"></i>
-          <?= htmlspecialchars(basename($submission['submission_file'])) ?>
+        <div class="content">
+
+            <div class="submit-banner">
+                <div>
+                    <h1><i class="fas fa-clipboard-list" style="margin-right:.4rem"></i><?= htmlspecialchars($activity['title']) ?></h1>
+                    <p><?= htmlspecialchars($course_name) ?></p>
+                </div>
+                <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Back to Activities
+                </a>
+            </div>
+
+            <?php if ($flash === 'success'): ?>
+                <div class="flash success"><i class="fas fa-check-circle"></i> Submission saved successfully!</div>
+            <?php elseif ($flash === 'locked'): ?>
+                <div class="flash error"><i class="fas fa-lock"></i> Your submission is already graded and cannot be updated.</div>
+            <?php elseif ($flash === 'error'): ?>
+                <div class="flash error"><i class="fas fa-exclamation-circle"></i> Something went wrong. Please try again.</div>
+            <?php endif; ?>
+
+            <?php if (!empty($activity['instructions'])): ?>
+                <div class="panel" style="margin-bottom:1.25rem">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-info-circle"></i> Instructions</h3>
+                    </div>
+                    <div class="panel-body" style="font-size:.88rem;color:#5A5980">
+                        <?= nl2br(htmlspecialchars($activity['instructions'])) ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($submission): ?>
+                <div class="panel" style="margin-bottom:1.25rem">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-file-alt"></i> Current Submission</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="meta-row">
+                            <span><strong>Submitted:</strong> <?= date('M j, Y g:i A', strtotime($submission['submission_date'])) ?></span>
+                            <?php if (!empty($submission['grade'])): ?>
+                                <span class="grade-badge"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($submission['grade']) ?>%</span>
+                            <?php else: ?>
+                                <span class="pending-badge"><i class="fas fa-clock"></i> Pending Grade</span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!empty($submission['feedback'])): ?>
+                            <div class="feedback-box">
+                                <strong style="color:#14172B">Teacher Feedback:</strong><br>
+                                <?= nl2br(htmlspecialchars($submission['feedback'])) ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-pen"></i> <?= $isGraded ? 'Your Answer' : ($submission ? 'Update Submission' : 'Your Answer') ?></h3>
+                </div>
+                <div class="panel-body">
+                    <?php if ($isGraded): ?>
+                        <div class="locked-note">
+                            <i class="fas fa-lock" style="color:#b45309;margin-top:.15rem"></i>
+                            <div>
+                                <div style="font-size:.85rem;font-weight:700;color:#b45309">Submission Locked</div>
+                                <div style="font-size:.78rem;color:#92400e;margin-top:.15rem">Your submission has been graded and can no longer be edited.</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label"><i class="fas fa-pen"></i> Your Answer</div>
+                            <div class="sub-text"><?= htmlspecialchars($submission['submission_text'] ?? '') ?></div>
+                        </div>
+                        <?php if (!empty($submission['submission_file'])): ?>
+                            <div class="form-group">
+                                <div class="form-label"><i class="fas fa-paperclip"></i> Attached File</div>
+                                <a href="<?= BASE_URL ?><?= htmlspecialchars($submission['submission_file']) ?>" target="_blank" class="current-file">
+                                    <i class="fas fa-file"></i>
+                                    <?= htmlspecialchars(basename($submission['submission_file'])) ?>
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                        <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back to Activities
+                        </a>
+                    <?php else: ?>
+                        <form action="<?= BASE_URL ?>handlers/handle_activity_submission.php" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="activity_id" value="<?= htmlspecialchars($activity_id) ?>">
+
+                            <div class="form-group">
+                                <label class="form-label" for="submission_text">
+                                    <i class="fas fa-pen"></i> Your Answer <?= $submission ? '(Update)' : '' ?>
+                                </label>
+                                <textarea id="submission_text" name="submission_text" class="form-control" rows="6" required
+                                    placeholder="Write your answer here..."><?= htmlspecialchars($submission['submission_text'] ?? '') ?></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="submission_file">
+                                    <i class="fas fa-paperclip"></i> Attach File <span style="font-weight:400;color:#9ca3af">(optional)</span>
+                                </label>
+                                <input type="file" id="submission_file" name="submission_file" class="form-control">
+                                <?php if (!empty($submission['submission_file'])): ?>
+                                    <a href="<?= BASE_URL ?><?= htmlspecialchars($submission['submission_file']) ?>" target="_blank" class="current-file">
+                                        <i class="fas fa-file"></i>
+                                        Current: <?= htmlspecialchars(basename($submission['submission_file'])) ?>
+                                    </a>
+                                <?php endif; ?>
+                                <div class="file-note"><i class="fas fa-info-circle"></i> Uploading a new file will replace the existing one.</div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary btn-sm">
+                                    <i class="fas fa-<?= $submission ? 'sync' : 'paper-plane' ?>"></i>
+                                    <?= $submission ? 'Update Submission' : 'Submit Activity' ?>
+                                </button>
+                                <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary btn-sm">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+
         </div>
-      </div>
-      <?php endif; ?>
-      <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
-        <i class="fas fa-arrow-left"></i> Back to Activities
-      </a>
     </div>
+</body>
 
-    <?php else: ?>
-    <!-- ACTIVE: editable form -->
-    <form action="<?= BASE_URL ?>handlers/handle_activity_submission.php" method="POST" enctype="multipart/form-data">
-      <input type="hidden" name="activity_id" value="<?= htmlspecialchars($activity_id) ?>">
-
-      <div class="form-section">
-        <div class="form-group">
-          <label class="form-label" for="submission_text">
-            <i class="fas fa-pen" style="color:#1a5c2a"></i> Your Answer <?= $submission ? '(Update)' : '' ?>
-          </label>
-          <textarea id="submission_text" name="submission_text" class="form-control" rows="6" required
-            placeholder="Write your answer here..."><?= htmlspecialchars($submission['submission_text'] ?? '') ?></textarea>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="submission_file">
-            <i class="fas fa-paperclip" style="color:#1a5c2a"></i> Attach File <span style="font-weight:400;color:#9ca3af">(optional)</span>
-          </label>
-          <input type="file" id="submission_file" name="submission_file" class="form-control">
-          <?php if (!empty($submission['submission_file'])): ?>
-          <div class="current-file">
-            <i class="fas fa-file" style="color:#6b7280"></i>
-            Current: <?= htmlspecialchars(basename($submission['submission_file'])) ?>
-          </div>
-          <?php endif; ?>
-          <div class="file-note"><i class="fas fa-info-circle"></i> Uploading a new file will replace the existing one.</div>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn-primary-g">
-            <i class="fas fa-<?= $submission ? 'sync' : 'paper-plane' ?>"></i>
-            <?= $submission ? 'Update Submission' : 'Submit Activity' ?>
-          </button>
-          <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="btn-secondary-g">
-            <i class="fas fa-times"></i> Cancel
-          </a>
-        </div>
-      </div>
-    </form>
-    <?php endif; ?>
-
-  </div>
-</div>
-
-</body></html>
+</html>

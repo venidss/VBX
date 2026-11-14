@@ -263,7 +263,7 @@ if (!$course_id) {
     <div class="main">
         <div class="topbar">
             <div class="topbar-left">
-                <h1>Chapters & Lessons (Teacher Mode)</h1>
+                <h1>Chapters & Lessons</h1>
                 <p>
                     <?= htmlspecialchars($course_name) ?>
                 </p>
@@ -274,13 +274,13 @@ if (!$course_id) {
 
             <div class="ch-banner">
                 <div>
-                    <h1><i class="fas fa-book-open" style="margin-right:.4rem"></i>Course Chapters (Teacher Access)</h1>
+                    <h1><i class="fas fa-book-open" style="margin-right:.4rem"></i>Course Chapters</h1>
                     <p>
                         <?= htmlspecialchars($course_name) ?> &bull; All sections unlocked with quiz answers revealed
                         for reference
                     </p>
                 </div>
-                <div class="teacher-badge"><i class="fas fa-unlock-alt"></i> Teacher View (All Unlocked)</div>
+                <div class="teacher-badge"><i class="fas fa-unlock-alt"></i> Teacher View</div>
             </div>
 
             <!-- Chapter 1 -->

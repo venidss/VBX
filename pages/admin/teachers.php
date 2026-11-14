@@ -80,8 +80,10 @@ $rows = $rowsStmt->get_result();
           <h1>Registered Teachers</h1>
           <p>Manage all teacher accounts in the system.</p>
         </div>
-        <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="btn-green"><i class="fas fa-user-plus"></i> Add
-          Teacher</a>
+        <div style="display:flex;gap:.6rem">
+          <a href="<?= BASE_URL ?>pages/admin/export_teachers_pdf.php?q=<?= urlencode($search) ?>" target="_blank" class="btn-green" style="background:#6A5AE0"><i class="fas fa-file-pdf"></i> Export PDF</a>
+          <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="btn-green"><i class="fas fa-user-plus"></i> Add Teacher</a>
+        </div>
       </div>
       <div class="panel">
         <div class="panel-header">
@@ -105,8 +107,16 @@ $rows = $rowsStmt->get_result();
                   $init = strtoupper(substr($r['fullname'], 0, 1) . (strpos($r['fullname'], ' ') !== false ? substr($r['fullname'], strpos($r['fullname'], ' ') + 1, 1) : ''));
                   $color = $colors[$ci++ % count($colors)]; ?>
                   <tr>
-                    <td style="display:flex;align-items:center"><span class="av-init"
-                        style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($r['fullname']) ?></td>
+                    <td style="display:flex;align-items:center">
+                      <?php if (!empty($r['profile_pic']) && file_exists(__DIR__ . '/../../' . $r['profile_pic'])): ?>
+                        <img src="<?= BASE_URL . htmlspecialchars($r['profile_pic']) ?>?v=<?= filemtime(__DIR__ . '/../../' . $r['profile_pic']) ?>"
+                             alt="<?= htmlspecialchars($r['fullname']) ?>"
+                             style="width:30px;height:30px;border-radius:50%;object-fit:cover;margin-right:.5rem;flex-shrink:0;border:1.5px solid #e5e7eb;">
+                      <?php else: ?>
+                        <span class="av-init" style="background:<?= $color ?>"><?= $init ?></span>
+                      <?php endif; ?>
+                      <?= htmlspecialchars($r['fullname']) ?>
+                    </td>
                     <td><?= htmlspecialchars($r['username']) ?></td>
                     <td style="display:flex;gap:.5rem">
                       <button onclick="openEditModal(<?= $r['id'] ?>)" class="edit-btn" title="Edit"><i

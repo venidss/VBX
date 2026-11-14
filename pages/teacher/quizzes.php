@@ -193,6 +193,30 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             accent-color: #6A5AE0;
             flex-shrink: 0
         }
+
+        .tf-options {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap
+        }
+
+        .tf-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            background: #fff;
+            border: 1.5px solid #E6E9FF;
+            border-radius: 9px;
+            padding: .55rem 1rem;
+            font-size: .85rem;
+            font-weight: 600;
+            color: #14172B;
+            cursor: pointer
+        }
+
+        .tf-options input {
+            accent-color: #6A5AE0
+        }
     </style>
 </head>
 
@@ -313,6 +337,7 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <label class="form-label">Question Type</label>
             <select name="questions[${questionCount}][type]" class="form-control" onchange="toggleChoices(${questionCount})" required>
                 <option value="multiple">Multiple Choice</option>
+                <option value="true_false">True or False</option>
                 <option value="identification">Identification</option>
             </select>
         </div>
@@ -324,6 +349,13 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             <label class="form-label">Choices (check the correct answer)</label>
             ${[1, 2, 3, 4].map(n => `<div class="choice-input"><input type="checkbox" name="questions[${questionCount}][correct][]" value="${n}"><input type="text" name="questions[${questionCount}][choices][]" class="form-control" placeholder="Choice ${n}" required></div>`).join('')}
         </div>
+        <div id="tf-container-${questionCount}" style="display:none">
+            <label class="form-label">Correct Answer *</label>
+            <div class="tf-options">
+                <label><input type="radio" name="questions[${questionCount}][tf_answer]" value="true"> True</label>
+                <label><input type="radio" name="questions[${questionCount}][tf_answer]" value="false"> False</label>
+            </div>
+        </div>
         <div id="answer-container-${questionCount}" style="display:none">
             <label class="form-label">Correct Answer *</label>
             <input type="text" name="questions[${questionCount}][answer]" class="form-control" placeholder="Enter the correct answer">
@@ -334,24 +366,28 @@ $quizzes = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
             const sel = document.querySelector(`select[name="questions[${num}][type]"]`);
             const cc = document.getElementById('choices-container-' + num);
             const ac = document.getElementById('answer-container-' + num);
+            const tf = document.getElementById('tf-container-' + num);
             const choiceInputs = cc.querySelectorAll('input[type="text"]');
             const answerInput = ac.querySelector('input[type="text"]');
+            const tfInputs = tf.querySelectorAll('input[type="radio"]');
+            const type = sel.value;
 
-            if (sel.value === 'identification') {
-                cc.style.display = 'none';
-                ac.style.display = 'block';
-                // Remove required from hidden choice fields so browser won't block submission
-                choiceInputs.forEach(inp => inp.removeAttribute('required'));
-                // Require the answer field
-                if (answerInput) answerInput.setAttribute('required', 'required');
-            } else {
-                cc.style.display = 'block';
-                ac.style.display = 'none';
-                // Restore required on choice fields
-                choiceInputs.forEach(inp => inp.setAttribute('required', 'required'));
-                // Remove required from hidden answer field
-                if (answerInput) answerInput.removeAttribute('required');
+            cc.style.display = type === 'multiple' ? 'block' : 'none';
+            ac.style.display = type === 'identification' ? 'block' : 'none';
+            tf.style.display = type === 'true_false' ? 'block' : 'none';
+
+            choiceInputs.forEach(inp => {
+                if (type === 'multiple') inp.setAttribute('required', 'required');
+                else inp.removeAttribute('required');
+            });
+            if (answerInput) {
+                if (type === 'identification') answerInput.setAttribute('required', 'required');
+                else answerInput.removeAttribute('required');
             }
+            tfInputs.forEach(inp => {
+                if (type === 'true_false') inp.setAttribute('required', 'required');
+                else inp.removeAttribute('required');
+            });
         }
         window.addEventListener('DOMContentLoaded', addQuestion);
     </script>

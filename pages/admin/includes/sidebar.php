@@ -8,7 +8,7 @@ if (!defined('BASE_URL')) {
 <!-- Modern Mobile Top Header -->
 <div class="mobile-topbar-header">
     <div class="mobile-brand-group">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo"
+        <img src="<?= BASE_URL ?>assets/images/logo.png" alt="VB Explorer Logo"
             style="width:34px;height:34px;border-radius:8px;">
         <span>VB Explorer</span>
     </div>
@@ -19,7 +19,7 @@ if (!defined('BASE_URL')) {
 
 <aside class="sidebar">
     <div class="sb-brand">
-        <img src="<?= BASE_URL ?>assets/logo.svg" alt="VB Explorer Logo" class="sb-vb"
+        <img src="<?= BASE_URL ?>assets/images/logo.png" alt="VB Explorer Logo" class="sb-vb"
             style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>

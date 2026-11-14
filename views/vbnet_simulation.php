@@ -3631,7 +3631,7 @@ function safe_eval($code)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VB.NET Interactive Simulator - VB EXPLORER</title>
-    <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>assets/logo.svg">
+    <link rel="icon" type="image/png" href="<?= BASE_URL ?>assets/images/logo.png">
     <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/visual-studio.min.css" rel="stylesheet">

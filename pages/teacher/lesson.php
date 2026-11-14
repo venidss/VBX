@@ -576,7 +576,28 @@ foreach ($all_sections as $s) {
                                         <?= htmlspecialchars($q['question_text']) ?>
                                     </div>
 
-                                    <?php if ($q['question_type'] === 'identification'): ?>
+                                    <?php if ($q['question_type'] === 'true_false'): ?>
+                                        <?php
+                                        $tf_answer = strtolower(trim($q['correct_answer'] ?? ''));
+                                        $tf_is_true = ($tf_answer === 'true' || $tf_answer === '1');
+                                        ?>
+                                        <div class="choice-label <?= $tf_is_true ? 'correct-key' : '' ?>">
+                                            <span class="badge <?= $tf_is_true ? 'bg-success' : 'bg-secondary' ?>"
+                                                style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center">T</span>
+                                            <span style="<?= $tf_is_true ? 'font-weight:700;color:#166534' : '' ?>">True</span>
+                                            <?php if ($tf_is_true): ?>
+                                                <span class="key-tag"><i class="fas fa-check"></i> CORRECT ANSWER</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="choice-label <?= !$tf_is_true ? 'correct-key' : '' ?>">
+                                            <span class="badge <?= !$tf_is_true ? 'bg-success' : 'bg-secondary' ?>"
+                                                style="width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center">F</span>
+                                            <span style="<?= !$tf_is_true ? 'font-weight:700;color:#166534' : '' ?>">False</span>
+                                            <?php if (!$tf_is_true): ?>
+                                                <span class="key-tag"><i class="fas fa-check"></i> CORRECT ANSWER</span>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php elseif ($q['question_type'] === 'identification'): ?>
                                         <?php $id_answer = strtoupper($q['correct_answer'] ?? ''); ?>
                                         <div style="margin-bottom:8px">
                                             <label

@@ -376,20 +376,26 @@ $initials = strtoupper(substr($admin_name, 0, 1));
                         <form method="POST">
                             <div class="form-field">
                                 <label>Current Password *</label>
-                                <input type="password" name="current_password" class="form-control" required
-                                    placeholder="Enter current password">
+                                <div style="position:relative">
+                                    <input type="password" name="current_password" id="adm_pw1" class="form-control" required placeholder="Enter current password" style="padding-right:2.5rem">
+                                    <button type="button" onclick="togglePw('adm_pw1',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
 
                             <div class="form-field">
                                 <label>New Password *</label>
-                                <input type="password" name="new_password" class="form-control" required minlength="6"
-                                    placeholder="At least 6 characters">
+                                <div style="position:relative">
+                                    <input type="password" name="new_password" id="adm_pw2" class="form-control" required minlength="6" placeholder="At least 6 characters" style="padding-right:2.5rem">
+                                    <button type="button" onclick="togglePw('adm_pw2',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
 
                             <div class="form-field">
                                 <label>Confirm New Password *</label>
-                                <input type="password" name="confirm_password" class="form-control" required
-                                    minlength="6" placeholder="Re-type new password">
+                                <div style="position:relative">
+                                    <input type="password" name="confirm_password" id="adm_pw3" class="form-control" required minlength="6" placeholder="Re-type new password" style="padding-right:2.5rem">
+                                    <button type="button" onclick="togglePw('adm_pw3',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
+                                </div>
                             </div>
 
                             <div class="form-field" style="margin-top:1.25rem">
@@ -404,6 +410,21 @@ $initials = strtoupper(substr($admin_name, 0, 1));
 
         </div>
     </div>
+<script>
+    function togglePw(id, btn) {
+        const input = document.getElementById(id);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+            btn.style.color = '#6A5AE0';
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+            btn.style.color = '#9CA3AF';
+        }
+    }
+</script>
 </body>
 
 </html>

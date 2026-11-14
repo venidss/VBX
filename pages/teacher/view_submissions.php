@@ -198,6 +198,12 @@ $submissions = $submissions_stmt->get_result();
                         class="fas fa-arrow-left"></i> Back to Activities</a>
             </div>
 
+            <?php if (!empty($_GET['msg'])): ?>
+                <div style="background:#DCFCE7;color:#16a34a;border:1px solid #bbf7d0;border-radius:10px;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:.85rem;font-weight:600">
+                    <i class="fas fa-check-circle"></i> <?= htmlspecialchars($_GET['msg']) ?>
+                </div>
+            <?php endif; ?>
+
             <!-- Instructions card -->
             <div class="panel" style="margin-bottom:1.25rem">
                 <div class="panel-header">
@@ -257,6 +263,10 @@ $submissions = $submissions_stmt->get_result();
                                         <a href="<?= BASE_URL ?>pages/teacher/grade_activity.php?submission_id=<?= $sub['id'] ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
                                             class="btn-primary btn-sm"><i class="fas fa-edit"></i>
                                             <?= $sub['grade'] !== null ? 'Update Grade' : 'Grade' ?></a>
+                                        <a href="<?= BASE_URL ?>handlers/delete_submission.php?submission_id=<?= $sub['id'] ?>&return_url=<?= urlencode(BASE_URL . 'pages/teacher/view_submissions.php?activity_id=' . $activity_id . '&course_id=' . $course_id) ?>"
+                                            class="btn-danger btn-sm"
+                                            onclick="return confirm('Delete this submission? Use this if the student uploaded the wrong file or made a mistake. The student will be able to resubmit.')"><i
+                                                class="fas fa-trash"></i> Delete</a>
                                     </div>
                                 </div>
                             </div>

@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Check if new file is uploaded
     if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] == 0) {
-        $uploadDir = 'uploads/lectures/';
+        $uploadDir = __DIR__ . '/../uploads/lectures/';
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0777, true);
         }
@@ -60,10 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
             // Delete old file if exists
-            if (!empty($old_file) && file_exists($old_file)) {
-                unlink($old_file);
+            if (!empty($old_file)) {
+                $old_abs = __DIR__ . '/../' . $old_file;
+                if (file_exists($old_abs)) unlink($old_abs);
             }
-            $content = $targetFile;
+            $content = 'uploads/lectures/' . basename($targetFile);
         } else {
             $message = "Failed to upload new file.";
         }
@@ -72,8 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $text_content = trim($_POST['lecture_content'] ?? '');
         if (!empty($text_content)) {
             // Delete old file if exists and switching to text content
-            if (!empty($old_file) && file_exists($old_file)) {
-                unlink($old_file);
+            if (!empty($old_file)) {
+                $old_abs = __DIR__ . '/../' . $old_file;
+                if (file_exists($old_abs)) unlink($old_abs);
             }
             $content = $text_content;
         }
@@ -98,155 +100,124 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $is_file = false;
 $file_name = '';
 if (!empty($lecture['content'])) {
-    if (strpos($lecture['content'], 'uploads/') === 0 && file_exists($lecture['content'])) {
+    if (strpos($lecture['content'], 'uploads/') === 0) {
         $is_file = true;
         $file_name = basename($lecture['content']);
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Lecture - <?= htmlspecialchars($lecture['course_name']) ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Edit Lecture – <?= htmlspecialchars($lecture['course_name']) ?></title>
+    <?php include __DIR__ . '/../pages/teacher/includes/sidebar.php'; ?>
     <style>
-        body {
-            background-color: #f8f9fa;
-            padding-top: 60px;
-        }
+        .topbar-left h1 { font-size: 1.15rem; font-weight: 700; color: #14172B; margin: 0; }
+        .topbar-left p  { font-size: 0.8rem; color: #6B7280; margin: 0.15rem 0 0; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; }
 
-        .navbar {
-            background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-            border-bottom: 3px solid #1a73e8;
-        }
+        .edit-wrap { max-width: 720px; }
 
-        .navbar .navbar-brand {
-            color: #1a73e8 !important;
-            font-weight: 600;
+        .current-file-box {
+            display: flex; align-items: center; gap: 0.85rem;
+            background: #F3F0FF; border: 1.5px solid #DDD6FE;
+            border-radius: 10px; padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
         }
+        .current-file-box i { color: #6A5AE0; font-size: 1.1rem; }
+        .current-file-box span { font-size: 0.85rem; font-weight: 600; color: #14172B; flex: 1; word-break: break-all; }
 
-        .navbar .btn {
-            border: 1px solid #1a73e8;
-            color: #1a73e8;
-            background: #ffffff;
-        }
+        .hint { font-size: 0.75rem; color: #9CA3AF; margin-top: 0.3rem; }
 
-        .navbar .btn:hover {
-            background: #1a73e8;
-            color: #ffffff;
-        }
-
-        .edit-card {
-            background: white;
-            border-radius: 8px;
-            padding: 2rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
-        }
-
-        .current-file {
-            background: #e7f3ff;
-            padding: 1rem;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-        }
+        .btn-row { display: flex; gap: 0.65rem; margin-top: 1.25rem; flex-wrap: wrap; }
     </style>
 </head>
-
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand" href="<?= BASE_URL ?>pages/teacher/dashboard.php">
-                <i class="fas fa-chalkboard-teacher"></i> Teacher Portal
-            </a>
-            <div class="ms-auto">
-                <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="btn btn-light me-2">
-                    <i class="fas fa-arrow-left"></i> Back to Course
-                </a>
-                <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn btn-light">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
-            </div>
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <h1><i class="fas fa-edit" style="color:#6A5AE0"></i> Edit Lecture</h1>
+            <p><?= htmlspecialchars($lecture['course_name']) ?></p>
         </div>
-    </nav>
-
-    <div class="container py-4">
-        <div class="edit-card">
-            <h2 class="mb-4"><i class="fas fa-edit"></i> Edit Lecture</h2>
-            <p class="text-muted">Course: <?= htmlspecialchars($lecture['course_name']) ?></p>
-
-            <?php if ($message): ?>
-                <div class="alert alert-warning">
-                    <?= htmlspecialchars($message) ?>
-                </div>
-            <?php endif; ?>
-
-            <form method="post" enctype="multipart/form-data">
-                <div class="mb-3">
-                    <label class="form-label">Lecture Title</label>
-                    <input type="text" name="lecture_title" class="form-control"
-                        value="<?= htmlspecialchars($lecture['title']) ?>" required>
-                </div>
-
-                <?php if ($is_file): ?>
-                    <div class="current-file">
-                        <label class="form-label fw-bold">Current File:</label>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fas fa-file text-primary"></i>
-                            <span><?= htmlspecialchars($file_name) ?></span>
-                            <a href="<?= htmlspecialchars($lecture['content']) ?>" target="_blank"
-                                class="btn btn-sm btn-outline-primary ms-auto">
-                                <i class="fas fa-eye"></i> View
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Upload New File (leave empty to keep current file)</label>
-                        <input type="file" name="lecture_file" class="form-control"
-                            accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
-                        <small class="text-muted">Uploading a new file will replace the current one.</small>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Or Replace with Text Content</label>
-                        <textarea name="lecture_content" class="form-control" rows="6"
-                            placeholder="Enter text content to replace the file..."></textarea>
-                        <small class="text-muted">Adding text content will delete the current file.</small>
-                    </div>
-                <?php else: ?>
-                    <div class="mb-3">
-                        <label class="form-label">Lecture Content</label>
-                        <textarea name="lecture_content" class="form-control"
-                            rows="8"><?= htmlspecialchars($lecture['content']) ?></textarea>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Or Upload a File</label>
-                        <input type="file" name="lecture_file" class="form-control"
-                            accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
-                        <small class="text-muted">Uploading a file will replace the text content.</small>
-                    </div>
-                <?php endif; ?>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Update Lecture
-                    </button>
-                    <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> Cancel
-                    </a>
-                </div>
-            </form>
-        </div>
+        <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="btn-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Back to Course
+        </a>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+    <div class="content">
+        <?php if ($message): ?>
+            <div class="flash error"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($message) ?></div>
+        <?php endif; ?>
 
+        <div class="panel edit-wrap">
+            <div class="panel-header">
+                <h3><i class="fas fa-file-alt"></i> Lecture Details</h3>
+            </div>
+            <div class="panel-body">
+                <form method="POST" enctype="multipart/form-data">
+
+                    <div class="form-group">
+                        <label class="form-label">Lecture Title *</label>
+                        <input type="text" name="lecture_title" class="form-control"
+                            value="<?= htmlspecialchars($lecture['title']) ?>" required placeholder="Enter lecture title">
+                    </div>
+
+                    <?php if ($is_file): ?>
+                        <div class="form-group">
+                            <label class="form-label">Current File</label>
+                            <div class="current-file-box">
+                                <i class="fas fa-file-alt"></i>
+                                <span><?= htmlspecialchars($file_name) ?></span>
+                                <a href="<?= BASE_URL . htmlspecialchars($lecture['content']) ?>" target="_blank" class="btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Replace File</label>
+                            <input type="file" name="lecture_file" class="form-control"
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
+                            <p class="hint">Leave empty to keep the current file. Uploading a new file replaces it.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Or Replace with Text Content</label>
+                            <textarea name="lecture_content" class="form-control" rows="6"
+                                placeholder="Type text content here to replace the file..."></textarea>
+                            <p class="hint">Saving with text content will delete the current file.</p>
+                        </div>
+
+                    <?php else: ?>
+                        <div class="form-group">
+                            <label class="form-label">Text Content</label>
+                            <textarea name="lecture_content" class="form-control" rows="8"
+                                placeholder="Enter lecture content..."><?= htmlspecialchars($lecture['content']) ?></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Or Upload a File</label>
+                            <input type="file" name="lecture_file" class="form-control"
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
+                            <p class="hint">Uploading a file will replace the text content above.</p>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="btn-row">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Update Lecture
+                        </button>
+                        <a href="<?= BASE_URL ?>pages/teacher/course.php?id=<?= $course_id ?>" class="btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
 </html>

@@ -103,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Email Verification - VB Explorer</title>
-    <link rel="icon" type="image/svg+xml" href="../../assets/logo.svg">
+    <link rel="icon" type="image/png" href="../../assets/images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -306,7 +306,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
 
 <body>
 
-    <img src="../../assets/logo.svg" alt="VB Explorer Logo" class="vb-badge"
+    <img src="../../assets/images/logo.png" alt="VB Explorer Logo" class="vb-badge"
         style="object-fit: contain; background: transparent; box-shadow: none; border-radius: 16px;">
 
     <div class="auth-card">
