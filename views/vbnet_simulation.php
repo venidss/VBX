@@ -4487,102 +4487,182 @@ function safe_eval($code)
             color: var(--error);
         }
 
-        /* ── Problems Dropdown Selector Styles ── */
-        .problems-dropdown-wrapper {
+        /* ── Problems Rectangle Cards Bar Styles ── */
+        .problems-cards-wrapper {
             position: relative;
             width: 100%;
             flex-shrink: 0;
-            padding: 8px 12px;
-            background: rgba(15, 23, 42, 0.6);
+            padding: 10px 14px;
+            background: rgba(15, 23, 42, 0.75);
             border-bottom: 1px solid var(--border-color);
             z-index: 100;
         }
 
-        .problems-dropdown-btn {
-            width: 100%;
+        .problems-cards-container {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(106, 90, 224, 0.5) rgba(15, 23, 42, 0.4);
+            align-items: stretch;
+        }
+
+        .problems-cards-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .problems-cards-container::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 4px;
+        }
+
+        .problems-cards-container::-webkit-scrollbar-thumb {
+            background: rgba(106, 90, 224, 0.5);
+            border-radius: 4px;
+        }
+
+        .problems-cards-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(106, 90, 224, 0.8);
+        }
+
+        .problem-card {
+            flex: 1 1 0;
+            min-width: 170px;
+            max-width: 260px;
             background: #1e1b4b;
-            border: 1.5px solid #6A5AE0;
-            color: #ffffff;
-            padding: 0.75rem 1rem;
+            border: 1.5px solid rgba(106, 90, 224, 0.35);
             border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            padding: 9px 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            user-select: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-2px);
+            border-color: #818cf8;
+            background: #272268;
+            box-shadow: 0 6px 16px rgba(106, 90, 224, 0.3);
+        }
+
+        .problem-card.active {
+            background: linear-gradient(135deg, rgba(106, 90, 224, 0.42), rgba(79, 140, 255, 0.25));
+            border-color: #6A5AE0;
+            border-width: 2px;
+            box-shadow: 0 0 0 1px #6A5AE0, 0 8px 20px rgba(106, 90, 224, 0.4);
+        }
+
+        .problem-card.completed {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        .problem-card.completed:hover {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.16);
+            box-shadow: 0 6px 16px rgba(34, 197, 94, 0.25);
+        }
+
+        .problem-card.completed.active {
+            border-color: #22c55e;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.12));
+            box-shadow: 0 0 0 1px #22c55e, 0 8px 20px rgba(34, 197, 94, 0.35);
+        }
+
+        .problem-card.locked-card {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(30, 41, 59, 0.45) !important;
+            border: 1.5px dashed rgba(148, 163, 184, 0.25) !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .problem-card-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 14px rgba(106, 90, 224, 0.25);
+            gap: 8px;
+            font-size: 0.75rem;
         }
 
-        .problems-dropdown-btn:hover,
-        .problems-dropdown-btn.open {
-            background: #2e2a72;
-            border-color: #818cf8;
-            box-shadow: 0 6px 18px rgba(106, 90, 224, 0.35);
-        }
-
-        .problems-dropdown-btn .dropdown-arrow {
-            transition: transform 0.25s ease;
-            font-size: 0.85rem;
-            color: #a5b4fc;
-        }
-
-        .problems-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 4px);
-            left: 12px;
-            right: 12px;
-            background: #1e1b4e;
-            border: 1.5px solid #6A5AE0;
-            border-radius: 12px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-            max-height: 280px;
-            overflow-y: auto;
-            display: none;
-            flex-direction: column;
-            z-index: 1100;
-            padding: 6px;
-        }
-
-        .problems-dropdown-menu.show {
-            display: flex;
-        }
-
-        .problem-dropdown-item {
-            padding: 0.7rem 0.9rem;
-            border-radius: 8px;
-            color: #cbd5e1;
-            font-size: 0.85rem;
-            font-weight: 500;
+        .problem-card-num {
             display: flex;
             align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            margin-bottom: 3px;
-        }
-
-        .problem-dropdown-item:hover {
-            background: rgba(106, 90, 224, 0.25);
-            color: #ffffff;
-        }
-
-        .problem-dropdown-item.active {
-            background: linear-gradient(135deg, rgba(106, 90, 224, 0.4), rgba(79, 140, 255, 0.3));
-            border: 1px solid #6A5AE0;
-            color: #ffffff;
+            gap: 6px;
             font-weight: 700;
+            color: #a5b4fc;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
         }
 
-        .problem-dropdown-item.completed-problem {
-            color: #f8fafc;
+        .problem-card.completed .problem-card-num {
+            color: #4ade80;
         }
 
-        .problem-dropdown-item.locked-item {
-            opacity: 0.5;
-            cursor: not-allowed;
-            background: transparent !important;
+        .problem-card.locked-card .problem-card-num {
+            color: #64748b;
+        }
+
+        .problem-card-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .problem-card-badge.badge-done {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.35);
+        }
+
+        .problem-card-badge.badge-active {
+            background: rgba(106, 90, 224, 0.35);
+            color: #c7d2fe;
+            border: 1px solid rgba(106, 90, 224, 0.55);
+        }
+
+        .problem-card-badge.badge-ready {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .problem-card-badge.badge-locked {
+            background: rgba(100, 116, 139, 0.2);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .problem-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+
+        .problem-card.completed .problem-card-title {
+            color: #ffffff;
+        }
+
+        .problem-card.locked-card .problem-card-title {
+            color: #64748b;
         }
 
         @media (max-width: 1200px) {
@@ -4697,6 +4777,20 @@ function safe_eval($code)
                 gap: 8px !important;
                 padding: 8px 12px !important;
                 -webkit-overflow-scrolling: touch;
+            }
+
+            .problems-cards-wrapper {
+                padding: 8px 10px !important;
+            }
+
+            .problems-cards-container {
+                gap: 8px !important;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .problem-card {
+                flex: 0 0 auto !important;
+                min-width: 155px !important;
             }
 
             .problem-btn,
@@ -4966,50 +5060,104 @@ function safe_eval($code)
             color: #64748b !important;
         }
 
-        body.sim-light-mode .problems-dropdown-wrapper {
+        body.sim-light-mode .problems-cards-wrapper {
             background: #eef2ff;
             border-bottom-color: #dbe2ef;
         }
 
-        body.sim-light-mode .problems-dropdown-btn {
+        body.sim-light-mode .problems-cards-container::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+
+        body.sim-light-mode .problems-cards-container::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+        }
+
+        body.sim-light-mode .problem-card {
             background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(106, 90, 224, 0.08);
+        }
+
+        body.sim-light-mode .problem-card:hover {
+            background: #f8fafc;
             border-color: #6A5AE0;
-            color: #1e293b;
-            box-shadow: 0 2px 8px rgba(106, 90, 224, 0.1);
+            box-shadow: 0 4px 14px rgba(106, 90, 224, 0.15);
         }
 
-        body.sim-light-mode .problems-dropdown-btn:hover,
-        body.sim-light-mode .problems-dropdown-btn.open {
-            background: #f5f3ff;
-            border-color: #4f46e5;
-        }
-
-        body.sim-light-mode .problems-dropdown-btn .dropdown-arrow {
-            color: #6A5AE0;
-        }
-
-        body.sim-light-mode .problems-dropdown-menu {
-            background: #ffffff;
+        body.sim-light-mode .problem-card.active {
+            background: linear-gradient(135deg, rgba(106, 90, 224, 0.12), rgba(79, 140, 255, 0.08));
             border-color: #6A5AE0;
-            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 0 0 1px #6A5AE0, 0 6px 16px rgba(106, 90, 224, 0.18);
         }
 
-        body.sim-light-mode .problem-dropdown-item {
-            color: #334155;
+        body.sim-light-mode .problem-card.completed {
+            background: rgba(34, 197, 94, 0.06);
+            border-color: rgba(34, 197, 94, 0.45);
         }
 
-        body.sim-light-mode .problem-dropdown-item:hover {
-            background: rgba(106, 90, 224, 0.1);
-            color: #1e293b;
+        body.sim-light-mode .problem-card.completed.active {
+            border-color: #16a34a;
+            background: rgba(34, 197, 94, 0.14);
         }
 
-        body.sim-light-mode .problem-dropdown-item.active {
-            background: linear-gradient(135deg, rgba(106, 90, 224, 0.16), rgba(79, 140, 255, 0.12));
+        body.sim-light-mode .problem-card.locked-card {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        body.sim-light-mode .problem-card-num {
+            color: #4338ca !important;
+        }
+
+        body.sim-light-mode .problem-card.completed .problem-card-num {
+            color: #047857 !important;
+        }
+
+        body.sim-light-mode .problem-card.locked-card .problem-card-num {
+            color: #64748b !important;
+        }
+
+        body.sim-light-mode .problem-card-title,
+        body.sim-light-mode .problem-card .problem-card-title,
+        body.sim-light-mode .problem-card.completed .problem-card-title,
+        body.sim-light-mode .problem-card.active .problem-card-title,
+        body.sim-light-mode .problem-card.completed.active .problem-card-title {
+            color: #0f172a !important;
+            font-weight: 700;
+        }
+
+        body.sim-light-mode .problem-card.locked-card .problem-card-title {
+            color: #64748b !important;
+            font-weight: 600;
+        }
+
+        body.sim-light-mode .problem-card-badge.badge-done {
+            background: rgba(16, 185, 129, 0.15);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.4);
+            font-weight: 700;
+        }
+
+        body.sim-light-mode .problem-card-badge.badge-active {
+            background: rgba(99, 102, 241, 0.15);
             color: #4338ca;
+            border-color: rgba(99, 102, 241, 0.4);
+            font-weight: 700;
         }
 
-        body.sim-light-mode .problem-dropdown-item.completed-problem {
-            color: #1e293b;
+        body.sim-light-mode .problem-card-badge.badge-ready {
+            background: #f1f5f9;
+            color: #475569;
+            border-color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        body.sim-light-mode .problem-card-badge.badge-locked {
+            background: #f1f5f9;
+            color: #64748b;
+            border-color: #cbd5e1;
+            font-weight: 600;
         }
 
         body.sim-light-mode .problem-brief-card {
@@ -5169,17 +5317,9 @@ function safe_eval($code)
 
                     <!-- Problems and Editor -->
                     <div class="problems-container">
-                        <!-- Problems Dropdown Selector -->
-                        <div class="problems-dropdown-wrapper" id="problemsDropdownWrapper" style="display:none;">
-                            <button type="button" class="problems-dropdown-btn" id="problemsDropdownBtn"
-                                onclick="toggleProblemDropdown()">
-                                <span id="selectedProblemLabel"
-                                    style="display:flex; align-items:center; gap:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                    <i class="fas fa-tasks"></i> Select Problem
-                                </span>
-                                <i class="fas fa-chevron-down dropdown-arrow" id="dropdownArrow"></i>
-                            </button>
-                            <div class="problems-dropdown-menu" id="problemsDropdownMenu"></div>
+                        <!-- Problems Rectangle Cards Bar -->
+                        <div class="problems-cards-wrapper" id="problemsCardsWrapper" style="display:none;">
+                            <div class="problems-cards-container" id="problemsCardsContainer"></div>
                         </div>
 
                         <!-- Editor Panel -->
@@ -5211,7 +5351,7 @@ function safe_eval($code)
 
                                 <div class="problem-brief-card" style="width:100%;">
                                     <i class="fas fa-laptop-code"
-                                        style="font-size: 3rem; color: #1a5c2a; margin-bottom: 15px;"></i>
+                                        style="font-size: 3rem; color: #6A5AE0; margin-bottom: 15px;"></i>
                                     <h2 class="problem-brief-title" id="briefTitle">Problem Title</h2>
                                     <p class="problem-brief-desc" id="briefDesc">Problem Description</p>
                                     <div class="problem-brief-expected">
@@ -5790,29 +5930,64 @@ function safe_eval($code)
                 .replace(/'/g, '&#039;');
         }
 
-        function toggleProblemDropdown(forceClose = false) {
-            const menu = document.getElementById('problemsDropdownMenu');
-            const arrow = document.getElementById('dropdownArrow');
-            const btn = document.getElementById('problemsDropdownBtn');
-            if (!menu) return;
+        // Render Problem Rectangle Cards
+        function renderProblemCards(topicKey) {
+            const topic = topics[topicKey];
+            if (!topic) return;
 
-            if (forceClose || menu.classList.contains('show')) {
-                menu.classList.remove('show');
-                if (arrow) arrow.style.transform = 'rotate(0deg)';
-                if (btn) btn.classList.remove('open');
-            } else {
-                menu.classList.add('show');
-                if (arrow) arrow.style.transform = 'rotate(180deg)';
-                if (btn) btn.classList.add('open');
-            }
+            const cardsWrapper = document.getElementById('problemsCardsWrapper') || document.getElementById('problemsDropdownWrapper');
+            const cardsContainer = document.getElementById('problemsCardsContainer') || document.getElementById('problemsDropdownMenu');
+            if (!cardsContainer) return;
+
+            if (cardsWrapper) cardsWrapper.style.display = 'block';
+            cardsContainer.innerHTML = '';
+
+            topic.problems.forEach((problem, idx) => {
+                const card = document.createElement('div');
+                const isCurrent = currentProblem && currentProblem.id === problem.id;
+                const isCompleted = !!completedProblems[problem.id];
+                const isUnlocked = isProblemUnlocked(topicKey, problem.id);
+
+                let cardClass = 'problem-card';
+                if (isCurrent) cardClass += ' active';
+                if (isCompleted) cardClass += ' completed';
+                if (!isCompleted && !isUnlocked) cardClass += ' locked-card';
+
+                card.className = cardClass;
+                card.setAttribute('data-id', problem.id);
+
+                let iconHtml = '';
+                let badgeHtml = '';
+
+                if (isCompleted) {
+                    iconHtml = '<i class="fas fa-check-circle" style="color:#22c55e;"></i>';
+                    badgeHtml = '<span class="problem-card-badge badge-done"><i class="fas fa-check"></i> Done</span>';
+                    card.onclick = () => selectProblem(topicKey, problem.id);
+                } else if (isUnlocked) {
+                    iconHtml = '<i class="fas fa-code" style="color:#818cf8;"></i>';
+                    badgeHtml = isCurrent
+                        ? '<span class="problem-card-badge badge-active"><i class="fas fa-play"></i> Active</span>'
+                        : '<span class="problem-card-badge badge-ready">Ready</span>';
+                    card.onclick = () => selectProblem(topicKey, problem.id);
+                } else {
+                    iconHtml = '<i class="fas fa-lock" style="color:#64748b;"></i>';
+                    badgeHtml = '<span class="problem-card-badge badge-locked"><i class="fas fa-lock"></i> Locked</span>';
+                    card.onclick = () => showCustomAlert('Please complete the previous problem first!');
+                }
+
+                card.innerHTML = `
+                    <div class="problem-card-top">
+                        <span class="problem-card-num">${iconHtml} Problem ${idx + 1}</span>
+                        ${badgeHtml}
+                    </div>
+                    <div class="problem-card-title" title="${escapeHtml(problem.title)}">${escapeHtml(problem.title)}</div>
+                `;
+
+                cardsContainer.appendChild(card);
+            });
         }
 
-        document.addEventListener('click', function (e) {
-            const wrapper = document.getElementById('problemsDropdownWrapper');
-            if (wrapper && !wrapper.contains(e.target)) {
-                toggleProblemDropdown(true);
-            }
-        });
+        function toggleProblemDropdown() {}
 
         // Select topic
         function selectTopic(topicKey) {
@@ -5835,43 +6010,8 @@ function safe_eval($code)
                 btn.classList.toggle('active', Object.keys(topics)[idx] === topicKey);
             });
 
-            // Populate problems dropdown menu
-            const dropdownWrapper = document.getElementById('problemsDropdownWrapper');
-            const dropdownMenu = document.getElementById('problemsDropdownMenu');
-            if (dropdownMenu && dropdownWrapper) {
-                dropdownMenu.innerHTML = '';
-                dropdownWrapper.style.display = 'block';
-
-                topic.problems.forEach((problem, idx) => {
-                    const item = document.createElement('div');
-                    item.className = 'problem-dropdown-item' + (idx === 0 ? ' active' : '');
-                    item.setAttribute('data-id', problem.id);
-
-                    if (completedProblems[problem.id]) {
-                        item.className += ' completed-problem';
-                        item.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#22c55e; font-weight:600;">Completed</small>`;
-                        item.onclick = () => {
-                            selectProblem(topicKey, problem.id);
-                            toggleProblemDropdown(true);
-                        };
-                    } else if (isProblemUnlocked(topicKey, problem.id)) {
-                        item.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span>`;
-                        item.onclick = () => {
-                            selectProblem(topicKey, problem.id);
-                            toggleProblemDropdown(true);
-                        };
-                    } else {
-                        item.className += ' locked-item';
-                        item.innerHTML = `<i class="fas fa-lock" style="color:#64748b; font-size:11px;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#64748b;">Locked</small>`;
-                        item.onclick = () => {
-                            showCustomAlert('Please complete the previous problem first!');
-                            toggleProblemDropdown(true);
-                        };
-                    }
-
-                    dropdownMenu.appendChild(item);
-                });
-            }
+            // Populate problem cards
+            renderProblemCards(topicKey);
 
             // Select first available problem to work on
             const firstUnsolved = topic.problems.find(p => isProblemUnlocked(topicKey, p.id) && !completedProblems[p.id]);
@@ -5944,19 +6084,25 @@ function safe_eval($code)
                 editor.setValue(problem.starter_code);
             }
 
-            // Update selected problem label in dropdown header button
-            const selectedLabel = document.getElementById('selectedProblemLabel');
-            if (selectedLabel) {
-                let statusBadge = '';
-                if (completedProblems[problem.id]) {
-                    statusBadge = ` <span style="color:#22c55e; font-size:0.75rem; font-weight:600;">(Completed)</span>`;
+            // Highlight active problem card
+            document.querySelectorAll('.problem-card').forEach(card => {
+                const isActive = card.getAttribute('data-id') === problem.id;
+                card.classList.toggle('active', isActive);
+                if (!card.classList.contains('completed') && !card.classList.contains('locked-card')) {
+                    const badge = card.querySelector('.problem-card-badge');
+                    if (badge) {
+                        if (isActive) {
+                            badge.className = 'problem-card-badge badge-active';
+                            badge.innerHTML = '<i class="fas fa-play"></i> Active';
+                        } else {
+                            badge.className = 'problem-card-badge badge-ready';
+                            badge.innerHTML = 'Ready';
+                        }
+                    }
                 }
-                selectedLabel.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span>${escapeHtml(problem.title)}</span>${statusBadge}`;
-            }
-
-            // Highlight active item in dropdown menu
-            document.querySelectorAll('.problem-dropdown-item').forEach(item => {
-                item.classList.toggle('active', item.getAttribute('data-id') === problem.id);
+                if (isActive) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                }
             });
 
             // Show/hide GUI preview
@@ -6038,7 +6184,7 @@ function safe_eval($code)
             document.querySelector('.topics-sidebar').classList.add('sidebar-locked');
             const pListEl = document.getElementById('problemsList');
             if (pListEl) pListEl.classList.add('sidebar-locked');
-            const pDropEl = document.getElementById('problemsDropdownWrapper');
+            const pDropEl = document.getElementById('problemsCardsWrapper') || document.getElementById('problemsDropdownWrapper');
             if (pDropEl) pDropEl.classList.add('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'none'; // Hide back/logout buttons
 
@@ -6085,7 +6231,7 @@ function safe_eval($code)
             document.querySelector('.topics-sidebar').classList.remove('sidebar-locked');
             const pListEl = document.getElementById('problemsList');
             if (pListEl) pListEl.classList.remove('sidebar-locked');
-            const pDropEl = document.getElementById('problemsDropdownWrapper');
+            const pDropEl = document.getElementById('problemsCardsWrapper') || document.getElementById('problemsDropdownWrapper');
             if (pDropEl) pDropEl.classList.remove('sidebar-locked');
             document.getElementById('topbarLinks').style.display = 'flex'; // Restore topbar links
 
@@ -6683,54 +6829,9 @@ function safe_eval($code)
             }
         }
 
-        // Re-render problems list / dropdown for a given topic
+        // Re-render problems list / cards for a given topic
         function refreshProblemsList(topicKey) {
-            const topic = topics[topicKey];
-            if (!topic) return;
-
-            const dropdownMenu = document.getElementById('problemsDropdownMenu');
-            if (dropdownMenu) {
-                dropdownMenu.innerHTML = '';
-                topic.problems.forEach((problem) => {
-                    const item = document.createElement('div');
-                    item.className = 'problem-dropdown-item' + (currentProblem && currentProblem.id === problem.id ? ' active' : '');
-                    item.setAttribute('data-id', problem.id);
-
-                    if (completedProblems[problem.id]) {
-                        item.className += ' completed-problem';
-                        item.innerHTML = `<i class="fas fa-check-circle" style="color:#22c55e;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#22c55e; font-weight:600;">Completed</small>`;
-                        item.onclick = () => {
-                            selectProblem(topicKey, problem.id);
-                            toggleProblemDropdown(true);
-                        };
-                    } else if (isProblemUnlocked(topicKey, problem.id)) {
-                        item.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span>`;
-                        item.onclick = () => {
-                            selectProblem(topicKey, problem.id);
-                            toggleProblemDropdown(true);
-                        };
-                    } else {
-                        item.className += ' locked-item';
-                        item.innerHTML = `<i class="fas fa-lock" style="color:#64748b; font-size:11px;"></i> <span style="flex:1;">${escapeHtml(problem.title)}</span> <small style="color:#64748b;">Locked</small>`;
-                        item.onclick = () => {
-                            showCustomAlert('Please complete the previous problem first!');
-                            toggleProblemDropdown(true);
-                        };
-                    }
-
-                    dropdownMenu.appendChild(item);
-                });
-            }
-
-            if (currentProblem) {
-                const selectedLabel = document.getElementById('selectedProblemLabel');
-                if (selectedLabel) {
-                    let statusBadge = completedProblems[currentProblem.id]
-                        ? ` <span style="color:#22c55e; font-size:0.75rem; font-weight:600;">(Completed)</span>`
-                        : '';
-                    selectedLabel.innerHTML = `<i class="fas fa-code" style="color:#6A5AE0;"></i> <span>${escapeHtml(currentProblem.title)}</span>${statusBadge}`;
-                }
-            }
+            renderProblemCards(topicKey);
         }
 
         // ── Prof. Vicente Checking Overlay Functions ──
@@ -6759,7 +6860,7 @@ function safe_eval($code)
                 overlay.classList.add('active');
                 setTimeout(() => {
                     overlay.classList.remove('active');
-                }, 1800);
+                }, 5000);
             }
         }
 

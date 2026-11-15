@@ -112,7 +112,10 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
               </div>
               <div class="form-field">
                 <label>Password</label>
-                <input type="password" name="password" placeholder="••••••••" required minlength="6">
+                <input type="password" name="password" placeholder="••••••••" required minlength="8"
+                  pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                  title="Must be at least 8 characters long and contain uppercase, lowercase, and a number.">
+                <small style="font-size:0.75rem; color:#6b7280; margin-top:4px; display:block;">Min 8 characters with uppercase, lowercase, and number</small>
               </div>
               <div style="margin-top:1.25rem">
                 <button type="submit" class="btn-green full"><i class="fas fa-user-plus"></i> Add Teacher</button>

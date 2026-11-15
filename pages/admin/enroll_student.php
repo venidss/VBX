@@ -87,45 +87,49 @@ $stmt_courses->close();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Enroll Students - <?php echo htmlspecialchars($course['title'] ?? 'Course'); ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary: #1a73e8;
-            --success: #34a853;
+            --primary: #6A5AE0;
+            --success: #16a34a;
             --danger: #ea4335;
-            --light-bg: #f8f9fa;
+            --light-bg: #FAFAFF;
         }
 
         body {
             background: var(--light-bg);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', sans-serif;
+            color: #14172B;
         }
 
         .navbar {
             background: white;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.08);
             padding: 15px 0;
             margin-bottom: 30px;
+            border-bottom: 1.5px solid #E6E9FF;
         }
 
         .navbar h5 {
             margin: 0;
             color: var(--primary);
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .back-btn {
             color: var(--primary);
             text-decoration: none;
             font-size: 14px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 5px;
         }
 
         .back-btn:hover {
-            color: #1557b0;
+            color: #5a4bd1;
         }
 
         .section-header {
@@ -143,46 +147,47 @@ $stmt_courses->close();
         }
 
         .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-radius: 8px;
+            border: 1px solid #E6E9FF;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.06);
+            border-radius: 12px;
             margin-bottom: 20px;
             transition: all 0.3s;
         }
 
         .card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 4px 16px rgba(106, 90, 224, 0.12);
         }
 
         .card-header {
-            background: var(--light-bg);
-            border-bottom: 1px solid #dee2e6;
+            background: #F8F7FF;
+            border-bottom: 1px solid #E6E9FF;
             padding: 15px 20px;
             font-weight: 600;
-            border-radius: 8px 8px 0 0 !important;
+            border-radius: 12px 12px 0 0 !important;
         }
 
         .form-control,
         .form-select {
-            border-radius: 6px;
-            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            border: 1.5px solid #E5E7EB;
         }
 
         .form-control:focus,
         .form-select:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.25);
+            box-shadow: 0 0 0 0.2rem rgba(106, 90, 224, 0.15);
         }
 
         .btn-primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 10px 20px;
+            font-weight: 600;
         }
 
         .btn-primary:hover {
-            background: #1557b0;
+            background: linear-gradient(135deg, #5b4bd1, #3b7be8);
         }
 
         .btn-sm {
@@ -482,11 +487,30 @@ $stmt_courses->close();
                                     <div class="bg-light p-2 rounded mb-2 border-start border-primary border-3 small">
                                         <strong>Submission:</strong><br>
                                         ${a.submission_text ? `<p class="mb-1 text-secondary">${escapeHtml(a.submission_text).replace(/\n/g, '<br>')}</p>` : ''}
-                                        ${a.submission_file ? `
-                                            <a href="${a.submission_file}" target="_blank" class="btn btn-xs btn-outline-primary mt-1 py-0 px-2 small" style="font-size: 11px;">
-                                                <i class="fas fa-paperclip"></i> View File Link
-                                            </a>
-                                        ` : ''}
+                                        ${(() => {
+                                            const subUrl = `${BASE_URL}pages/teacher/view_submissions.php?activity_id=${a.activity_id}&course_id=${course_id}#submission-${a.submission_id}`;
+                                            const fileUrl = a.submission_file ? `${BASE_URL}${a.submission_file.replace(/^\/+/, '')}` : '';
+                                            if (a.submission_file) {
+                                                return `
+                                                    <div class="mt-1 d-flex flex-wrap gap-1 align-items-center">
+                                                        <a href="${subUrl}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2 small" style="font-size: 11px;">
+                                                            <i class="fas fa-paperclip"></i> View File Link
+                                                        </a>
+                                                        <a href="${fileUrl}" target="_blank" class="btn btn-xs btn-outline-secondary py-0 px-2 small" style="font-size: 11px;" title="Direct download/view">
+                                                            <i class="fas fa-file-download"></i> Direct File
+                                                        </a>
+                                                    </div>
+                                                `;
+                                            } else {
+                                                return `
+                                                    <div class="mt-1">
+                                                        <a href="${subUrl}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2 small" style="font-size: 11px;">
+                                                            <i class="fas fa-eye"></i> View Submission
+                                                        </a>
+                                                    </div>
+                                                `;
+                                            }
+                                        })()}
                                         <div class="text-muted small mt-2">
                                             Submitted: ${new Date(a.submission_date).toLocaleString()}
                                         </div>
@@ -502,6 +526,9 @@ $stmt_courses->close();
                                 
                                 ${a.submission_id ? `
                                     <div class="mt-2 text-end">
+                                        <a href="${BASE_URL}pages/teacher/view_submissions.php?activity_id=${a.activity_id}&course_id=${course_id}#submission-${a.submission_id}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2 me-1" style="font-size: 11px;">
+                                            <i class="fas fa-list-ul"></i> Submissions
+                                        </a>
                                         <a href="${BASE_URL}pages/teacher/grade_activity.php?submission_id=${a.submission_id}&return_url=${encodeURIComponent(window.location.href)}" class="btn btn-sm btn-primary py-1 px-2" style="font-size: 11px;">
                                             <i class="fas fa-edit"></i> ${a.grade !== null ? 'Update Grade' : 'Grade Assignment'}
                                         </a>

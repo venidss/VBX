@@ -34,48 +34,51 @@ unset($_SESSION['message']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit User - <?= htmlspecialchars($user['fullname']) ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #1a73e8;
-            --background-color: #f5f5f5;
-            --text-color: #202124;
-            --secondary-text: #5f6368;
+            --primary-color: #6A5AE0;
+            --background-color: #FAFAFF;
+            --text-color: #14172B;
+            --secondary-text: #6B7280;
         }
 
         body {
             background-color: var(--background-color);
             padding-top: 2rem;
             padding-bottom: 2rem;
-            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-color);
         }
 
         .edit-card {
             background: white;
-            border-radius: 8px;
+            border-radius: 14px;
             padding: 32px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 20px rgba(106, 90, 224, 0.08);
+            border: 1px solid #E6E9FF;
         }
 
         .card-title {
             color: var(--text-color);
             margin-bottom: 24px;
-            font-size: 24px;
-            font-weight: 500;
+            font-size: 22px;
+            font-weight: 700;
         }
 
         .form-label {
-            font-weight: 500;
+            font-weight: 600;
             color: var(--text-color);
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .form-control,
         .form-select {
-            border-radius: 4px;
-            padding: 8px 12px;
-            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 9px 13px;
+            border: 1.5px solid #E5E7EB;
             font-size: 14px;
             transition: all 0.2s ease;
         }
@@ -83,7 +86,7 @@ unset($_SESSION['message']);
         .form-control:focus,
         .form-select:focus {
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 1px var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, 0.12);
             outline: none;
         }
 
@@ -93,23 +96,27 @@ unset($_SESSION['message']);
         }
 
         .btn-primary {
-            background-color: var(--primary-color);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border: none;
-            padding: 8px 16px;
-            font-weight: 500;
+            border-radius: 8px;
+            padding: 9px 20px;
+            font-weight: 600;
             font-size: 14px;
+            box-shadow: 0 2px 8px rgba(106, 90, 224, 0.25);
         }
 
         .btn-primary:hover {
-            background-color: #1557b0;
+            background: linear-gradient(135deg, #5b4bd1, #3b7be8);
+            box-shadow: 0 4px 14px rgba(106, 90, 224, 0.35);
         }
 
         .btn-secondary {
             background-color: transparent;
-            border: 1px solid #dadce0;
+            border: 1.5px solid #E5E7EB;
+            border-radius: 8px;
             color: var(--text-color);
-            padding: 8px 16px;
-            font-weight: 500;
+            padding: 9px 20px;
+            font-weight: 600;
             font-size: 14px;
         }
 
@@ -158,9 +165,12 @@ unset($_SESSION['message']);
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">New Password <small class="text-muted">(leave blank to keep
-                                    current)</small></label>
-                            <input type="password" name="password" class="form-control">
+                            <label class="form-label">New Password <small class="text-muted">(leave blank to keep current)</small></label>
+                            <input type="password" name="password" class="form-control" minlength="8"
+                                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                title="At least 8 characters with uppercase, lowercase, and a number"
+                                placeholder="Min 8 chars, uppercase, lowercase, number">
+                            <small class="text-muted">Must be at least 8 characters with uppercase, lowercase, and a number</small>
                         </div>
 
                         <?php if ($user['role'] === 'student'): ?>

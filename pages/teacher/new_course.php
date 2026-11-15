@@ -48,18 +48,25 @@ $activities = $activities_stmt->get_result();
 
 <head>
     <title>Course Management: <?= htmlspecialchars($course['course_name']) ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #FAFAFF !important;
+            color: #14172B;
+        }
+
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-            border-bottom: 3px solid #1a73e8;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.08);
+            border-bottom: 3px solid #6A5AE0;
         }
 
         .navbar .navbar-brand {
-            color: #1a73e8 !important;
-            font-weight: 600;
+            color: #6A5AE0 !important;
+            font-weight: 700;
         }
 
         .navbar .nav-link {
@@ -68,24 +75,39 @@ $activities = $activities_stmt->get_result();
         }
 
         .navbar .nav-link:hover {
-            color: #1a73e8 !important;
+            color: #6A5AE0 !important;
         }
 
         .activity-card {
-            border-left: 4px solid #0d6efd;
+            border-left: 4px solid #6A5AE0;
+            border-radius: 10px;
+            border-top: 1px solid #E6E9FF;
+            border-right: 1px solid #E6E9FF;
+            border-bottom: 1px solid #E6E9FF;
             margin-bottom: 1rem;
-            transition: transform 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .activity-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, .1);
+            box-shadow: 0 4px 14px rgba(106, 90, 224, .12);
         }
 
         .submission-table {
             background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(106, 90, 224, .06);
+            border: 1px solid #E6E9FF;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border: none;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5b4bd1, #3b7be8);
         }
     </style>
 </head>

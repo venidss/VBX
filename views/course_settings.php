@@ -114,45 +114,49 @@ if (isset($_POST['update_settings'])) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Course Settings - <?php echo htmlspecialchars($course_name_value ?: 'Course'); ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary: #1a73e8;
-            --success: #34a853;
+            --primary: #6A5AE0;
+            --success: #16a34a;
             --danger: #ea4335;
-            --light-bg: #f8f9fa;
+            --light-bg: #FAFAFF;
         }
 
         body {
             background: var(--light-bg);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', sans-serif;
+            color: #14172B;
         }
 
         .navbar {
             background: white;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.08);
             padding: 15px 0;
             margin-bottom: 30px;
+            border-bottom: 1.5px solid #E6E9FF;
         }
 
         .navbar h5 {
             margin: 0;
             color: var(--primary);
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .back-btn {
             color: var(--primary);
             text-decoration: none;
             font-size: 14px;
+            font-weight: 600;
             display: inline-flex;
             align-items: center;
             gap: 5px;
         }
 
         .back-btn:hover {
-            color: #1557b0;
+            color: #5a4bd1;
         }
 
         .section-header {
@@ -170,48 +174,49 @@ if (isset($_POST['update_settings'])) {
         }
 
         .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-radius: 8px;
+            border: 1px solid #E6E9FF;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.06);
+            border-radius: 12px;
             margin-bottom: 20px;
             transition: all 0.3s;
         }
 
         .card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 4px 16px rgba(106, 90, 224, 0.12);
         }
 
         .card-header {
-            background: var(--light-bg);
-            border-bottom: 1px solid #dee2e6;
+            background: #F8F7FF;
+            border-bottom: 1px solid #E6E9FF;
             padding: 15px 20px;
             font-weight: 600;
-            border-radius: 8px 8px 0 0 !important;
+            border-radius: 12px 12px 0 0 !important;
         }
 
         .form-control,
         .form-select,
         textarea {
-            border-radius: 6px;
-            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            border: 1.5px solid #E5E7EB;
         }
 
         .form-control:focus,
         .form-select:focus,
         textarea:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 0.2rem rgba(26, 115, 232, 0.25);
+            box-shadow: 0 0 0 0.2rem rgba(106, 90, 224, 0.15);
         }
 
         .btn-primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 10px 20px;
+            font-weight: 600;
         }
 
         .btn-primary:hover {
-            background: #1557b0;
+            background: linear-gradient(135deg, #5b4bd1, #3b7be8);
         }
 
         .form-label {
@@ -221,7 +226,7 @@ if (isset($_POST['update_settings'])) {
         }
 
         .info-box {
-            background: rgba(26, 115, 232, 0.05);
+            background: rgba(106, 90, 224, 0.06);
             border-left: 4px solid var(--primary);
             padding: 15px;
             border-radius: 4px;

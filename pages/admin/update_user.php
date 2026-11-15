@@ -27,6 +27,19 @@ if (!$id || !$username || !$fullname) {
     exit();
 }
 
+if (!empty($password)) {
+    if (strlen($password) < 8 || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+        if ($isAjax) {
+            echo json_encode(['success' => false, 'message' => 'Password must be at least 8 characters long and contain uppercase, lowercase, and a number']);
+            exit();
+        }
+        $_SESSION['admin_msg'] = 'Password must be at least 8 characters long and contain uppercase, lowercase, and a number';
+        $_SESSION['admin_msg_type'] = 'error';
+        header("Location: " . BASE_URL . "pages/admin/dashboard.php");
+        exit();
+    }
+}
+
 // Get role
 $stmt = $conn->prepare("SELECT role FROM users WHERE id=?");
 $stmt->bind_param("i", $id);

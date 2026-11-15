@@ -66,6 +66,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
             $message = 'Password must be at least 8 characters long.';
             $messageType = 'error';
             $step = 'reset';
+        } elseif (!preg_match('/[A-Z]/', $newPassword)) {
+            $message = 'Password must contain at least one uppercase letter.';
+            $messageType = 'error';
+            $step = 'reset';
+        } elseif (!preg_match('/[a-z]/', $newPassword)) {
+            $message = 'Password must contain at least one lowercase letter.';
+            $messageType = 'error';
+            $step = 'reset';
+        } elseif (!preg_match('/[0-9]/', $newPassword)) {
+            $message = 'Password must contain at least one number.';
+            $messageType = 'error';
+            $step = 'reset';
         } elseif ($newPassword !== $confirmPassword) {
             $message = 'Passwords do not match.';
             $messageType = 'error';
@@ -482,7 +494,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
                             <i class="fas fa-eye" id="icon1"></i>
                         </button>
                     </div>
-                    <div class="field-hint">At least 8 characters</div>
+                    <div class="field-hint">At least 8 characters, with uppercase, lowercase & number</div>
                 </div>
 
                 <div class="field-group">
@@ -536,7 +548,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
             form.addEventListener('submit', function (e) {
                 const pw = document.getElementById('new_password').value;
                 const cpw = document.getElementById('confirm_password').value;
-                if (pw !== cpw) {
+                if (pw.length < 8) {
+                    e.preventDefault();
+                    document.getElementById('new_password').style.borderColor = '#ef4444';
+                    alert('Password must be at least 8 characters long.');
+                } else if (!/[A-Z]/.test(pw)) {
+                    e.preventDefault();
+                    document.getElementById('new_password').style.borderColor = '#ef4444';
+                    alert('Password must contain at least one uppercase letter.');
+                } else if (!/[a-z]/.test(pw)) {
+                    e.preventDefault();
+                    document.getElementById('new_password').style.borderColor = '#ef4444';
+                    alert('Password must contain at least one lowercase letter.');
+                } else if (!/[0-9]/.test(pw)) {
+                    e.preventDefault();
+                    document.getElementById('new_password').style.borderColor = '#ef4444';
+                    alert('Password must contain at least one number.');
+                } else if (pw !== cpw) {
                     e.preventDefault();
                     document.getElementById('confirm_password').style.borderColor = '#ef4444';
                     alert('Passwords do not match.');

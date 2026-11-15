@@ -60,6 +60,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } elseif (strlen($password) < 8) {
         $message = "Password must be at least 8 characters long.";
         $messageType = "error";
+    } elseif (!preg_match('/[A-Z]/', $password)) {
+        $message = "Password must contain at least one uppercase letter.";
+        $messageType = "error";
+    } elseif (!preg_match('/[a-z]/', $password)) {
+        $message = "Password must contain at least one lowercase letter.";
+        $messageType = "error";
+    } elseif (!preg_match('/[0-9]/', $password)) {
+        $message = "Password must contain at least one number.";
+        $messageType = "error";
     } else {
         // Check if username, email, or LRN is already registered
         $stmt = $conn->prepare("SELECT username, email, student_number FROM users WHERE username = ? OR email = ? OR student_number = ?");
@@ -718,7 +727,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 <i class="fas fa-eye" id="toggleIcon"></i>
                             </button>
                         </div>
-                        <div class="field-hint">Min 8 characters</div>
+                        <div class="field-hint">Min 8 characters, with uppercase, lowercase & number</div>
                     </div>
 
                     <!-- Confirm Password -->
@@ -809,7 +818,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             // Match passwords check
             const password = document.getElementById('password');
             const confirmPassword = document.getElementById('confirm_password');
-            if (password.value !== confirmPassword.value) {
+
+            // Password strength check
+            const pw = password.value;
+            if (pw.length < 8) {
+                password.style.borderColor = '#ef4444';
+                alert('Password must be at least 8 characters long.');
+                valid = false;
+            } else if (!/[A-Z]/.test(pw)) {
+                password.style.borderColor = '#ef4444';
+                alert('Password must contain at least one uppercase letter.');
+                valid = false;
+            } else if (!/[a-z]/.test(pw)) {
+                password.style.borderColor = '#ef4444';
+                alert('Password must contain at least one lowercase letter.');
+                valid = false;
+            } else if (!/[0-9]/.test(pw)) {
+                password.style.borderColor = '#ef4444';
+                alert('Password must contain at least one number.');
+                valid = false;
+            } else if (pw !== confirmPassword.value) {
                 password.style.borderColor = '#ef4444';
                 confirmPassword.style.borderColor = '#ef4444';
                 alert('Passwords do not match.');

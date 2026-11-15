@@ -134,6 +134,12 @@ $submissions = $submissions_stmt->get_result();
             box-shadow: 0 4px 14px rgba(106, 90, 224, .12)
         }
 
+        .sub-item:target {
+            border-color: #6A5AE0;
+            box-shadow: 0 0 0 3px rgba(106, 90, 224, .25);
+            background-color: #f8f7ff;
+        }
+
         .student-name {
             font-size: .95rem;
             font-weight: 700;
@@ -222,7 +228,7 @@ $submissions = $submissions_stmt->get_result();
                 <div class="panel-body">
                     <?php if ($submissions->num_rows > 0): ?>
                         <?php while ($sub = $submissions->fetch_assoc()): ?>
-                            <div class="sub-item">
+                            <div class="sub-item" id="submission-<?= $sub['id'] ?>">
                                 <div
                                     style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
                                     <div style="flex:1">
@@ -281,6 +287,18 @@ $submissions = $submissions_stmt->get_result();
 
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.location.hash) {
+                const target = document.querySelector(window.location.hash);
+                if (target) {
+                    setTimeout(() => {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 150);
+                }
+            }
+        });
+    </script>
 </body>
 
 </html>

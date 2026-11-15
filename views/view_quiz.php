@@ -54,23 +54,26 @@ $message = $_GET['message'] ?? '';
 
 <head>
     <title>Edit Quiz - <?= htmlspecialchars($quiz['title']) ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         body {
-            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+            background-color: #FAFAFF;
+            color: #14172B;
             padding-top: 60px;
         }
 
         .navbar {
             background: #ffffff !important;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-            border-bottom: 3px solid #1a73e8;
+            box-shadow: 0 2px 10px rgba(106, 90, 224, 0.08);
+            border-bottom: 3px solid #6A5AE0;
         }
 
         .navbar .navbar-brand {
-            color: #1a73e8 !important;
-            font-weight: 600;
+            color: #6A5AE0 !important;
+            font-weight: 700;
         }
 
         .navbar .nav-link {
@@ -79,15 +82,27 @@ $message = $_GET['message'] ?? '';
         }
 
         .navbar .nav-link:hover {
-            color: #1a73e8 !important;
+            color: #6A5AE0 !important;
         }
 
         .section-card {
             background: white;
-            border-radius: 8px;
+            border-radius: 12px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+            box-shadow: 0 2px 10px rgba(106, 90, 224, .06);
+            border: 1px solid #E6E9FF;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
+            border: none;
+            border-radius: 8px;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5b4bd1, #3b7be8);
+        }
         }
 
         .quiz-block {

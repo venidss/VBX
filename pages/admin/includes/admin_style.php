@@ -294,7 +294,7 @@
    .av {
       width: 36px;
       height: 36px;
-      background: #1a5c2a;
+      background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -372,7 +372,7 @@
    }
 
    .panel-header h3 i {
-      color: #1a5c2a
+      color: #6A5AE0
    }
 
    .panel-body {
@@ -442,13 +442,13 @@
 
    .form-field input:focus,
    .form-field select:focus {
-      border-color: #1a5c2a;
+      border-color: #6A5AE0;
       background: #fff;
-      box-shadow: 0 0 0 3px rgba(26, 92, 42, .08)
+      box-shadow: 0 0 0 3px rgba(106, 90, 224, .12)
    }
 
    .btn-green {
-      background: #1a5c2a;
+      background: linear-gradient(135deg, #6A5AE0, #4F8CFF);
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -460,11 +460,14 @@
       display: inline-flex;
       align-items: center;
       gap: .45rem;
-      transition: background .2s
+      transition: all .2s;
+      box-shadow: 0 2px 8px rgba(106, 90, 224, .25)
    }
 
    .btn-green:hover {
-      background: #14471f
+      background: linear-gradient(135deg, #5b4bd1, #3b7be8);
+      box-shadow: 0 4px 14px rgba(106, 90, 224, .35);
+      color: #fff
    }
 
    .btn-green.full {
@@ -539,12 +542,12 @@
    }
 
    .edit-btn:hover {
-      border-color: #1a5c2a;
-      color: #1a5c2a
+      border-color: #6A5AE0;
+      color: #6A5AE0
    }
 
    .link-green {
-      color: #1a5c2a;
+      color: #6A5AE0;
       font-size: .8rem;
       font-weight: 600;
       text-decoration: none
@@ -629,14 +632,14 @@
    }
 
    .pg-btn.active {
-      background: #1a5c2a;
-      border-color: #1a5c2a;
+      background: #6A5AE0;
+      border-color: #6A5AE0;
       color: #fff
    }
 
    .pg-btn:hover:not(.active):not(.disabled) {
-      border-color: #1a5c2a;
-      color: #1a5c2a
+      border-color: #6A5AE0;
+      color: #6A5AE0
    }
 
    .pg-btn.disabled {
@@ -680,7 +683,7 @@
    }
 
    .stat-card i {
-      color: #1a5c2a;
+      color: #6A5AE0;
       font-size: 1.1rem;
       margin-bottom: .4rem
    }

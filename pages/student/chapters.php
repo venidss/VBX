@@ -685,7 +685,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -694,7 +694,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 2: Visual Basic its Environment and Functions
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Introduction to VB.NET, IDE layout, and creating new
@@ -727,7 +727,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -736,7 +736,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 3: Basic Controls and Their Properties
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Buttons, TextBoxes, Labels, CheckBoxes, RadioButtons,
@@ -838,7 +838,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -847,7 +847,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 4: Variable and Constant Declaration
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Introduction to data types, variable and constant
@@ -918,7 +918,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -927,7 +927,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 5: Visual Basic Operators and Data Formats
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Arithmetic, assignment, relational, logical operators
@@ -998,7 +998,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=3&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -1007,7 +1007,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 6: Exception Handling
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Try/Catch blocks and MessageBox for error handling
@@ -1095,7 +1095,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=1&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -1104,7 +1104,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 7: Relational Operators and Logical Operators
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Understanding comparison and logical operations —
@@ -1139,7 +1139,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=2&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -1148,7 +1148,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Lesson 8: The If Statement
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Single and double condition decision making
@@ -1196,7 +1196,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=3&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -1205,7 +1205,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">If/ElseIf/Else Statement
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Multiple condition decision making</div>
@@ -1254,7 +1254,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=4&section=4&course_id=<?= $course_id ?>"
                                     class="text-decoration-none">
                                     <div class="topic-icon"
-                                        style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                        style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                         <i class="fas fa-layer-group"></i>
                                     </div>
                                 </a>
@@ -1263,7 +1263,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         class="text-decoration-none text-dark">
                                         <div class="topic-title">Select Case Conditional Statement
                                             <span
-                                                style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                                style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
                                     <div class="topic-description">Multi-way branch statements</div>
@@ -1341,7 +1341,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=1&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
-                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                     <i class="fas fa-layer-group"></i>
                                 </div>
                             </a>
@@ -1350,7 +1350,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 11: Introduction to Arrays
                                         <span
-                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                            style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                     </div>
                                 </a>
                                 <div class="topic-description">Basic concepts of array declaration, indexing,
@@ -1364,7 +1364,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=2&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
-                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                     <i class="fas fa-layer-group"></i>
                                 </div>
                             </a>
@@ -1373,7 +1373,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 12: 2D Arrays — Detailed Lesson
                                         <span
-                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                            style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                     </div>
                                 </a>
                                 <div class="topic-description">Understand rows, columns, matrix grids, and
@@ -1386,7 +1386,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=3&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
-                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                     <i class="fas fa-layer-group"></i>
                                 </div>
                             </a>
@@ -1395,7 +1395,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 13: Static vs. Dynamic Arrays
                                         <span
-                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                            style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                     </div>
                                 </a>
                                 <div class="topic-description">Learn to resize arrays programmatically at
@@ -1409,7 +1409,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=5&section=4&course_id=<?= $course_id ?>"
                                 class="text-decoration-none">
                                 <div class="topic-icon"
-                                    style="background:#dcfce7;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#1a5c2a;flex-shrink:0">
+                                    style="background:#F3F0FF;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#6A5AE0;flex-shrink:0">
                                     <i class="fas fa-layer-group"></i>
                                 </div>
                             </a>
@@ -1418,7 +1418,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     class="text-decoration-none text-dark">
                                     <div class="topic-title">Lesson 14: ListBox with Arrays
                                         <span
-                                            style="background:#1a5c2a;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
+                                            style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                     </div>
                                 </a>
                                 <div class="topic-description">Add, select, and clear array elements in

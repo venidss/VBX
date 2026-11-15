@@ -55,8 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error_msg = "Current password is incorrect.";
             } elseif ($new_password !== $confirm_password) {
                 $error_msg = "New passwords do not match.";
-            } elseif (strlen($new_password) < 6) {
-                $error_msg = "New password must be at least 6 characters long.";
+            } elseif (strlen($new_password) < 8) {
+                $error_msg = "New password must be at least 8 characters long.";
+            } elseif (!preg_match('/[A-Z]/', $new_password)) {
+                $error_msg = "New password must contain at least one uppercase letter.";
+            } elseif (!preg_match('/[a-z]/', $new_password)) {
+                $error_msg = "New password must contain at least one lowercase letter.";
+            } elseif (!preg_match('/[0-9]/', $new_password)) {
+                $error_msg = "New password must contain at least one number.";
             } else {
                 $update_password = true;
                 $hashed = password_hash($new_password, PASSWORD_BCRYPT);
@@ -785,14 +791,18 @@ $initials = strtoupper(substr($student_name, 0, 1));
                                 <div class="form-group">
                                     <label>New Password</label>
                                     <div style="position:relative">
-                                        <input type="password" name="new_password" id="stu_pw2" placeholder="Enter new password (min 6 chars)..." style="padding-right:2.5rem">
+                                        <input type="password" name="new_password" id="stu_pw2" minlength="8"
+                                            pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                            title="At least 8 characters with uppercase, lowercase, and a number"
+                                            placeholder="Min 8 chars, uppercase, lowercase, number..." style="padding-right:2.5rem">
                                         <button type="button" onclick="togglePw('stu_pw2',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
                                     </div>
+                                    <small style="font-size:0.75rem; color:#6b7280; margin-top:3px; display:block;">Min 8 chars with uppercase, lowercase, and number</small>
                                 </div>
                                 <div class="form-group">
                                     <label>Confirm New Password</label>
                                     <div style="position:relative">
-                                        <input type="password" name="confirm_password" id="stu_pw3" placeholder="Re-enter new password..." style="padding-right:2.5rem">
+                                        <input type="password" name="confirm_password" id="stu_pw3" minlength="8" placeholder="Re-enter new password..." style="padding-right:2.5rem">
                                         <button type="button" onclick="togglePw('stu_pw3',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
                                     </div>
                                 </div>

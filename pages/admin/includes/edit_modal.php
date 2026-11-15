@@ -64,7 +64,8 @@
             Password <span style="font-weight:400;color:#9ca3af;text-transform:none;font-size:.7rem">(leave blank to
               keep current)</span></label>
           <div style="position:relative">
-            <input type="password" name="password" id="edit_password"
+            <input type="password" name="password" id="edit_password" minlength="8"
+              placeholder="Min 8 chars, uppercase, lowercase, number"
               style="width:100%;padding:.6rem 2.5rem .6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
               onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
             <button type="button" onclick="toggleEditPw()"
@@ -72,6 +73,7 @@
               <i class="fas fa-eye" id="editPwIcon"></i>
             </button>
           </div>
+          <small style="font-size:0.72rem;color:#6b7280;margin-top:3px;display:block;">Must be at least 8 characters with uppercase, lowercase, and a number</small>
         </div>
 
         <!-- Student-only fields -->
@@ -181,6 +183,12 @@
 
   function submitEditForm(e) {
     e.preventDefault();
+    const pw = document.getElementById('edit_password').value;
+    if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw))) {
+      showModalFlash('Password must be at least 8 characters long and contain uppercase, lowercase, and a number', 'error');
+      return;
+    }
+
     const btn = document.getElementById('editSubmitBtn');
     const form = document.getElementById('editForm');
     btn.disabled = true;

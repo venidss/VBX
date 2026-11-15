@@ -74,8 +74,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
         if (!password_verify($current_pass, $db_pass)) {
             $message = "Current password is incorrect.";
             $msg_type = 'error';
-        } elseif (strlen($new_pass) < 6) {
-            $message = "New password must be at least 6 characters long.";
+        } elseif (strlen($new_pass) < 8) {
+            $message = "New password must be at least 8 characters long.";
+            $msg_type = 'error';
+        } elseif (!preg_match('/[A-Z]/', $new_pass)) {
+            $message = "New password must contain at least one uppercase letter.";
+            $msg_type = 'error';
+        } elseif (!preg_match('/[a-z]/', $new_pass)) {
+            $message = "New password must contain at least one lowercase letter.";
+            $msg_type = 'error';
+        } elseif (!preg_match('/[0-9]/', $new_pass)) {
+            $message = "New password must contain at least one number.";
             $msg_type = 'error';
         } elseif ($new_pass !== $confirm_pass) {
             $message = "New password and confirmation do not match.";
@@ -385,15 +394,19 @@ $initials = strtoupper(substr($admin_name, 0, 1));
                             <div class="form-field">
                                 <label>New Password *</label>
                                 <div style="position:relative">
-                                    <input type="password" name="new_password" id="adm_pw2" class="form-control" required minlength="6" placeholder="At least 6 characters" style="padding-right:2.5rem">
+                                    <input type="password" name="new_password" id="adm_pw2" class="form-control" required minlength="8"
+                                        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                                        title="At least 8 characters with uppercase, lowercase, and a number"
+                                        placeholder="Min 8 chars, uppercase, lowercase, number" style="padding-right:2.5rem">
                                     <button type="button" onclick="togglePw('adm_pw2',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
                                 </div>
+                                <small style="font-size:0.75rem; color:#6b7280; margin-top:3px; display:block;">At least 8 characters with uppercase, lowercase, and a number</small>
                             </div>
 
                             <div class="form-field">
                                 <label>Confirm New Password *</label>
                                 <div style="position:relative">
-                                    <input type="password" name="confirm_password" id="adm_pw3" class="form-control" required minlength="6" placeholder="Re-type new password" style="padding-right:2.5rem">
+                                    <input type="password" name="confirm_password" id="adm_pw3" class="form-control" required minlength="8" placeholder="Re-type new password" style="padding-right:2.5rem">
                                     <button type="button" onclick="togglePw('adm_pw3',this)" style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:0.9rem;padding:0"><i class="fas fa-eye"></i></button>
                                 </div>
                             </div>

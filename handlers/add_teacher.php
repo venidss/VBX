@@ -18,6 +18,13 @@ if (empty($fullname) || empty($username) || empty($password)) {
     exit();
 }
 
+if (strlen($password) < 8 || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+    $_SESSION['teacher_msg'] = "Password must be at least 8 characters long and contain uppercase, lowercase, and a number.";
+    $_SESSION['teacher_type'] = "error";
+    header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
+    exit();
+}
+
 // Check duplicate username
 $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
 $stmt->bind_param("s", $username);
