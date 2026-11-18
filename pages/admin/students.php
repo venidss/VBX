@@ -232,7 +232,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
           <h1>All Registered Students</h1>
           <p>Global student enrollment database.</p>
         </div>
-        <a href="<?= BASE_URL ?>pages/admin/export_students_pdf.php?q=<?= urlencode($search) ?>&section=<?= urlencode($section) ?>" target="_blank" class="btn-green"><i class="fas fa-file-pdf"></i> Export PDF</a>
+        <a href="<?= BASE_URL ?>pages/admin/export_students_pdf.php?q=<?= urlencode($search) ?>&section=<?= urlencode($section) ?>" target="_blank" class="btn-green" style="text-decoration:none"><i class="fas fa-file-pdf"></i> Export PDF</a>
       </div>
       <div class="panel">
         <div class="panel-header">

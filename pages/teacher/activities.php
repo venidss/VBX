@@ -1,11 +1,15 @@
 ﻿<?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../lib/activity_deadline.php';
+require_once __DIR__ . '/../../lib/allowed_upload.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
 }
+ensureActivityDeadlineColumn($conn);
+ensureActivityAttachmentColumn($conn);
 
 $teacher_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
@@ -30,29 +34,67 @@ if (!$course)
     die("Course not found or access denied.");
 
 $message = $_GET['message'] ?? "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    $message = 'Error: The upload exceeded the server limit. Maximum file size is 50 MB.';
+}
+$today = new DateTimeImmutable('today', new DateTimeZone('Asia/Manila'));
 
 // Handle adding an activity
 if (isset($_POST['add_activity'])) {
     $title = trim($_POST['activity_title'] ?? '');
     $instructions = trim($_POST['activity_instructions'] ?? '');
-    if ($title && $instructions) {
-        $stmt = $conn->prepare("INSERT INTO activities (course_id, title, instructions) VALUES (?, ?, ?)");
-        $stmt->bind_param("iss", $course_id, $title, $instructions);
+    $dueDate = trim($_POST['due_date'] ?? '');
+    $parsedDueDate = DateTimeImmutable::createFromFormat('!Y-m-d', $dueDate);
+    $attachmentPath = null;
+    $uploadError = '';
+    if (isset($_FILES['activity_file']) && $_FILES['activity_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = validateActivityUpload($_FILES['activity_file']) ?? '';
+        if ($uploadError === '') {
+            $uploadDir = __DIR__ . '/../../uploads/activities/';
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                $uploadError = 'The upload folder is unavailable.';
+            } else {
+                $extension = strtolower(pathinfo($_FILES['activity_file']['name'], PATHINFO_EXTENSION));
+                $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+                if (move_uploaded_file($_FILES['activity_file']['tmp_name'], $uploadDir . $filename)) {
+                    $attachmentPath = 'uploads/activities/' . $filename;
+                } else {
+                    $uploadError = 'Failed to save the activity file.';
+                }
+            }
+        }
+    }
+    if ($uploadError !== '') {
+        $message = 'Error: ' . $uploadError;
+    } elseif ($title && $instructions && $parsedDueDate && $parsedDueDate->format('Y-m-d') === $dueDate && $dueDate >= $today->format('Y-m-d')) {
+        $stmt = $conn->prepare("INSERT INTO activities (course_id, title, instructions, attachment_path, due_date) VALUES (?, ?, ?, ?, ?)");
+        $stmt->bind_param("issss", $course_id, $title, $instructions, $attachmentPath, $dueDate);
         if ($stmt->execute()) {
             header("Location: " . BASE_URL . "pages/teacher/activities.php?course_id=$course_id&message=Activity added successfully");
             exit();
         }
+        if ($attachmentPath !== null) @unlink(__DIR__ . '/../../' . $attachmentPath);
+        $message = 'Error: Failed to save the activity.';
     } else {
-        $message = "Activity title and instructions required.";
+        if ($attachmentPath !== null) @unlink(__DIR__ . '/../../' . $attachmentPath);
+        $message = "Error: Enter a title, instructions, and a deadline of today or later.";
     }
 }
 
 // Handle deleting
 if (isset($_GET['delete_id'])) {
     $delete_id = intval($_GET['delete_id']);
+    $fileStmt = $conn->prepare("SELECT attachment_path FROM activities WHERE id = ? AND course_id = ?");
+    $fileStmt->bind_param("ii", $delete_id, $course_id);
+    $fileStmt->execute();
+    $attachmentToDelete = $fileStmt->get_result()->fetch_assoc()['attachment_path'] ?? null;
+    $fileStmt->close();
     $stmt = $conn->prepare("DELETE FROM activities WHERE id = ? AND course_id = ?");
     $stmt->bind_param("ii", $delete_id, $course_id);
-    $stmt->execute();
+    if ($stmt->execute() && $stmt->affected_rows > 0 && $attachmentToDelete
+        && str_starts_with($attachmentToDelete, 'uploads/activities/')) {
+        @unlink(__DIR__ . '/../../' . $attachmentToDelete);
+    }
     header("Location: " . BASE_URL . "pages/teacher/activities.php?course_id=$course_id&message=Activity deleted");
     exit();
 }
@@ -231,16 +273,29 @@ foreach ($activities as &$activity) {
                     <h3><i class="fas fa-plus"></i> Add New Activity</h3>
                 </div>
                 <div class="panel-body">
-                    <form method="POST">
+                    <form method="POST" enctype="multipart/form-data">
                         <div class="form-group">
                             <label class="form-label">Activity Title</label>
                             <input type="text" name="activity_title" class="form-control"
-                                placeholder="e.g. Arithmetic Calculator App" required>
+                                placeholder="e.g. Arithmetic Calculator App" value="<?= htmlspecialchars($_POST['activity_title'] ?? '') ?>" required>
                         </div>
                         <div class="form-group">
                             <label class="form-label">Instructions</label>
                             <textarea name="activity_instructions" class="form-control" rows="5" required
-                                placeholder="Describe what students need to do…"></textarea>
+                                placeholder="Describe what students need to do…"><?= htmlspecialchars($_POST['activity_instructions'] ?? '') ?></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="due_date">Deadline</label>
+                            <input type="date" id="due_date" name="due_date" class="form-control"
+                                min="<?= $today->format('Y-m-d') ?>" value="<?= htmlspecialchars($_POST['due_date'] ?? '') ?>" required>
+                            <small>Students can submit on the selected day. Later submissions are marked late.</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="activity_file">Attachment (optional)</label>
+                            <input type="file" id="activity_file" name="activity_file" class="form-control" data-upload-rules
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+                            <small>PDF, Word, PowerPoint, or image, up to 50 MB.</small>
+                            <small id="activity_file-error" style="display:none;color:#b91c1c"></small>
                         </div>
                         <button type="submit" name="add_activity" class="btn-primary"><i class="fas fa-save"></i> Add
                             Activity</button>
@@ -265,6 +320,11 @@ foreach ($activities as &$activity) {
                                 <div class="act-info">
                                     <h5><?= htmlspecialchars($activity['title']) ?></h5>
                                     <small><?= htmlspecialchars(substr($activity['instructions'], 0, 100)) ?>…</small>
+                                    <small style="display:block;margin-top:.3rem"><i class="fas fa-calendar-alt"></i>
+                                        Deadline: <?= $activity['due_date'] ? date('M j, Y', strtotime($activity['due_date'])) : 'None set' ?></small>
+                                    <?php if (!empty($activity['attachment_path'])): ?>
+                                        <small style="display:block;margin-top:.3rem"><a href="<?= BASE_URL . htmlspecialchars($activity['attachment_path']) ?>" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View attachment</a></small>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="act-actions">
                                     <span class="sub-badge"><i class="fas fa-check-circle"></i>
@@ -283,6 +343,7 @@ foreach ($activities as &$activity) {
 
         </div>
     </div>
+    <script src="<?= BASE_URL ?>assets/js/file-upload-rules.js"></script>
 </body>
 
 </html>

@@ -47,6 +47,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         // Correct code! Complete registration
         $pending = $_SESSION['pending_register'];
         $hashed_password = password_hash($pending['password'], PASSWORD_DEFAULT);
+        $verifiedEmail = trim($pending['email'] ?? '');
+        $selectedGrade = $pending['grade_level'] ?? '';
+        $selectedSection = trim($pending['section_name'] ?? '');
+        $gradeSection = in_array($selectedGrade, ['Grade 11', 'Grade 12'], true) && $selectedSection !== ''
+            ? $selectedGrade . ' - ' . $selectedSection
+            : ($pending['grade_section'] ?? '');
+
+        if (!filter_var($verifiedEmail, FILTER_VALIDATE_EMAIL)) {
+            $message = "Your email address was not saved. Please register again.";
+            $messageType = "error";
+        } elseif (!preg_match('/^Grade\s+(11|12)\s*-\s*.+$/', $gradeSection)) {
+            $message = "Your grade and section were not saved. Please register again.";
+            $messageType = "error";
+        } else {
 
         // Ensure student_number column exists for storing LRN
         $colCheck = $conn->query("SHOW COLUMNS FROM users LIKE 'student_number'");
@@ -76,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         }
 
         $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email, grade_section, student_number) VALUES (?, ?, 'student', ?, ?, ?, ?)");
-        $stmt->bind_param("ssssss", $pending['username'], $hashed_password, $pending['fullname'], $pending['email'], $pending['grade_section'], $newStudentNumber);
+        $stmt->bind_param("ssssss", $pending['username'], $hashed_password, $pending['fullname'], $verifiedEmail, $gradeSection, $newStudentNumber);
 
         if ($stmt->execute()) {
             // Clear verification session
@@ -93,6 +107,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         }
         $stmt->close();
         $conn->close();
+        }
     }
 }
 ?>

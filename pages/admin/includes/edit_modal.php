@@ -4,7 +4,7 @@
   <div id="editBackdrop" style="position:absolute;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)"></div>
   <!-- Dialog -->
   <div
-    style="position:relative;background:#fff;border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s ease;margin:1rem">
+    style="position:relative;background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:calc(100vh - 2rem);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .25s ease;margin:1rem">
     <!-- Header -->
     <div
       style="padding:1.2rem 1.5rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
@@ -48,6 +48,15 @@
             onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
         </div>
 
+        <!-- Email -->
+        <div>
+          <label for="edit_email"
+            style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Email Address</label>
+          <input type="email" name="email" id="edit_email"
+            style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
+            onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
+        </div>
+
         <!-- Username -->
         <div>
           <label
@@ -81,16 +90,27 @@
           <div>
             <label
               style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Student
-              Number</label>
-            <input type="text" name="student_number" id="edit_student_number"
+              Number (12 digits)</label>
+            <input type="text" name="student_number" id="edit_student_number" minlength="12" maxlength="12"
+              inputmode="numeric" pattern="[0-9]{12}" required
               style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
               onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
+          </div>
+          <div>
+            <label for="edit_grade_level"
+              style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Grade Level</label>
+            <select name="grade_level" id="edit_grade_level"
+              style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;cursor:pointer">
+              <option value="">-- Select Grade Level --</option>
+              <option value="11">Grade 11</option>
+              <option value="12">Grade 12</option>
+            </select>
           </div>
           <div>
             <label
               style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Section</label>
             <select name="grade_section" id="edit_grade_section"
-              style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;appearance:none">
+              style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;cursor:pointer">
               <option value="">-- Select Section --</option>
               <?php
               $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
@@ -156,6 +176,7 @@
 
         document.getElementById('edit_id').value = data.id;
         document.getElementById('edit_fullname').value = data.fullname;
+        document.getElementById('edit_email').value = data.email || '';
         document.getElementById('edit_username').value = data.username;
         document.getElementById('editModalSubtitle').textContent = data.role.charAt(0).toUpperCase() + data.role.slice(1) + ' — ID #' + data.id;
 
@@ -163,7 +184,9 @@
         if (data.role === 'student') {
           sf.style.display = 'flex';
           document.getElementById('edit_student_number').value = data.student_number || '';
-          document.getElementById('edit_grade_section').value = data.grade_section || '';
+          const gradeMatch = (data.grade_section || '').match(/^Grade\s+(11|12)\s*-/i);
+          document.getElementById('edit_grade_level').value = gradeMatch ? gradeMatch[1] : '';
+          document.getElementById('edit_grade_section').value = (data.grade_section || '').replace(/^Grade\s+(?:11|12)\s*-\s*/i, '');
         } else {
           sf.style.display = 'none';
         }
@@ -183,6 +206,10 @@
 
   function submitEditForm(e) {
     e.preventDefault();
+    if (document.getElementById('studentFields').style.display !== 'none' && !document.getElementById('edit_grade_level').value) {
+      showModalFlash('Please select the student’s grade level.', 'error');
+      return;
+    }
     const pw = document.getElementById('edit_password').value;
     if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw))) {
       showModalFlash('Password must be at least 8 characters long and contain uppercase, lowercase, and a number', 'error');

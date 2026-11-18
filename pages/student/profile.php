@@ -28,7 +28,6 @@ if ($u) {
 
 // ── 2. Handle Profile Update ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $fullname = trim($_POST['fullname'] ?? ($user['fullname'] ?? ''));
     $email = trim($_POST['email'] ?? ($user['email'] ?? ''));
     $student_number = trim($user['student_number'] ?? '');
     $current_password = $_POST['current_password'] ?? '';
@@ -36,9 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $confirm_password = $_POST['confirm_password'] ?? '';
     $remove_avatar = isset($_POST['remove_avatar']) && $_POST['remove_avatar'] == '1';
 
-    if (empty($fullname)) {
-        $error_msg = "Full name cannot be empty.";
-    } elseif (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error_msg = "Please enter a valid email address.";
     } else {
         $update_password = false;
@@ -111,31 +108,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($error_msg)) {
             if ($update_password) {
-                $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, profile_pic=?, password=? WHERE id=?");
+                $stmt = $conn->prepare("UPDATE users SET email=?, profile_pic=?, password=? WHERE id=?");
                 if (!$stmt) {
                     // Fallback: profile_pic column may not exist on this server
-                    $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, password=? WHERE id=?");
+                    $stmt = $conn->prepare("UPDATE users SET email=?, password=? WHERE id=?");
                     if ($stmt)
-                        $stmt->bind_param("sssi", $fullname, $email, $hashed, $student_id);
+                        $stmt->bind_param("ssi", $email, $hashed, $student_id);
                 } else {
-                    $stmt->bind_param("ssssi", $fullname, $email, $profile_pic_path, $hashed, $student_id);
+                    $stmt->bind_param("sssi", $email, $profile_pic_path, $hashed, $student_id);
                 }
             } else {
-                $stmt = $conn->prepare("UPDATE users SET fullname=?, email=?, profile_pic=? WHERE id=?");
+                $stmt = $conn->prepare("UPDATE users SET email=?, profile_pic=? WHERE id=?");
                 if (!$stmt) {
                     // Fallback: profile_pic column may not exist on this server
-                    $stmt = $conn->prepare("UPDATE users SET fullname=?, email=? WHERE id=?");
+                    $stmt = $conn->prepare("UPDATE users SET email=? WHERE id=?");
                     if ($stmt)
-                        $stmt->bind_param("ssi", $fullname, $email, $student_id);
+                        $stmt->bind_param("si", $email, $student_id);
                 } else {
-                    $stmt->bind_param("sssi", $fullname, $email, $profile_pic_path, $student_id);
+                    $stmt->bind_param("ssi", $email, $profile_pic_path, $student_id);
                 }
             }
 
             if ($stmt && $stmt->execute()) {
-                $_SESSION['fullname'] = $fullname;
                 $success_msg = "Profile updated successfully!";
-                $user['fullname'] = $fullname;
                 $user['email'] = $email;
                 $user['profile_pic'] = $profile_pic_path;
                 if ($update_password) {
@@ -197,6 +192,13 @@ if ($s_stmt) {
 $student_name = $user['fullname'] ?? 'Student';
 $student_email = $user['email'] ?? '';
 $student_sec = $user['grade_section'] ?? 'Unassigned';
+$student_sec = trim($student_sec);
+$has_grade = preg_match('/^Grade\s+(11|12)\s*-\s*(.+)$/i', $student_sec, $grade_section_parts);
+$grade_section_display = $student_sec === '' || strcasecmp($student_sec, 'Unassigned') === 0
+    ? 'Not assigned'
+    : ($has_grade
+        ? $grade_section_parts[1] . ' - ' . trim($grade_section_parts[2])
+        : 'Grade not set · ' . $student_sec);
 $student_num = !empty($user['student_number']) ? $user['student_number'] : 'Not set';
 $username = $user['username'] ?? '';
 $profile_pic = $user['profile_pic'] ?? '';
@@ -724,20 +726,18 @@ $initials = strtoupper(substr($student_name, 0, 1));
                                         <span>@<?= htmlspecialchars($username) ?></span>
                                     </div>
                                 </div>
-                                <?php if (!empty($student_email)): ?>
-                                    <div class="info-item">
-                                        <div class="info-icon"><i class="fas fa-envelope"></i></div>
-                                        <div class="info-text">
-                                            <label>Email</label>
-                                            <span><?= htmlspecialchars($student_email) ?></span>
-                                        </div>
+                                <div class="info-item">
+                                    <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                                    <div class="info-text">
+                                        <label>Email</label>
+                                        <span><?= $student_email !== '' ? htmlspecialchars($student_email) : 'Not set' ?></span>
                                     </div>
-                                <?php endif; ?>
+                                </div>
                                 <div class="info-item">
                                     <div class="info-icon"><i class="fas fa-users"></i></div>
                                     <div class="info-text">
-                                        <label>Section / Year</label>
-                                        <span><?= htmlspecialchars($student_sec) ?></span>
+                                        <label>Grade &amp; Section</label>
+                                        <span><?= htmlspecialchars($grade_section_display) ?></span>
                                     </div>
                                 </div>
                             </div>
@@ -753,13 +753,14 @@ $initials = strtoupper(substr($student_name, 0, 1));
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Full Name</label>
-                                    <input type="text" name="fullname" value="<?= htmlspecialchars($student_name) ?>"
-                                        required>
+                                    <input type="text" value="<?= htmlspecialchars($student_name) ?>" disabled
+                                        style="background:#F4F5FB;color:#6B7280;cursor:not-allowed;">
+                                    <small>Contact an admin to change your name.</small>
                                 </div>
                                 <div class="form-group">
                                     <label>Email Address</label>
                                     <input type="email" name="email" value="<?= htmlspecialchars($student_email) ?>"
-                                        placeholder="student@example.com">
+                                        placeholder="student@example.com" required>
                                 </div>
                             </div>
 

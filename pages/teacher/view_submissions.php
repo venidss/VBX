@@ -1,11 +1,13 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../lib/activity_deadline.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
+ensureActivityDeadlineColumn($conn);
 
 $teacher_id = $_SESSION['user_id'];
 $uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
@@ -13,8 +15,8 @@ $uStmt->bind_param("i", $teacher_id);
 $uStmt->execute();
 $teacher_name = $uStmt->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
 
-$activity_id = $_GET['activity_id'] ?? null;
-$course_id = $_GET['course_id'] ?? null;
+$activity_id = (int) ($_GET['activity_id'] ?? 0);
+$course_id = (int) ($_GET['course_id'] ?? 0);
 
 if (!$activity_id || !$course_id) {
     header('Location: ' . BASE_URL . 'pages/teacher/dashboard.php');
@@ -26,23 +28,32 @@ $stmt = $conn->prepare("
     SELECT a.*, c.course_name 
     FROM activities a 
     JOIN courses c ON a.course_id = c.id 
-    WHERE a.id = ? AND c.id = ?
+    WHERE a.id = ? AND c.id = ? AND c.teacher_id = ?
 ");
-$stmt->bind_param("ii", $activity_id, $course_id);
+$stmt->bind_param("iii", $activity_id, $course_id, $teacher_id);
 $stmt->execute();
 $activity = $stmt->get_result()->fetch_assoc();
+if (!$activity) {
+    header('Location: ' . BASE_URL . 'pages/teacher/dashboard.php');
+    exit();
+}
 
-// Fetch all submissions for this activity
+// Include enrolled students who have not submitted.
 $submissions_stmt = $conn->prepare("
-    SELECT s.*, u.fullname, u.student_number 
-    FROM activity_submissions s
-    JOIN users u ON s.student_id = u.id
-    WHERE s.activity_id = ?
-    ORDER BY s.submission_date DESC
+    SELECT s.*, u.id AS enrolled_student_id, u.fullname, u.student_number
+    FROM (
+        SELECT student_id FROM enrollments WHERE course_id = ?
+        UNION
+        SELECT student_id FROM activity_submissions WHERE activity_id = ?
+    ) participants
+    JOIN users u ON participants.student_id = u.id
+    LEFT JOIN activity_submissions s ON s.student_id = u.id AND s.activity_id = ?
+    ORDER BY s.id IS NULL, s.submission_date DESC, u.fullname
 ");
-$submissions_stmt->bind_param("i", $activity_id);
+$submissions_stmt->bind_param("iii", $course_id, $activity_id, $activity_id);
 $submissions_stmt->execute();
-$submissions = $submissions_stmt->get_result();
+$students = $submissions_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$submittedCount = count(array_filter($students, fn($student) => $student['id'] !== null));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -217,30 +228,42 @@ $submissions = $submissions_stmt->get_result();
                 </div>
                 <div class="panel-body" style="font-size:.88rem;color:#5A5980">
                     <?= nl2br(htmlspecialchars($activity['instructions'])) ?>
+                    <div style="margin-top:.75rem;font-weight:600">
+                        <i class="fas fa-calendar-alt"></i> Deadline:
+                        <?= $activity['due_date'] ? date('M j, Y', strtotime($activity['due_date'])) : 'None set' ?>
+                    </div>
                 </div>
             </div>
 
             <!-- Submissions list -->
             <div class="panel">
                 <div class="panel-header">
-                    <h3><i class="fas fa-file-alt"></i> Submissions (<?= $submissions->num_rows ?>)</h3>
+                    <h3><i class="fas fa-file-alt"></i> Submissions (<?= $submittedCount ?> / <?= count($students) ?>)</h3>
                 </div>
                 <div class="panel-body">
-                    <?php if ($submissions->num_rows > 0): ?>
-                        <?php while ($sub = $submissions->fetch_assoc()): ?>
-                            <div class="sub-item" id="submission-<?= $sub['id'] ?>">
+                    <?php if ($students): ?>
+                        <?php foreach ($students as $sub):
+                            $hasSubmitted = $sub['id'] !== null;
+                            $timing = activityTimingLabel($activity['due_date'], $sub['submission_date']); ?>
+                            <div class="sub-item" id="<?= $hasSubmitted ? 'submission-' . $sub['id'] : 'student-' . $sub['enrolled_student_id'] ?>">
                                 <div
                                     style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
                                     <div style="flex:1">
                                         <div class="student-name"><?= htmlspecialchars($sub['fullname']) ?></div>
-                                        <div class="student-meta">Student ID: <?= htmlspecialchars($sub['student_number']) ?>
-                                            &nbsp;|&nbsp; Submitted:
-                                            <?= date('M d, Y g:i A', strtotime($sub['submission_date'])) ?>
+                                        <div class="student-meta">LRN: <?= htmlspecialchars($sub['student_number'] ?? '') ?>
+                                            <?php if ($hasSubmitted): ?>
+                                                &nbsp;|&nbsp; Submitted: <?= date('M d, Y g:i A', strtotime($sub['submission_date'])) ?>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div style="font-size:.78rem;font-weight:700;margin:.4rem 0;color:<?= $hasSubmitted ? ($timing === 'On time' ? '#166534' : '#b45309') : '#b91c1c' ?>">
+                                            <i class="fas <?= $hasSubmitted ? ($timing === 'On time' ? 'fa-check-circle' : 'fa-clock') : 'fa-exclamation-circle' ?>"></i>
+                                            <?= htmlspecialchars($timing) ?>
                                         </div>
 
+                                        <?php if ($hasSubmitted): ?>
                                         <div class="sub-text">
                                             <strong>Submission Text:</strong><br>
-                                            <?= nl2br(htmlspecialchars($sub['submission_text'])) ?>
+                                            <?= nl2br(htmlspecialchars($sub['submission_text'] ?? '')) ?>
                                         </div>
 
                                         <?php if ($sub['submission_file']): ?>
@@ -261,8 +284,12 @@ $submissions = $submissions_stmt->get_result();
                                                 </div>
                                             <?php endif; ?>
                                         <?php endif; ?>
+                                        <?php else: ?>
+                                            <div class="sub-text">No submission yet.</div>
+                                        <?php endif; ?>
                                     </div>
 
+                                    <?php if ($hasSubmitted): ?>
                                     <div class="sub-actions">
                                         <a href="<?= BASE_URL ?>pages/teacher/view_submission.php?id=<?= $sub['id'] ?>&course_id=<?= $course_id ?>&return_url=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
                                             class="btn-secondary btn-sm"><i class="fas fa-eye"></i> Details</a>
@@ -274,12 +301,13 @@ $submissions = $submissions_stmt->get_result();
                                             onclick="return confirm('Delete this submission? Use this if the student uploaded the wrong file or made a mistake. The student will be able to resubmit.')"><i
                                                 class="fas fa-trash"></i> Delete</a>
                                     </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     <?php else: ?>
                         <div class="empty-state"><i class="fas fa-inbox"></i>
-                            <p>No submissions yet for this activity.</p>
+                            <p>No students are enrolled in this course yet.</p>
                         </div>
                     <?php endif; ?>
                 </div>

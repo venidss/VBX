@@ -41,31 +41,77 @@ if (!empty($password)) {
 }
 
 // Get role
-$stmt = $conn->prepare("SELECT role FROM users WHERE id=?");
+$stmt = $conn->prepare("SELECT role, email FROM users WHERE id=?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
 $role = $row['role'] ?? '';
+$email = trim($_POST['email'] ?? ($row['email'] ?? ''));
+
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $error = 'Please enter a valid email address.';
+} elseif ($email !== '') {
+    $emailCheck = $conn->prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id <> ? LIMIT 1');
+    $emailCheck->bind_param('si', $email, $id);
+    $emailCheck->execute();
+    $error = $emailCheck->get_result()->fetch_assoc() ? 'That email address is already used by another account.' : '';
+    $emailCheck->close();
+} else {
+    $error = '';
+}
+if ($error !== '') {
+    if ($isAjax) {
+        echo json_encode(['success' => false, 'message' => $error]);
+        exit();
+    }
+    $_SESSION['message'] = 'Error: ' . $error;
+    header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/dashboard.php')));
+    exit();
+}
 
 if ($role === 'student') {
     $student_number = trim($_POST['student_number'] ?? '');
-    $grade_section = trim($_POST['grade_section'] ?? '');
+    if (!preg_match('/^\d{12}$/', $student_number)) {
+        $error = 'LRN must contain exactly 12 numbers.';
+        if ($isAjax) {
+            echo json_encode(['success' => false, 'message' => $error]);
+            exit();
+        }
+        $_SESSION['message'] = 'Error: ' . $error;
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/dashboard.php')));
+        exit();
+    }
+    $grade_level = trim($_POST['grade_level'] ?? '');
+    $section_name = trim($_POST['grade_section'] ?? '');
+    if (!in_array($grade_level, ['11', '12'], true) || $section_name === '') {
+        $error = 'Please select a grade level and section.';
+        if ($isAjax) {
+            echo json_encode(['success' => false, 'message' => $error]);
+            exit();
+        }
+        $_SESSION['admin_msg'] = $error;
+        $_SESSION['admin_msg_type'] = 'error';
+        $_SESSION['message'] = 'Error: ' . $error;
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/dashboard.php')));
+        exit();
+    }
+    $grade_section = 'Grade ' . $grade_level . ' - ' . $section_name;
     if (!empty($password)) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,password=?,student_number=?,grade_section=? WHERE id=?");
-        $stmt->bind_param("sssssi", $username, $fullname, $hashed, $student_number, $grade_section, $id);
+        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,email=?,password=?,student_number=?,grade_section=? WHERE id=?");
+        $stmt->bind_param("ssssssi", $username, $fullname, $email, $hashed, $student_number, $grade_section, $id);
     } else {
-        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,student_number=?,grade_section=? WHERE id=?");
-        $stmt->bind_param("ssssi", $username, $fullname, $student_number, $grade_section, $id);
+        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,email=?,student_number=?,grade_section=? WHERE id=?");
+        $stmt->bind_param("sssssi", $username, $fullname, $email, $student_number, $grade_section, $id);
     }
 } else {
     if (!empty($password)) {
         $hashed = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,password=? WHERE id=?");
-        $stmt->bind_param("sssi", $username, $fullname, $hashed, $id);
+        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,email=?,password=? WHERE id=?");
+        $stmt->bind_param("ssssi", $username, $fullname, $email, $hashed, $id);
     } else {
-        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=? WHERE id=?");
-        $stmt->bind_param("ssi", $username, $fullname, $id);
+        $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,email=? WHERE id=?");
+        $stmt->bind_param("sssi", $username, $fullname, $email, $id);
     }
 }
 
@@ -76,6 +122,7 @@ if ($stmt->execute()) {
     }
     $_SESSION['teacher_msg'] = 'User updated successfully';
     $_SESSION['teacher_type'] = 'success';
+    $_SESSION['message'] = 'User updated successfully';
 } else {
     if ($isAjax) {
         echo json_encode(['success' => false, 'message' => 'DB error: ' . $stmt->error]);
@@ -83,6 +130,7 @@ if ($stmt->execute()) {
     }
     $_SESSION['teacher_msg'] = 'Error: ' . $stmt->error;
     $_SESSION['teacher_type'] = 'error';
+    $_SESSION['message'] = 'Error: ' . $stmt->error;
 }
 
 // Redirect back to referrer or dashboard

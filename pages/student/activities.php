@@ -1,11 +1,14 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../lib/activity_deadline.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
   header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
+ensureActivityDeadlineColumn($conn);
+ensureActivityAttachmentColumn($conn);
 
 $student_id = $_SESSION['user_id'];
 $course_id = $_GET['course_id'] ?? null;
@@ -529,6 +532,18 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                   <div class="ac-title"><?= htmlspecialchars($activity['title']) ?></div>
                   <div class="ac-instructions">
                     <?= nl2br(htmlspecialchars($activity['instructions'] ?? 'No instructions provided.')) ?>
+                  </div>
+                  <?php if (!empty($activity['attachment_path'])): ?>
+                    <div style="margin-top:.45rem;font-size:.8rem">
+                      <a href="<?= BASE_URL . htmlspecialchars($activity['attachment_path']) ?>" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View activity attachment</a>
+                    </div>
+                  <?php endif; ?>
+                  <div style="font-size:.76rem;color:#5A5980;margin-top:.45rem">
+                    <i class="fas fa-calendar-alt"></i> Deadline:
+                    <?= $activity['due_date'] ? date('M j, Y', strtotime($activity['due_date'])) : 'None set' ?>
+                    <?php if ($activity['submission_date']): ?>
+                      &nbsp;·&nbsp; <?= htmlspecialchars(activityTimingLabel($activity['due_date'], $activity['submission_date'])) ?>
+                    <?php endif; ?>
                   </div>
                   <div style="margin-top:.45rem">
                     <span class="status-pill <?= $pillClass ?>">

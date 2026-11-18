@@ -1,11 +1,13 @@
 <?php
 include __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../lib/activity_deadline.php';
 session_start();
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
     header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
+ensureActivityDeadlineColumn($conn);
 
 $student_id = $_SESSION['user_id'];
 $activity_id = intval($_GET['activity_id'] ?? 0);
@@ -58,6 +60,8 @@ $flash = '';
 if (isset($_GET['success'])) $flash = 'success';
 if (isset($_GET['error'])) $flash = 'error';
 if (isset($_GET['locked'])) $flash = 'locked';
+$uploadError = $_SESSION['activity_upload_error'] ?? '';
+unset($_SESSION['activity_upload_error']);
 
 $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
 ?>
@@ -342,7 +346,7 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
             <?php elseif ($flash === 'locked'): ?>
                 <div class="flash error"><i class="fas fa-lock"></i> Your submission is already graded and cannot be updated.</div>
             <?php elseif ($flash === 'error'): ?>
-                <div class="flash error"><i class="fas fa-exclamation-circle"></i> Something went wrong. Please try again.</div>
+                <div class="flash error"><i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($uploadError ?: 'Something went wrong. Please try again.') ?></div>
             <?php endif; ?>
 
             <?php if (!empty($activity['instructions'])): ?>
@@ -352,6 +356,10 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
                     </div>
                     <div class="panel-body" style="font-size:.88rem;color:#5A5980">
                         <?= nl2br(htmlspecialchars($activity['instructions'])) ?>
+                    <div style="margin-top:.75rem;font-weight:600">
+                        <i class="fas fa-calendar-alt"></i> Deadline:
+                        <?= $activity['due_date'] ? date('M j, Y', strtotime($activity['due_date'])) : 'None set' ?>
+                    </div>
                     </div>
                 </div>
             <?php endif; ?>
@@ -364,6 +372,7 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
                     <div class="panel-body">
                         <div class="meta-row">
                             <span><strong>Submitted:</strong> <?= date('M j, Y g:i A', strtotime($submission['submission_date'])) ?></span>
+                            <span><strong>Timing:</strong> <?= htmlspecialchars(activityTimingLabel($activity['due_date'], $submission['submission_date'])) ?></span>
                             <?php if (!empty($submission['grade'])): ?>
                                 <span class="grade-badge"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($submission['grade']) ?>%</span>
                             <?php else: ?>
@@ -410,7 +419,7 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
                             <i class="fas fa-arrow-left"></i> Back to Activities
                         </a>
                     <?php else: ?>
-                        <form action="<?= BASE_URL ?>handlers/handle_activity_submission.php" method="POST" enctype="multipart/form-data">
+                        <form action="<?= BASE_URL ?>handlers/handle_activity_submission.php?activity_id=<?= $activity_id ?>" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="activity_id" value="<?= htmlspecialchars($activity_id) ?>">
 
                             <div class="form-group">
@@ -425,14 +434,16 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
                                 <label class="form-label" for="submission_file">
                                     <i class="fas fa-paperclip"></i> Attach File <span style="font-weight:400;color:#9ca3af">(optional)</span>
                                 </label>
-                                <input type="file" id="submission_file" name="submission_file" class="form-control">
+                                <input type="file" id="submission_file" name="submission_file" class="form-control" data-upload-rules
+                                    accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+                                <div id="submission_file-error" class="flash error" role="alert" style="display:none"></div>
                                 <?php if (!empty($submission['submission_file'])): ?>
                                     <a href="<?= BASE_URL ?><?= htmlspecialchars($submission['submission_file']) ?>" target="_blank" class="current-file">
                                         <i class="fas fa-file"></i>
                                         Current: <?= htmlspecialchars(basename($submission['submission_file'])) ?>
                                     </a>
                                 <?php endif; ?>
-                                <div class="file-note"><i class="fas fa-info-circle"></i> Uploading a new file will replace the existing one.</div>
+                                <div class="file-note"><i class="fas fa-info-circle"></i> PDF, Word, PowerPoint, or image files only. Maximum 50 MB. Uploading a new file replaces the existing one.</div>
                             </div>
 
                             <div class="form-actions">
@@ -451,6 +462,7 @@ $isGraded = $submission && ($submission['status'] ?? '') === 'graded';
 
         </div>
     </div>
+    <script src="<?= BASE_URL ?>assets/js/file-upload-rules.js"></script>
 </body>
 
 </html>

@@ -140,7 +140,7 @@ unset($_SESSION['message']);
                     <?php if (!empty($message)): ?>
                         <div
                             class="alert <?= strpos($message, 'Error') !== false ? 'alert-danger' : 'alert-success' ?> alert-dismissible fade show">
-                            <?= $message ?>
+                            <?= htmlspecialchars($message) ?>
                             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
                     <?php endif; ?>
@@ -155,6 +155,13 @@ unset($_SESSION['message']);
                             <input type="text" name="fullname" class="form-control"
                                 value="<?= htmlspecialchars($user['fullname']) ?>" required>
                             <div class="invalid-feedback">Please enter full name</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Email Address</label>
+                            <input type="email" name="email" id="email" class="form-control"
+                                value="<?= htmlspecialchars($user['email'] ?? '') ?>">
+                            <div class="invalid-feedback">Please enter a valid email address</div>
                         </div>
 
                         <div class="mb-3">
@@ -175,10 +182,22 @@ unset($_SESSION['message']);
 
                         <?php if ($user['role'] === 'student'): ?>
                             <div class="mb-3">
-                                <label class="form-label">Student Number</label>
+                                <label class="form-label">LRN (12 digits)</label>
                                 <input type="text" name="student_number" class="form-control"
-                                    value="<?= htmlspecialchars($user['student_number']) ?>" required>
-                                <div class="invalid-feedback">Please enter student number</div>
+                                    value="<?= htmlspecialchars($user['student_number']) ?>" minlength="12" maxlength="12"
+                                    inputmode="numeric" pattern="[0-9]{12}" required>
+                                <div class="invalid-feedback">LRN must contain exactly 12 numbers</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="grade_level">Grade Level</label>
+                                <?php preg_match('/^Grade\s+(11|12)\s*-/i', $user['grade_section'] ?? '', $gradeMatch); ?>
+                                <select name="grade_level" id="grade_level" class="form-select" required>
+                                    <option value="">-- Select Grade Level --</option>
+                                    <option value="11" <?= ($gradeMatch[1] ?? '') === '11' ? 'selected' : '' ?>>Grade 11</option>
+                                    <option value="12" <?= ($gradeMatch[1] ?? '') === '12' ? 'selected' : '' ?>>Grade 12</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a grade level</div>
                             </div>
 
                             <div class="mb-3">
@@ -187,7 +206,7 @@ unset($_SESSION['message']);
                                     <?php
                                     $sections = ['Luna', 'Rizal', 'Mabini', 'Palma', 'Bonifacio'];
                                     foreach ($sections as $sec) {
-                                        $selected = ($user['grade_section'] === $sec) ? 'selected' : '';
+                                        $selected = (preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', $user['grade_section'] ?? '') === $sec) ? 'selected' : '';
                                         echo "<option value='$sec' $selected>$sec</option>";
                                     }
                                     ?>

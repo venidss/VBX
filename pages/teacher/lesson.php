@@ -670,7 +670,7 @@ foreach ($all_sections as $s) {
     <script>
         function openPdf(path, title) {
             document.getElementById('pdfTitle').innerText = title;
-            document.getElementById('pdfFrame').src = path;
+            document.getElementById('pdfFrame').src = '<?= BASE_URL ?>' + path.replace(/^\.?\//, '');
             document.getElementById('pdfOverlay').classList.add('show');
         }
         function closePdf() {

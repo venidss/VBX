@@ -51,7 +51,7 @@ $conn->query("CREATE TABLE IF NOT EXISTS enrollments (
 
 // Get enrolled students with INNER JOIN
 $enrolled_students = [];
-$sql = "SELECT u.id, u.fullname, u.username 
+$sql = "SELECT u.id, u.fullname, u.username, u.student_number, u.grade_section, u.email
         FROM enrollments e 
         INNER JOIN users u ON u.id = e.student_id 
         WHERE e.course_id = " . intval($course_id) . " 
@@ -66,6 +66,22 @@ if ($result === false) {
     while ($row = $result->fetch_assoc()) {
         $enrolled_students[] = $row;
     }
+}
+
+if (isset($_GET['export']) && $_GET['export'] === 'csv') {
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="enrolled-students-course-' . (int) $course_id . '.csv"');
+    $output = fopen('php://output', 'w');
+    fputcsv($output, ['Full Name', 'Username', 'LRN', 'Grade & Section', 'Email']);
+    foreach ($enrolled_students as $student) {
+        $cells = array_map(static function ($value) {
+            $value = (string) ($value ?? '');
+            return preg_match('/^[=+@\-\t\r]/', $value) ? "'" . $value : $value;
+        }, [$student['fullname'], $student['username'], $student['student_number'], $student['grade_section'], $student['email']]);
+        fputcsv($output, $cells);
+    }
+    fclose($output);
+    exit();
 }
 
 // Fetch other courses owned by this teacher for transfer options
@@ -86,7 +102,7 @@ $stmt_courses->close();
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Enroll Students - <?php echo htmlspecialchars($course['title'] ?? 'Course'); ?></title>
+    <title>Enrolled Students - <?php echo htmlspecialchars($course['course_name'] ?? 'Course'); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -260,7 +276,7 @@ $stmt_courses->close();
                 <i class="fas fa-arrow-left"></i> Back to Course
             </a>
             <h5 style="margin-top: 10px;"><i class="fas fa-user-plus"></i> Enrolled Students -
-                <?php echo htmlspecialchars($course['title'] ?? 'Course'); ?>
+                <?php echo htmlspecialchars($course['course_name'] ?? 'Course'); ?>
             </h5>
         </div>
     </nav>
@@ -283,6 +299,7 @@ $stmt_courses->close();
         <!-- Enrolled Students List -->
         <div class="section-header">
             <h2><i class="fas fa-users"></i> Enrolled Students (<?php echo count($enrolled_students); ?>)</h2>
+            <a class="btn btn-sm btn-outline-primary" href="?course_id=<?= (int) $course_id ?>&export=csv"><i class="fas fa-download"></i> Export CSV</a>
         </div>
 
         <?php if (empty($enrolled_students)): ?>
@@ -453,7 +470,7 @@ $stmt_courses->close();
 
                     // Render metadata
                     const s = data.student;
-                    document.getElementById('workStudentMeta').textContent = `${s.fullname} (ID: ${s.student_number || 'N/A'} | Section: ${s.grade_section || 'N/A'})`;
+            document.getElementById('workStudentMeta').textContent = `${s.fullname} (LRN: ${s.student_number || 'N/A'} | Section: ${s.grade_section || 'N/A'})`;
 
                     // Render activities
                     const actContainer = document.getElementById('activities-list');

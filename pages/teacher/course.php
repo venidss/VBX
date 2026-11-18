@@ -29,6 +29,15 @@ $course = $stmt->get_result()->fetch_assoc();
 if (!$course)
     die("Course not found or access denied.");
 
+$course_section_name = '';
+if (!empty($course['section_id'])) {
+    $sectionStmt = $conn->prepare("SELECT name FROM sections WHERE id = ?");
+    $sectionStmt->bind_param("i", $course['section_id']);
+    $sectionStmt->execute();
+    $course_section_name = $sectionStmt->get_result()->fetch_assoc()['name'] ?? '';
+    $sectionStmt->close();
+}
+
 // Get counts
 $lectureCount = $conn->prepare("SELECT COUNT(*) c FROM lectures WHERE course_id=?");
 $lectureCount->bind_param("i", $course_id);
@@ -535,6 +544,7 @@ $leaveCount = $leaveRequests->num_rows;
                         </h1>
                         <p>Student Enrollment Code: <span
                                 class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+                        <p>Section: <?= htmlspecialchars($course_section_name ?: 'Not assigned') ?></p>
                     </div>
                     <a href="<?= BASE_URL ?>pages/teacher/dashboard.php" class="back-link">
                         <i class="fas fa-arrow-left"></i> Back to Dashboard

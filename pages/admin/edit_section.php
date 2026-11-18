@@ -47,8 +47,8 @@ try {
     $st->execute();
 
     // Update students' grade_section
-    $st2 = $conn->prepare("UPDATE users SET grade_section = ? WHERE grade_section = ? AND role = 'student'");
-    $st2->bind_param("ss", $new_name, $old_name);
+    $st2 = $conn->prepare("UPDATE users SET grade_section = CASE WHEN grade_section LIKE 'Grade 11 - %' THEN CONCAT('Grade 11 - ', ?) WHEN grade_section LIKE 'Grade 12 - %' THEN CONCAT('Grade 12 - ', ?) ELSE ? END WHERE SUBSTRING_INDEX(grade_section, ' - ', -1) = ? AND role = 'student'");
+    $st2->bind_param("ssss", $new_name, $new_name, $new_name, $old_name);
     $st2->execute();
 
     $conn->commit();

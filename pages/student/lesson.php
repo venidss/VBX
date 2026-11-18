@@ -10,6 +10,19 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'student') {
 $student_id = (int) $_SESSION['user_id'];
 $lesson_number = (int) ($_GET['lesson'] ?? 1);
 $section_number = (int) ($_GET['section'] ?? 1);
+$course_id = filter_input(INPUT_GET, 'course_id', FILTER_VALIDATE_INT);
+if (!$course_id) {
+    // Older lesson links omitted the course ID. Recover the student's current enrollment.
+    $course_stmt = $conn->prepare("SELECT course_id FROM enrollments WHERE student_id = ? ORDER BY id DESC LIMIT 1");
+    $course_stmt->bind_param("i", $student_id);
+    $course_stmt->execute();
+    $course_id = (int) ($course_stmt->get_result()->fetch_assoc()['course_id'] ?? 0);
+    $course_stmt->close();
+}
+if (!$course_id) {
+    header("Location: " . BASE_URL . "pages/student/dashboard.php");
+    exit();
+}
 
 // Fetch all sections for this lesson
 $secs_stmt = $conn->prepare("SELECT * FROM lesson_sections WHERE lesson_number = ? ORDER BY section_number");
@@ -56,7 +69,7 @@ $unlocked_ids = array_unique($unlocked_ids);
 
 // Guard: if student tries to access a locked section, redirect to first
 if (!in_array($current_section_id, $unlocked_ids)) {
-    header("Location: " . BASE_URL . "pages/student/lesson.php?lesson=$lesson_number&section=" . $all_sections[0]['section_number']);
+    header("Location: " . BASE_URL . "pages/student/lesson.php?lesson=$lesson_number&section=" . $all_sections[0]['section_number'] . "&course_id=$course_id");
     exit();
 }
 
@@ -127,6 +140,7 @@ foreach ($all_sections as $s) {
         <?= $section_number ?> — VB Explorer
     </title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -718,7 +732,7 @@ foreach ($all_sections as $s) {
             padding: 48px 24px
         }
 
-        .lesson-complete i {
+        .lesson-complete > i {
             font-size: 3rem;
             color: var(--accent);
             margin-bottom: 16px
@@ -812,7 +826,7 @@ foreach ($all_sections as $s) {
                     }
                     ?>
                     <?php if ($is_unlocked): ?>
-                        <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>"
+                        <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $snum ?>&course_id=<?= $course_id ?>"
                             class="sec-item <?= $is_active ? 'active' : 'unlocked' ?>">
                             <div class="sec-icon <?= $is_active ? 'si-active' : ($qdone ? 'si-done' : 'si-open') ?>">
                                 <?php if ($qdone && !$is_active): ?>
@@ -860,7 +874,7 @@ foreach ($all_sections as $s) {
                     </h1>
                 </div>
                 <div style="display:flex;gap:8px">
-                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
                         class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-arrow-left me-1"></i>Chapters
                     </a>
@@ -924,7 +938,7 @@ foreach ($all_sections as $s) {
                                     <?= round($prev_attempt['score'] / $prev_attempt['total_questions'] * 100) ?>%)
                                 </div>
                                 <?php if ($next_section): ?>
-                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
                                         class="btn-next-sec" style="display:inline-flex">
                                         <i class="fas fa-arrow-right"></i> Continue to
                                         <?= htmlspecialchars($next_section['title']) ?>
@@ -936,7 +950,7 @@ foreach ($all_sections as $s) {
                                         <p class="text-muted">You have completed all sections of Lesson
                                             <?= $lesson_number ?>.
                                         </p>
-                                        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
                                             class="btn-next-sec" style="display:inline-flex">
                                             <i class="fas fa-book-open"></i> Back to Chapters
                                         </a>
@@ -1004,13 +1018,13 @@ foreach ($all_sections as $s) {
 
                                 <!-- Next section button (shown on pass) -->
                                 <?php if ($next_section): ?>
-                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
                                         class="btn-next-sec" id="nextBtn">
                                         <i class="fas fa-arrow-right"></i> Continue to
                                         <?= htmlspecialchars($next_section['title']) ?>
                                     </a>
                                 <?php else: ?>
-                                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
                                         class="btn-next-sec" id="nextBtn">
                                         <i class="fas fa-trophy"></i> Lesson Complete — Back to Chapters
                                     </a>
@@ -1031,7 +1045,7 @@ foreach ($all_sections as $s) {
                     <?php if ($next_section && in_array((int) $next_section['id'], $unlocked_ids)): ?>
                         <div class="section-card" style="padding:20px 24px">
                             <p class="text-muted mb-3" style="font-size:.85rem">No quiz for this section.</p>
-                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $_GET['course_id'] ?? 1 ?>"
+                            <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
                                 class="btn-next-sec" style="display:inline-flex">
                                 <i class="fas fa-arrow-right"></i> Next:
                                 <?= htmlspecialchars($next_section['title']) ?>
@@ -1060,6 +1074,7 @@ foreach ($all_sections as $s) {
         </div>
     </div>
 
+    <script src="<?= BASE_URL ?>assets/js/app-alert.js"></script>
     <script>
         // ── Choice selection ──────────────────────────────────────────────────────
         function selectChoice(el, qid, choiceId) {
@@ -1094,10 +1109,10 @@ foreach ($all_sections as $s) {
             fetch('<?= BASE_URL ?>handlers/submit_section_quiz.php', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(data => {
-                    if (data.error) { alert(data.error); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; return; }
+                    if (data.error) { showAppAlert(data.error); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; return; }
                     showResult(data);
                 })
-                .catch(e => { alert('Network error. Please try again.'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; });
+                .catch(e => { showAppAlert('Network error. Please try again.'); btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Quiz'; });
         }
 
         function showResult(data) {

@@ -20,10 +20,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             FROM vbnet_simulations sim
             JOIN users u ON sim.student_id = u.id
             WHERE sim.problem_id = ?
+              AND (? = \'admin\' OR EXISTS (
+                  SELECT 1 FROM enrollments e
+                  JOIN courses c ON c.id = e.course_id
+                  WHERE e.student_id = sim.student_id AND c.teacher_id = ?
+              ))
             ORDER BY sim.updated_at DESC
         ');
         if ($q) {
-            $q->bind_param('s', $problem_id);
+            $viewer_id = (int) $_SESSION['user_id'];
+            $viewer_role = $_SESSION['role'];
+            $q->bind_param('ssi', $problem_id, $viewer_role, $viewer_id);
             $q->execute();
             $res = $q->get_result();
             $submissions = [];
@@ -84,6 +91,7 @@ $topics = getSimulationTopics();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulation Answer Keys | VB EXPLORER</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css">
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
         :root {
@@ -539,6 +547,7 @@ $topics = getSimulationTopics();
         </div>
     </div>
 
+    <script src="<?= BASE_URL ?>assets/js/app-alert.js"></script>
     <script>
         function filterProblems() {
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -640,12 +649,12 @@ $topics = getSimulationTopics();
                         }
                         document.getElementById('modalTableContainer').style.display = 'block';
                     } else {
-                        alert('Error: ' + data.message);
+                        showAppAlert('Error: ' + data.message);
                     }
                 })
                 .catch(err => {
                     document.getElementById('modalLoading').style.display = 'none';
-                    alert('Request failed: ' + err.message);
+                    showAppAlert('Request failed: ' + err.message);
                 });
         }
 

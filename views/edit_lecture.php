@@ -1,6 +1,7 @@
 ﻿<?php
 session_start();
 include __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../lib/allowed_upload.php';
 
 // Check teacher logged in
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
@@ -42,56 +43,62 @@ if ($lecture['teacher_id'] != $teacher_id) {
 
 $course_id = $lecture['course_id'];
 $message = "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    $message = 'The upload exceeded the server limit. Maximum file size is 50 MB.';
+}
 
 // Handle form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST)) {
     $title = trim($_POST['lecture_title'] ?? '');
     $content = $lecture['content']; // Keep existing content by default
     $old_file = $lecture['content'];
+    $new_file_path = null;
+    $upload_error = '';
 
     // Check if new file is uploaded
-    if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] == 0) {
+    if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $upload_error = validateActivityUpload($_FILES['lecture_file']) ?? '';
+    }
+    if ($upload_error === '' && isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] === UPLOAD_ERR_OK) {
         $uploadDir = __DIR__ . '/../uploads/lectures/';
         if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0777, true);
+            mkdir($uploadDir, 0755, true);
         }
-        $filename = basename($_FILES['lecture_file']['name']);
-        $targetFile = $uploadDir . time() . "_" . $filename;
+        $extension = strtolower(pathinfo($_FILES['lecture_file']['name'], PATHINFO_EXTENSION));
+        $targetFile = $uploadDir . bin2hex(random_bytes(16)) . '.' . $extension;
 
         if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
-            // Delete old file if exists
-            if (!empty($old_file)) {
-                $old_abs = __DIR__ . '/../' . $old_file;
-                if (file_exists($old_abs)) unlink($old_abs);
-            }
+            $new_file_path = $targetFile;
             $content = 'uploads/lectures/' . basename($targetFile);
         } else {
-            $message = "Failed to upload new file.";
+            $upload_error = "Failed to upload new file.";
         }
-    } else {
+    } elseif ($upload_error === '') {
         // Check if text content is provided
         $text_content = trim($_POST['lecture_content'] ?? '');
         if (!empty($text_content)) {
-            // Delete old file if exists and switching to text content
-            if (!empty($old_file)) {
-                $old_abs = __DIR__ . '/../' . $old_file;
-                if (file_exists($old_abs)) unlink($old_abs);
-            }
             $content = $text_content;
         }
     }
 
-    if ($title && $content) {
+    if ($upload_error !== '') {
+        $message = $upload_error;
+    } elseif ($title && $content) {
         $update_stmt = $conn->prepare("UPDATE lectures SET title = ?, content = ? WHERE id = ?");
         $update_stmt->bind_param("ssi", $title, $content, $lecture_id);
 
         if ($update_stmt->execute()) {
+            if ($content !== $old_file && str_starts_with($old_file, 'uploads/lectures/')) {
+                @unlink(__DIR__ . '/../' . $old_file);
+            }
             header("Location: " . BASE_URL . "pages/teacher/course.php?id=" . $course_id . "&message=Lecture updated successfully");
             exit();
         } else {
+            if ($new_file_path !== null) @unlink($new_file_path);
             $message = "Failed to update lecture: " . $update_stmt->error;
         }
     } else {
+        if ($new_file_path !== null) @unlink($new_file_path);
         $message = "Title and content are required.";
     }
 }
@@ -100,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $is_file = false;
 $file_name = '';
 if (!empty($lecture['content'])) {
-    if (strpos($lecture['content'], 'uploads/') === 0) {
+    if (preg_match('~^(?:uploads|Lectures)/~i', $lecture['content'])) {
         $is_file = true;
         $file_name = basename($lecture['content']);
     }
@@ -170,7 +177,7 @@ if (!empty($lecture['content'])) {
                             <div class="current-file-box">
                                 <i class="fas fa-file-alt"></i>
                                 <span><?= htmlspecialchars($file_name) ?></span>
-                                <a href="<?= BASE_URL . htmlspecialchars($lecture['content']) ?>" target="_blank" class="btn-secondary btn-sm">
+                                <a href="<?= BASE_URL ?>views/view_lecture.php?id=<?= (int) $lecture_id ?>" target="_blank" class="btn-secondary btn-sm">
                                     <i class="fas fa-eye"></i> View
                                 </a>
                             </div>
@@ -178,9 +185,10 @@ if (!empty($lecture['content'])) {
 
                         <div class="form-group">
                             <label class="form-label">Replace File</label>
-                            <input type="file" name="lecture_file" class="form-control"
-                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
-                            <p class="hint">Leave empty to keep the current file. Uploading a new file replaces it.</p>
+                            <input type="file" name="lecture_file" id="lecture_file" class="form-control" data-upload-rules
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+                            <small id="lecture_file-error" style="display:none;color:#b91c1c"></small>
+                            <p class="hint">Leave empty to keep the current file. PDF, Word, PowerPoint, or image, up to 50 MB.</p>
                         </div>
 
                         <div class="form-group">
@@ -199,9 +207,10 @@ if (!empty($lecture['content'])) {
 
                         <div class="form-group">
                             <label class="form-label">Or Upload a File</label>
-                            <input type="file" name="lecture_file" class="form-control"
-                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.avi">
-                            <p class="hint">Uploading a file will replace the text content above.</p>
+                            <input type="file" name="lecture_file" id="lecture_file" class="form-control" data-upload-rules
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+                            <small id="lecture_file-error" style="display:none;color:#b91c1c"></small>
+                            <p class="hint">Uploading a PDF, Word, PowerPoint, or image (up to 50 MB) will replace the text above.</p>
                         </div>
                     <?php endif; ?>
 
@@ -219,5 +228,6 @@ if (!empty($lecture['content'])) {
         </div>
     </div>
 </div>
+    <script src="<?= BASE_URL ?>assets/js/file-upload-rules.js"></script>
 </body>
 </html>

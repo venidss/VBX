@@ -40,7 +40,7 @@ $course = $course_result->fetch_assoc();
 
 // Fetch all lessons grouped by lesson_number (= chapter number in this app)
 $all_lessons_stmt = $conn->prepare(
-    "SELECT ls.lesson_number, ls.id AS section_id, MIN(sq.id) AS quiz_id
+    "SELECT ls.lesson_number, ls.section_number, ls.id AS section_id, MIN(sq.id) AS quiz_id
      FROM lesson_sections ls
      LEFT JOIN section_quizzes sq ON sq.section_id = ls.id
      GROUP BY ls.id
@@ -64,6 +64,7 @@ $passed_quiz_ids = array_column($passed_rows, 'section_quiz_id');
 
 // Build per-chapter status: [ lesson_number => ['total_sections'=>N, 'passed_all'=>bool] ]
 $chapter_status = [];
+$completed_sections = [];
 foreach ($all_lessons_rows as $r) {
     $ln = (int) $r['lesson_number'];
     if (!isset($chapter_status[$ln])) {
@@ -74,6 +75,7 @@ foreach ($all_lessons_rows as $r) {
         $chapter_status[$ln]['total']++;
         if (in_array((int) $r['quiz_id'], $passed_quiz_ids)) {
             $chapter_status[$ln]['passed']++;
+            $completed_sections[$ln][(int) $r['section_number']] = true;
         }
     }
 }
@@ -316,6 +318,20 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
             font-weight: 600;
             color: #14172B;
             line-height: 1.4
+        }
+
+        .topic-complete-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 6px;
+            padding: 2px 7px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: .62rem;
+            font-weight: 700;
+            vertical-align: middle
         }
 
         .topic-description {
@@ -1458,6 +1474,19 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
 
         <script>
             document.addEventListener('DOMContentLoaded', function () {
+                const completedSections = <?= json_encode($completed_sections) ?>;
+                document.querySelectorAll('.topic-item a.text-dark[href*="lesson.php?lesson="]').forEach(function (link) {
+                    const params = new URL(link.href).searchParams;
+                    const lesson = params.get('lesson');
+                    const section = params.get('section');
+                    const title = link.querySelector('.topic-title');
+                    if (title && completedSections[lesson]?.[section]) {
+                        const badge = document.createElement('span');
+                        badge.className = 'topic-complete-badge';
+                        badge.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i> Completed';
+                        title.appendChild(badge);
+                    }
+                });
 
                 // ── Accordion toggle ──
                 document.querySelectorAll('.chapter-header').forEach(function (hdr) {

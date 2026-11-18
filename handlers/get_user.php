@@ -16,7 +16,7 @@ if (!$id) {
     exit();
 }
 
-$stmt = $conn->prepare("SELECT id, fullname, username, role, student_number, grade_section FROM users WHERE id = ?");
+$stmt = $conn->prepare("SELECT id, fullname, username, email, role, student_number, grade_section FROM users WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();

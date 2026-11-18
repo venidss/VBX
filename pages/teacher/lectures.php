@@ -1,6 +1,7 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../lib/allowed_upload.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header("Location: " . BASE_URL . "pages/auth/login.php");
@@ -30,36 +31,54 @@ if (!$course)
     die("Course not found or access denied.");
 
 $message = $_GET['message'] ?? "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    $message = 'Error: The upload exceeded the server limit. Maximum file size is 50 MB.';
+}
 
 // Handle adding a lecture
 if (isset($_POST['add_lecture'])) {
     $title = trim($_POST['lecture_title'] ?? '');
     $content = '';
+    $uploadError = '';
+    $uploadedFilePath = null;
 
-    if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] == 0) {
-        $uploadDir = __DIR__ . '/../../uploads/lectures/';
-        if (!is_dir($uploadDir))
-            mkdir($uploadDir, 0777, true);
-        $filename = basename($_FILES['lecture_file']['name']);
-        $targetFile = $uploadDir . time() . "_" . preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
-        if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
-            $content = 'uploads/lectures/' . basename($targetFile);
-        } else {
-            $message = "Failed to upload lecture file.";
+    if (isset($_FILES['lecture_file']) && $_FILES['lecture_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = validateActivityUpload($_FILES['lecture_file']) ?? '';
+        if ($uploadError === '') {
+            $uploadDir = __DIR__ . '/../../uploads/lectures/';
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                $uploadError = 'The upload folder is unavailable. Please try again later.';
+            } else {
+                $extension = strtolower(pathinfo($_FILES['lecture_file']['name'], PATHINFO_EXTENSION));
+                $targetFile = $uploadDir . bin2hex(random_bytes(16)) . '.' . $extension;
+                if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
+                    $content = 'uploads/lectures/' . basename($targetFile);
+                    $uploadedFilePath = $targetFile;
+                } else {
+                    $uploadError = 'Failed to save the uploaded file. Please try again.';
+                }
+            }
         }
     } else {
         $content = trim($_POST['lecture_content'] ?? '');
     }
 
-    if ($title && $content) {
+    if ($uploadError !== '') {
+        $message = 'Error: ' . $uploadError;
+    } elseif ($title && $content) {
         $stmt = $conn->prepare("INSERT INTO lectures (course_id, title, content) VALUES (?, ?, ?)");
         $stmt->bind_param("iss", $course_id, $title, $content);
         if ($stmt->execute()) {
             header("Location: " . BASE_URL . "pages/teacher/lectures.php?course_id=$course_id&message=Lecture added successfully");
             exit();
+        } else {
+            if ($uploadedFilePath !== null) {
+                @unlink($uploadedFilePath);
+            }
+            $message = 'Error: Failed to save the lecture.';
         }
     } else {
-        $message = "Lecture title and content or file required.";
+        $message = "Error: Lecture title and content or file required.";
     }
 }
 
@@ -259,9 +278,11 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
                                 placeholder="e.g. Introduction to VB.NET" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Upload File <span style="color:#9ca3af;font-weight:400">(PDF,
-                                    Word, PPT, Images…)</span></label>
-                            <input type="file" name="lecture_file" class="form-control">
+                            <label class="form-label" for="lecture_file">Upload File <span style="color:#9ca3af;font-weight:400">(PDF,
+                                    Word, PowerPoint, images; max 50 MB)</span></label>
+                            <input type="file" id="lecture_file" name="lecture_file" class="form-control" data-upload-rules
+                                accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.webp,.bmp">
+                            <div id="lecture_file-error" class="flash error" role="alert" style="display:none"></div>
                         </div>
                         <div class="form-group">
                             <label class="form-label">Or Text Content</label>
@@ -316,6 +337,7 @@ $lectures = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
         </div>
     </div>
+    <script src="<?= BASE_URL ?>assets/js/file-upload-rules.js"></script>
 </body>
 
 </html>

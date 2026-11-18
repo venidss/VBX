@@ -31,6 +31,15 @@ if (!$course) {
     exit();
 }
 
+$enrollmentStmt = $conn->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? LIMIT 1");
+$enrollmentStmt->bind_param("ii", $student_id, $course_id);
+$enrollmentStmt->execute();
+if ($enrollmentStmt->get_result()->num_rows === 0) {
+    header('HTTP/1.1 403 Forbidden');
+    echo json_encode(['error' => 'Student is not enrolled in this course']);
+    exit();
+}
+
 // Get student details
 $sStmt = $conn->prepare("SELECT fullname, username, student_number, grade_section FROM users WHERE id = ?");
 $sStmt->bind_param("i", $student_id);

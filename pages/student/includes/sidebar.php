@@ -68,7 +68,7 @@ if (!$sb_course_id && isset($conn) && $student_id) {
         display: flex;
         align-items: center;
         gap: 0.85rem;
-        padding: 1.25rem 1.15rem;
+        padding: 1.25rem 1rem;
         border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
@@ -809,7 +809,7 @@ if (!$sb_course_id && isset($conn) && $student_id) {
 <aside class="sidebar">
     <div class="sb-brand">
         <img src="<?= BASE_URL ?>assets/images/logo.png" alt="VB Explorer Logo" class="sb-vb"
-            style="width:38px;height:38px;object-fit:contain;background:transparent;border-radius:8px;">
+            style="width:42px;height:42px;object-fit:contain;background:transparent;border-radius:8px;">
         <div class="sb-brand-text">
             <h2>VB Explorer</h2>
             <p>Student Portal</p>

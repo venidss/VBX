@@ -9,7 +9,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 $sections = $conn->query("
   SELECT s.name AS grade_section, COUNT(u.id) AS cnt 
   FROM sections s 
-  LEFT JOIN users u ON u.grade_section = s.name AND u.role = 'student' 
+  LEFT JOIN users u ON SUBSTRING_INDEX(u.grade_section, ' - ', -1) = s.name AND u.role = 'student'
   GROUP BY s.name 
   ORDER BY s.name
 ");
@@ -28,7 +28,8 @@ $studentsBySection = [];
 $allStudsRes = $conn->query("SELECT id, fullname, student_number, email, username, grade_section FROM users WHERE role='student' ORDER BY fullname");
 if ($allStudsRes) {
   while ($st = $allStudsRes->fetch_assoc()) {
-    $studentsBySection[$st['grade_section']][] = $st;
+    $sectionName = preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', $st['grade_section'] ?? '');
+    $studentsBySection[$sectionName][] = $st;
   }
 }
 

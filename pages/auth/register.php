@@ -35,18 +35,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $fullname = $first_name . ' ' . $last_name;
     }
 
-    // Construct 2-level Grade & Section string (e.g. "Grade 11 - Luna")
-    if (!empty($grade_level) && !empty($section_name)) {
-        $grade_section = $grade_level . ' - ' . $section_name;
-    } else {
-        $grade_section = $section_name ?: $grade_level;
-    }
-
     if (empty($first_name) || empty($last_name) || empty($lrn) || empty($username) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_level) || empty($section_name)) {
         $message = "Please fill in all required fields.";
         $messageType = "error";
-    } elseif (!preg_match('/^\d+$/', $lrn)) {
-        $message = "LRN must contain numbers only.";
+    } elseif (!in_array($grade_level, ['Grade 11', 'Grade 12'], true)) {
+        $message = "Please select a valid grade level.";
+        $messageType = "error";
+    } elseif (!preg_match('/^\d{12}$/', $lrn)) {
+        $message = "LRN must contain exactly 12 numbers.";
         $messageType = "error";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $message = "Invalid email address format.";
@@ -130,7 +126,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     'email' => $email,
                     'username' => $username,
                     'password' => $password,
-                    'grade_section' => $grade_section
+                    'grade_level' => $grade_level,
+                    'section_name' => $section_name
                 ];
                 $_SESSION['verification_code'] = $code;
                 $_SESSION['verification_expires'] = time() + 300; // 5 minutes
@@ -156,6 +153,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration - VB Explorer</title>
+    <link rel="stylesheet" href="../../assets/css/app-alert.css">
     <link rel="icon" type="image/png" href="../../assets/images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -176,6 +174,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         body {
             font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: linear-gradient(135deg, #EEEAFF 0%, #F3F0FF 40%, #FAFAFF 100%);
             background-attachment: fixed;
             padding: 2rem 1rem;
@@ -186,10 +188,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             background: #ffffff;
             border-radius: 24px;
             width: 100%;
-            max-width: 980px;
+            max-width: 900px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 380px 1fr;
+            grid-template-columns: 34% 1fr;
             box-shadow: 0 20px 60px rgba(106, 90, 224, 0.12);
         }
 
@@ -197,10 +199,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .hero-panel {
             background: linear-gradient(135deg, #6A5AE0 0%, #4F8CFF 100%);
             position: relative;
-            padding: 3rem 2.25rem;
+            padding: 1.5rem 1.25rem;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             text-align: center;
             color: #ffffff;
@@ -235,55 +237,56 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         .brand-top {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0;
             position: relative;
             z-index: 2;
         }
 
         .brand-logo {
-            width: 36px;
-            height: 36px;
+            width: 112px;
+            height: 112px;
             object-fit: contain;
+            background: #fff;
+            border-radius: 20px;
         }
 
         .brand-name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.3px;
+            display: none;
         }
 
         .hero-content {
-            margin: auto 0;
+            margin: .8rem 0;
             position: relative;
             z-index: 2;
-            padding: 1.5rem 0;
+            padding: .2rem 0 .8rem;
         }
 
         .hero-content h1 {
-            font-size: 2.2rem;
+            font-size: 1.35rem;
             font-weight: 700;
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.35rem;
             line-height: 1.2;
             color: #ffffff;
         }
 
         .hero-content p {
-            font-size: 0.92rem;
+            font-size: 0.72rem;
             opacity: 0.9;
-            line-height: 1.6;
-            max-width: 280px;
-            margin: 0 auto 2.25rem;
+            line-height: 1.45;
+            max-width: 240px;
+            margin: 0 auto .85rem;
             font-weight: 400;
         }
 
         .btn-hero-outline {
             display: inline-block;
-            padding: 0.8rem 2.75rem;
+            padding: 0.5rem 1.8rem;
             border: 2px solid #ffffff;
             border-radius: 30px;
             color: #ffffff;
-            font-size: 0.88rem;
+            font-size: 0.7rem;
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -300,7 +303,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         .hero-footer {
-            font-size: 0.76rem;
+            font-size: 0.58rem;
+            position: absolute;
+            bottom: 1rem;
+            left: 0;
+            right: 0;
+            z-index: 2;
             opacity: 0.75;
             position: relative;
             z-index: 2;
@@ -308,7 +316,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         /* ── Right Form Panel ── */
         .form-panel {
-            padding: 2.25rem 2.75rem 2.75rem;
+            padding: 1.5rem 2rem 1.25rem;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
@@ -536,8 +544,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
 
             .hero-panel {
-                padding: 2.25rem 1.75rem;
+                padding: 1.25rem 1rem;
             }
+
+            .brand-logo { width: 82px; height: 82px; }
+
+            .hero-content { margin:.5rem 0; }
 
             .hero-content {
                 padding: 1rem 0;
@@ -578,7 +590,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div class="hero-panel">
             <div class="brand-top">
                 <img src="../../assets/images/logo.png" alt="VB Explorer Logo" class="brand-logo">
-                <span class="brand-name">VB Explorer</span>
             </div>
 
             <div class="hero-content">
@@ -650,13 +661,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <div class="field-group full-width">
                         <div class="field-label"><i class="fas fa-id-card"></i> LRN (Learner Reference Number)</div>
                         <div class="input-wrap">
-                            <input type="text" name="lrn" id="lrn" placeholder="Enter your LRN" required
-                                maxlength="12" inputmode="numeric" pattern="[0-9]+"
-                                title="Numbers only"
+                            <input type="text" name="lrn" id="lrn" placeholder="Enter your 12-digit LRN" required
+                                minlength="12" maxlength="12" inputmode="numeric" pattern="[0-9]{12}"
+                                title="LRN must contain exactly 12 numbers"
                                 value="<?= htmlspecialchars($_POST['lrn'] ?? ($_POST['student_number'] ?? '')) ?>"
                                 oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                         </div>
-                        <div class="field-hint">Your official Learner Reference Number (visible on your student profile)</div>
+                        <div class="field-hint">Enter exactly 12 numbers. Your official Learner Reference Number will appear on your student profile.</div>
                     </div>
 
                     <!-- Username & Email Row -->
@@ -681,7 +692,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <!-- 2-Level Academic Info: Grade Level & Section -->
                     <div class="field-group">
-                        <div class="field-label"><i class="fas fa-layer-group"></i> Grade Level (Level 1)</div>
+                        <div class="field-label"><i class="fas fa-layer-group"></i> Grade Level</div>
                         <div class="input-wrap select-wrap">
                             <select name="grade_level" id="grade_level" required>
                                 <option value="">-- Select Grade Level --</option>
@@ -693,7 +704,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
 
                     <div class="field-group">
-                        <div class="field-label"><i class="fas fa-users"></i> Section (Level 2)</div>
+                        <div class="field-label"><i class="fas fa-users"></i> Section</div>
                         <div class="input-wrap select-wrap">
                             <select name="section_name" id="section_name" required>
                                 <option value="">-- Select Section --</option>
@@ -759,6 +770,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     </div>
 
+    <script src="../../assets/js/app-alert.js"></script>
     <script>
         // Real-time Capitalization functions
         function capitalizeWords(el) {
@@ -823,24 +835,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             const pw = password.value;
             if (pw.length < 8) {
                 password.style.borderColor = '#ef4444';
-                alert('Password must be at least 8 characters long.');
+                showAppAlert('Password must be at least 8 characters long.');
                 valid = false;
             } else if (!/[A-Z]/.test(pw)) {
                 password.style.borderColor = '#ef4444';
-                alert('Password must contain at least one uppercase letter.');
+                showAppAlert('Password must contain at least one uppercase letter.');
                 valid = false;
             } else if (!/[a-z]/.test(pw)) {
                 password.style.borderColor = '#ef4444';
-                alert('Password must contain at least one lowercase letter.');
+                showAppAlert('Password must contain at least one lowercase letter.');
                 valid = false;
             } else if (!/[0-9]/.test(pw)) {
                 password.style.borderColor = '#ef4444';
-                alert('Password must contain at least one number.');
+                showAppAlert('Password must contain at least one number.');
                 valid = false;
             } else if (pw !== confirmPassword.value) {
                 password.style.borderColor = '#ef4444';
                 confirmPassword.style.borderColor = '#ef4444';
-                alert('Passwords do not match.');
+                showAppAlert('Passwords do not match.');
                 valid = false;
             }
 

@@ -23,7 +23,7 @@ if (empty($name)) {
 $conn->begin_transaction();
 try {
     // Clear grade_section for any students in this section
-    $st = $conn->prepare("UPDATE users SET grade_section = NULL WHERE grade_section = ? AND role = 'student'");
+    $st = $conn->prepare("UPDATE users SET grade_section = NULL WHERE SUBSTRING_INDEX(grade_section, ' - ', -1) = ? AND role = 'student'");
     $st->bind_param("s", $name);
     $st->execute();
 

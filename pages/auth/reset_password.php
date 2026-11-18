@@ -124,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reset Password – VB Explorer</title>
+    <link rel="stylesheet" href="../../assets/css/app-alert.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -524,6 +525,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
 
     <footer>© 2024 VB Explorer Academic · Password Recovery</footer>
 
+    <script src="../../assets/js/app-alert.js"></script>
     <script>
         // Toggle password visibility helpers
         function togglePw(btnId, inputId, iconId) {
@@ -551,23 +553,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
                 if (pw.length < 8) {
                     e.preventDefault();
                     document.getElementById('new_password').style.borderColor = '#ef4444';
-                    alert('Password must be at least 8 characters long.');
+                    showAppAlert('Password must be at least 8 characters long.');
                 } else if (!/[A-Z]/.test(pw)) {
                     e.preventDefault();
                     document.getElementById('new_password').style.borderColor = '#ef4444';
-                    alert('Password must contain at least one uppercase letter.');
+                    showAppAlert('Password must contain at least one uppercase letter.');
                 } else if (!/[a-z]/.test(pw)) {
                     e.preventDefault();
                     document.getElementById('new_password').style.borderColor = '#ef4444';
-                    alert('Password must contain at least one lowercase letter.');
+                    showAppAlert('Password must contain at least one lowercase letter.');
                 } else if (!/[0-9]/.test(pw)) {
                     e.preventDefault();
                     document.getElementById('new_password').style.borderColor = '#ef4444';
-                    alert('Password must contain at least one number.');
+                    showAppAlert('Password must contain at least one number.');
                 } else if (pw !== cpw) {
                     e.preventDefault();
                     document.getElementById('confirm_password').style.borderColor = '#ef4444';
-                    alert('Passwords do not match.');
+                    showAppAlert('Passwords do not match.');
                 }
             });
         }

@@ -27,6 +27,7 @@ if ($u) {
     $student_num = $uRow['student_number'] ?? '';
   }
 }
+$student_section_name = preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', trim($student_sec));
 $nameParts = explode(' ', trim($student_name));
 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
@@ -44,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['grade_section'])) {
       $upd->bind_param("si", $newSec, $student_id);
       if ($upd->execute()) {
         $student_sec = $newSec;
+        $student_section_name = $newSec;
         $sectionSuccess = "You have been enrolled in Section $newSec!";
       } else {
         $sectionError = "Failed to enroll. Please try again.";
@@ -85,8 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
         $courseSecId = $cRow['section_id'];
         $courseSecName = $cRow['section_name'];
 
-        if ($courseSecId !== null && !empty($student_sec) && strcasecmp(trim($student_sec), trim($courseSecName)) !== 0) {
-          $courseError = "Enrollment failed. This course is restricted to section \"$courseSecName\". Your section is \"$student_sec\".";
+        if ($courseSecId !== null && !empty($student_section_name) && strcasecmp($student_section_name, trim($courseSecName)) !== 0) {
+          $courseError = "Enrollment failed. This course is restricted to section \"$courseSecName\". Your section is \"$student_section_name\".";
         } else {
           $ins = $conn->prepare("INSERT INTO enrollments (student_id, course_id) VALUES (?, ?)");
           $ins->bind_param("ii", $student_id, $course_id);
@@ -102,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
 }
 
 // Get all enrolled courses
-$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name, s.name AS section_name FROM courses c JOIN enrollments e ON c.id=e.course_id LEFT JOIN users u ON c.teacher_id = u.id LEFT JOIN sections s ON c.section_id = s.id WHERE e.student_id=? ORDER BY e.id DESC");
+$stmt = $conn->prepare("SELECT c.id, c.course_name, c.code, u.fullname AS instructor_name FROM courses c JOIN enrollments e ON c.id=e.course_id LEFT JOIN users u ON c.teacher_id = u.id WHERE e.student_id=? ORDER BY e.id DESC");
 $stmt->bind_param("i", $student_id);
 $stmt->execute();
 $coursesResult = $stmt->get_result();
@@ -194,6 +196,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Dashboard – VB Explorer</title>
+  <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css">
   <?php include __DIR__ . '/includes/sidebar.php'; ?>
   <style>
     .main {
@@ -672,6 +675,18 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
       font-weight: 700;
       padding: 0.25rem 0.65rem;
       border-radius: 6px;
+    }
+
+    .cbc-section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: #eef6ff;
+      color: #2456a6;
+      font-size: 0.73rem;
+      font-weight: 600;
     }
 
     .cbc-right {
@@ -1234,9 +1249,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     <div class="topbar">
       <div class="topbar-left">
         <h1>Dashboard</h1>
-        <p>Welcome back,
-          <?= htmlspecialchars($student_name) ?> 👋
-        </p>
+        <p>Your learning overview</p>
       </div>
     </div>
 
@@ -1244,9 +1257,9 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
       <!-- Hero Welcome Banner -->
       <div class="welcome-hero" style="margin-bottom: 1.25rem;">
         <div class="hero-content">
-          <div class="hero-tag"><i class="fas fa-sparkles"></i> VB Explorer Student Portal</div>
+          <div class="hero-tag"><i class="fas fa-graduation-cap" aria-hidden="true"></i> VB Explorer Student Portal</div>
           <h2>Welcome back,
-            <?= htmlspecialchars($student_name) ?>! 👋
+            <?= htmlspecialchars($student_name) ?>!
           </h2>
           <p style="margin-bottom: 0;">Ready to continue your Visual Basic programming journey today?</p>
         </div>
@@ -1315,9 +1328,9 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
             <div class="panel-header">
               <h3><i class="fas fa-users"></i> Section Enrollment</h3>
               <?php if (!empty($student_sec)):
-                $parts = explode('|', $secColors[$student_sec] ?? '#F3F0FF|#6A5AE0'); ?>
+                $parts = explode('|', $secColors[$student_section_name] ?? '#F3F0FF|#6A5AE0'); ?>
                 <span class="sec-pill" style="background:<?= $parts[0] ?>;color:<?= $parts[1] ?>">
-                  <?= htmlspecialchars($student_sec) ?>
+                  <?= htmlspecialchars($student_section_name) ?>
                 </span>
               <?php endif; ?>
             </div>
@@ -1329,7 +1342,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                 <div>
                   <div style="font-size:.88rem;font-weight:600;color:#1a1a2e">You are enrolled in Section
                     <strong>
-                      <?= htmlspecialchars($student_sec) ?>
+                      <?= htmlspecialchars($student_section_name) ?>
                     </strong>
                   </div>
                   <div style="font-size:.75rem;color:#6b7280;margin-top:.2rem">Section enrollment is locked. Contact
@@ -1407,13 +1420,9 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
                               <?= htmlspecialchars($c['instructor_name']) ?>
                             </span>
                           <?php endif; ?>
-                          <?php if (!empty($c['section_name'])): ?>
-                            <span
-                              style="font-size:.73rem;color:#6b7280;font-weight:500;display:inline-flex;align-items:center;gap:.3rem;"><i
-                                class="fas fa-users" style="color:#6A5AE0"></i>
-                              Section: <?= htmlspecialchars($c['section_name']) ?>
-                            </span>
-                          <?php endif; ?>
+                          <span class="cbc-section-badge"><i class="fas fa-users"></i>
+                            Section: <?= htmlspecialchars($student_section_name !== '' ? $student_section_name : 'Not assigned') ?>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -1520,7 +1529,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
             <?php endforeach; ?>
           </div>
 
-          <div class="profile-footer">© 2024 VB Explorer Student Portal</div>
+          <div class="profile-footer">© <?= date('Y') ?> VB Explorer Student Portal</div>
         </div>
 
       </div><!-- /.dash-body -->
@@ -1582,6 +1591,7 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
     </div>
   </div>
 
+  <script src="<?= BASE_URL ?>assets/js/app-alert.js"></script>
   <script>
     let _leaveCourseId = null;
 
@@ -1679,13 +1689,13 @@ $todayTip = $vbTips[date('z') % count($vbTips)];
             btn.innerHTML = '<i class="fas fa-check"></i> Canceled!';
             setTimeout(() => location.reload(), 1000);
           } else {
-            alert(data.message || 'Failed to cancel request.');
+            showAppAlert(data.message || 'Failed to cancel request.');
             btn.disabled = false;
             btn.innerHTML = 'Yes, Cancel Request';
           }
         })
         .catch(() => {
-          alert('Network error. Please try again.');
+          showAppAlert('Network error. Please try again.');
           btn.disabled = false;
           btn.innerHTML = 'Yes, Cancel Request';
         });

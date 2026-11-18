@@ -1,11 +1,13 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../lib/activity_deadline.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit();
 }
+ensureActivityDeadlineColumn($conn);
 
 $teacher_id = $_SESSION['user_id'];
 $uStmt = $conn->prepare("SELECT fullname FROM users WHERE id=?");
@@ -25,6 +27,7 @@ $stmt = $conn->prepare('
     SELECT s.*, 
            a.title AS activity_title,
            a.instructions,
+           a.due_date,
            a.course_id,
            c.course_name,
            u.fullname AS student_name,
@@ -244,8 +247,10 @@ if ($return_url) {
                 <div class="panel-body">
                     <div class="meta-row">
                         <span><strong>Student:</strong> <?= htmlspecialchars($submission['student_name']) ?></span>
-                        <span><strong>Student ID:</strong> <?= htmlspecialchars($submission['student_number']) ?></span>
+                        <span><strong>LRN:</strong> <?= htmlspecialchars($submission['student_number']) ?></span>
                         <span><strong>Submitted:</strong> <?= date('F j, Y g:i A', strtotime($submission['submission_date'])) ?></span>
+                        <span><strong>Deadline:</strong> <?= $submission['due_date'] ? date('F j, Y', strtotime($submission['due_date'])) : 'None set' ?></span>
+                        <span><strong>Timing:</strong> <?= htmlspecialchars(activityTimingLabel($submission['due_date'], $submission['submission_date'])) ?></span>
                         <?php if ($submission['grade'] !== null): ?>
                             <span class="grade-badge"><i class="fas fa-check-circle"></i> Grade: <?= htmlspecialchars($submission['grade']) ?>%</span>
                         <?php endif; ?>

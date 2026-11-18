@@ -731,8 +731,8 @@ $initials = strtoupper(substr($teacher_name, 0, 1));
         <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php"
             class="nav-item <?= $current_page === 'simulation_answers.php' ? 'active' : '' ?>"><i
                 class="fas fa-key"></i> <span>Simulation Answers</span></a>
-        <a href="<?= BASE_URL ?>views/section_quiz_scores.php"
-            class="nav-item <?= $current_page === 'section_quiz_scores.php' ? 'active' : '' ?>"><i
+        <a href="<?= BASE_URL ?>pages/teacher/all_scores.php"
+            class="nav-item <?= $current_page === 'all_scores.php' ? 'active' : '' ?>"><i
                 class="fas fa-chart-bar"></i> <span>All Scores</span></a>
         <a href="<?= BASE_URL ?>pages/teacher/profile.php"
             class="nav-item <?= $current_page === 'profile.php' ? 'active' : '' ?>"><i class="fas fa-user-gear"></i>

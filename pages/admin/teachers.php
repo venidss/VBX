@@ -81,7 +81,8 @@ $rows = $rowsStmt->get_result();
           <p>Manage all teacher accounts in the system.</p>
         </div>
         <div style="display:flex;gap:.6rem">
-          <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="btn-green"><i class="fas fa-user-plus"></i> Add Teacher</a>
+          <a href="<?= BASE_URL ?>pages/admin/export_teachers_pdf.php?q=<?= urlencode($search) ?>" target="_blank" class="btn-green" style="text-decoration:none"><i class="fas fa-file-pdf"></i> Export PDF</a>
+          <a href="<?= BASE_URL ?>pages/admin/create_teacher.php" class="btn-green" style="text-decoration:none"><i class="fas fa-user-plus"></i> Add Teacher</a>
         </div>
       </div>
       <div class="panel">

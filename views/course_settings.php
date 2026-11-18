@@ -26,6 +26,14 @@ if (!$course) {
     die("Course not found or access denied.");
 }
 
+// Older installations do not yet have a course description field.
+$description_check = $conn->query("SHOW COLUMNS FROM courses LIKE 'description'");
+$legacy_description_check = $conn->query("SHOW COLUMNS FROM courses LIKE 'course_description'");
+if ($description_check && $description_check->num_rows === 0
+    && $legacy_description_check && $legacy_description_check->num_rows === 0) {
+    $conn->query("ALTER TABLE courses ADD COLUMN description TEXT NULL");
+}
+
 $name_column = null;
 foreach (["course_name", "title"] as $candidate_column) {
     $column_check = $conn->query("SHOW COLUMNS FROM courses LIKE '" . $candidate_column . "'");
@@ -62,6 +70,7 @@ if (!empty($course['section_id'])) {
     $secResult = $secStmt->get_result()->fetch_assoc();
     $course_section_name = $secResult['name'] ?? '';
 }
+$sections = $conn->query("SELECT id, name FROM sections ORDER BY name")->fetch_all(MYSQLI_ASSOC);
 
 $message = $_GET['message'] ?? "";
 $error = $_GET['error'] ?? "";
@@ -71,19 +80,21 @@ if (isset($_POST['update_settings'])) {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $code = trim($_POST['code'] ?? '');
+    $section_id = (int) ($_POST['section_id'] ?? 0);
+    $valid_section = $section_id > 0 && in_array($section_id, array_map('intval', array_column($sections, 'id')), true);
 
-    if (!$title) {
-        $error = "Course title is required.";
+    if (!$title || !$valid_section) {
+        $error = "Course title and section are required.";
     } else {
         if ($description_supported) {
-            $stmt = $conn->prepare("UPDATE courses SET $name_column = ?, $description_column = ?, code = ? WHERE id = ? AND teacher_id = ?");
+            $stmt = $conn->prepare("UPDATE courses SET $name_column = ?, $description_column = ?, code = ?, section_id = ? WHERE id = ? AND teacher_id = ?");
             if ($stmt) {
-                $stmt->bind_param("sssii", $title, $description, $code, $course_id, $teacher_id);
+                $stmt->bind_param("sssiii", $title, $description, $code, $section_id, $course_id, $teacher_id);
             }
         } else {
-            $stmt = $conn->prepare("UPDATE courses SET $name_column = ?, code = ? WHERE id = ? AND teacher_id = ?");
+            $stmt = $conn->prepare("UPDATE courses SET $name_column = ?, code = ?, section_id = ? WHERE id = ? AND teacher_id = ?");
             if ($stmt) {
-                $stmt->bind_param("ssii", $title, $code, $course_id, $teacher_id);
+                $stmt->bind_param("ssiii", $title, $code, $section_id, $course_id, $teacher_id);
             }
         }
 
@@ -298,6 +309,16 @@ if (isset($_POST['update_settings'])) {
                                     value="<?php echo htmlspecialchars($course_code_value); ?>"
                                     placeholder="e.g., CS101">
                                 <small class="text-muted">Optional course code or identifier</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" for="section_id">Section *</label>
+                                <select name="section_id" id="section_id" class="form-select" required>
+                                    <option value="">-- Select Section --</option>
+                                    <?php foreach ($sections as $section): ?>
+                                        <option value="<?= (int) $section['id'] ?>" <?= (int) ($course['section_id'] ?? 0) === (int) $section['id'] ? 'selected' : '' ?>><?= htmlspecialchars($section['name']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
 
                             <div class="mb-3">

@@ -1,0 +1,60 @@
+.app-alert {
+  box-sizing: border-box;
+  width: min(90vw, 400px);
+  max-height: min(80vh, 600px);
+  padding: 28px;
+  border: 1px solid #e6e9ff;
+  border-radius: 20px;
+  background: #fff;
+  color: #14172b;
+  box-shadow: 0 24px 60px rgba(20, 23, 43, .22);
+  text-align: center;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.app-alert::backdrop {
+  background: rgba(20, 23, 43, .48);
+  backdrop-filter: blur(3px);
+}
+
+.app-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: #f3f0ff;
+  color: #6a5ae0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.app-alert h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.app-alert p {
+  margin: 0 0 24px;
+  color: #5a5980;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.app-alert-ok {
+  min-width: 120px;
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6a5ae0, #7b61ff);
+  color: #fff;
+  font: 700 14px Inter, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.app-alert-ok:focus-visible {
+  outline: 3px solid #a99dff;
+  outline-offset: 3px;
+}

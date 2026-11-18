@@ -1959,10 +1959,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     FROM vbnet_simulations sim
                     JOIN users u ON sim.student_id = u.id
                     WHERE sim.problem_id = ?
+                      AND EXISTS (
+                          SELECT 1 FROM enrollments e
+                          JOIN courses c ON c.id = e.course_id
+                          WHERE e.student_id = sim.student_id AND c.teacher_id = ?
+                      )
                     ORDER BY sim.updated_at DESC
                 ');
                 if ($q) {
-                    $q->bind_param('s', $problem_id);
+                    $q->bind_param('si', $problem_id, $user_id);
                     $q->execute();
                     $res = $q->get_result();
                     $submissions = [];
@@ -3631,6 +3636,7 @@ function safe_eval($code)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VB.NET Interactive Simulator - VB EXPLORER</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css">
     <link rel="icon" type="image/png" href="<?= BASE_URL ?>assets/images/logo.png">
     <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" rel="stylesheet">
@@ -4196,6 +4202,7 @@ function safe_eval($code)
 
         .output-panel {
             width: 250px;
+            min-width: 0;
             background: #1a1a1a;
             border: 1px solid var(--border-color);
             border-radius: 4px;
@@ -4236,10 +4243,15 @@ function safe_eval($code)
 
         .button-group {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             padding: 10px;
             background: var(--sidebar-bg);
             border-top: 1px solid var(--border-color);
+        }
+
+        .button-group .btn-sm {
+            flex: 1 1 80px;
         }
 
         .btn-sm {
@@ -5585,6 +5597,7 @@ function safe_eval($code)
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/vb/vb.min.js"></script>
+    <script src="<?= BASE_URL ?>assets/js/app-alert.js"></script>
     <script>
         const topics = <?php echo json_encode($topics); ?>;
         const completedProblems = <?php echo json_encode($completedProblems ?? []); ?>;
@@ -5856,7 +5869,7 @@ function safe_eval($code)
         editor.on('beforeChange', function (cm, change) {
             if (false) {
                 change.cancel();
-                alert('Pasting is disabled. Please type the code manually to practice!');
+                showAppAlert('Pasting is disabled. Please type the code manually to practice!');
             }
         });
 
@@ -5864,13 +5877,13 @@ function safe_eval($code)
         editor.getWrapperElement().addEventListener('copy', function (e) {
             if (false) {
                 e.preventDefault();
-                alert('Copying is disabled.');
+                showAppAlert('Copying is disabled.');
             }
         });
         editor.getWrapperElement().addEventListener('cut', function (e) {
             if (false) {
                 e.preventDefault();
-                alert('Cutting is disabled.');
+                showAppAlert('Cutting is disabled.');
             }
         });
 
@@ -5913,7 +5926,7 @@ function safe_eval($code)
                 } else {
                     btn.className += ' locked-item';
                     btn.innerHTML = `<i class="fas fa-lock" style="margin-right:5px;"></i> <strong>${topic.title}</strong><br><small style="color:#999;">Locked</small>`;
-                    btn.onclick = () => alert('Please complete all problems in the previous topic first!');
+                    btn.onclick = () => showAppAlert('Please complete all problems in the previous topic first!');
                 }
 
                 container.appendChild(btn);
