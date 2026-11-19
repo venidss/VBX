@@ -636,13 +636,15 @@ foreach ($all_sections as $s) {
 
                             <?php if ($next_section): ?>
                                 <a href="<?= BASE_URL ?>pages/teacher/lesson.php?lesson=<?= $lesson_number ?>&section=<?= $next_section['section_number'] ?>&course_id=<?= $course_id ?>"
-                                    class="btn-primary" style="margin-top:12px">
+                                    style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;padding:11px 22px;border-radius:10px;font-size:.88rem;font-weight:700;transition:opacity .18s"
+                                    onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
                                     <i class="fas fa-arrow-right"></i> Next Section:
                                     <?= htmlspecialchars($next_section['title']) ?>
                                 </a>
                             <?php else: ?>
                                 <a href="<?= BASE_URL ?>pages/teacher/chapters.php?course_id=<?= $course_id ?>"
-                                    class="btn-primary" style="margin-top:12px">
+                                    style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#6A5AE0,#4F8CFF);color:#fff;text-decoration:none;padding:11px 22px;border-radius:10px;font-size:.88rem;font-weight:700;transition:opacity .18s"
+                                    onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
                                     <i class="fas fa-book-open"></i> Back to Chapters
                                 </a>
                             <?php endif; ?>
