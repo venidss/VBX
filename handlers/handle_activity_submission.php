@@ -43,18 +43,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Check the submission before accepting a new file.
-    $ss = $conn->prepare("SELECT id, status FROM activity_submissions WHERE activity_id=? AND student_id=?");
+    // Check if submission already exists before accepting a new file
+    $ss = $conn->prepare("SELECT id, status, submission_file FROM activity_submissions WHERE activity_id=? AND student_id=?");
     $ss->bind_param("ii", $activity_id, $student_id);
     $ss->execute();
     $submission = $ss->get_result()->fetch_assoc();
     $ss->close();
+
     if ($submission && $submission['status'] === 'graded') {
         header('Location: ' . $returnUrl . '&locked=1');
         exit();
     }
 
-    // Handle file upload (save under project root /uploads/submissions/).
+    // Handle file upload (save under project root /uploads/submissions/ keeping original name)
     if (isset($_FILES['submission_file']) && $_FILES['submission_file']['error'] !== UPLOAD_ERR_NO_FILE) {
         $uploadError = validateActivityUpload($_FILES['submission_file']);
         if ($uploadError !== null) {
@@ -70,9 +71,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         }
 
-        $file_extension = strtolower(pathinfo($_FILES['submission_file']['name'], PATHINFO_EXTENSION));
-        $file_name = bin2hex(random_bytes(16)) . '.' . $file_extension;
+        // Clean and preserve the original filename
+        $original_filename = basename($_FILES['submission_file']['name']);
+        $path_info = pathinfo($original_filename);
+        $file_base = preg_replace('/[^\w\s\-\.\(\)]/u', '_', $path_info['filename']);
+        if (trim($file_base) === '') {
+            $file_base = 'submission';
+        }
+        $file_ext = !empty($path_info['extension']) ? '.' . strtolower($path_info['extension']) : '';
+
+        // If replacing an existing submission's file, delete the previous file from disk
+        if ($submission && !empty($submission['submission_file'])) {
+            $old_file = __DIR__ . '/../' . ltrim($submission['submission_file'], '/');
+            if (file_exists($old_file) && is_file($old_file)) {
+                @unlink($old_file);
+            }
+        }
+
+        $file_name = $file_base . $file_ext;
         $target_path = $upload_dir . $file_name;
+
+        // If a file with the same name already exists, append (1), (2), etc. to prevent overwriting
+        $counter = 1;
+        while (file_exists($target_path)) {
+            $file_name = $file_base . " ($counter)" . $file_ext;
+            $target_path = $upload_dir . $file_name;
+            $counter++;
+        }
+
         $relative_path = 'uploads/submissions/' . $file_name;
 
         if (move_uploaded_file($_FILES['submission_file']['tmp_name'], $target_path)) {
@@ -98,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare("INSERT INTO activity_submissions (activity_id, student_id, submission_text, submission_file) VALUES (?, ?, ?, ?)");
         $stmt->bind_param("iiss", $activity_id, $student_id, $submission_text, $submission_file);
     }
-      if ($stmt->execute()) {
+    if ($stmt->execute()) {
         // Get course_id for redirection
         $course_stmt = $conn->prepare("SELECT course_id FROM activities WHERE id = ?");
         $course_stmt->bind_param("i", $activity_id);
