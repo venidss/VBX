@@ -726,27 +726,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         projects — with section quizzes</div>
                                 </div>
                             </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Introduction to VB.NET</div>
-                                    <div class="topic-description">Overview of Visual Basic programming language</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• How to Create a New Project in Visual Studio 2022</div>
-                                    <div class="topic-description">Step-by-step project creation process</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• The Integrated Development Environment (IDE)</div>
-                                    <div class="topic-description">Understanding Visual Studio's interface and tools</div>
-                                </div>
-                            </li>
                             <!-- Lesson 3 — Sectioned -->
                             <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
                                 <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=2&section=2&course_id=<?= $course_id ?>"
@@ -766,63 +745,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </a>
                                     <div class="topic-description">Buttons, TextBoxes, Labels, CheckBoxes, RadioButtons,
                                         Timer &amp; more — with section quiz</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 1: PressMe Message Application</div>
-                                    <div class="topic-description">Display messages using Button and TextBox controls</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 2: Form and Label Display Application</div>
-                                    <div class="topic-description">Working with Form titles and Label controls</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 3: Checkbox Message Application</div>
-                                    <div class="topic-description">Using CheckBoxes with MessageBox and TextBox</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 4: Radio Button Image Application</div>
-                                    <div class="topic-description">Display images using RadioButton and PictureBox</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 5: Product Display Application</div>
-                                    <div class="topic-description">Complete product selection with images, prices, and
-                                        discounts</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 6: System Clock Application</div>
-                                    <div class="topic-description">Using Timer Control to display system clock</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 7: Date Picker Display Application</div>
-                                    <div class="topic-description">Working with DateTimePicker control</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 8: Product Info Transfer Application</div>
-                                    <div class="topic-description">Transfer data between multiple forms</div>
                                 </div>
                             </li>
                         </ul>
@@ -879,64 +801,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         declaration — with section quizzes</div>
                                 </div>
                             </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Introduction to Variables and Constants</div>
-                                    <div class="topic-description">Understanding the fundamentals</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Data Types in VB.NET</div>
-                                    <div class="topic-description">Integer, String, Double, Boolean, and more</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Declaration Statement of Variable and Constant</div>
-                                    <div class="topic-description">Syntax and general format for declarations</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 1: Basic Arithmetic Calculator App</div>
-                                    <div class="topic-description">Compute sum, difference, product, and quotient</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 2: Employee Net Income Application</div>
-                                    <div class="topic-description">Calculate and display employee net income</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 3: Sales Discount Calculator Application</div>
-                                    <div class="topic-description">Compute change, discount amount, and discounted price
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 4: Sales Summary and Transaction Application
-                                    </div>
-                                    <div class="topic-description">Track and accumulate sales transactions</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 5: Employee Income Summary Application</div>
-                                    <div class="topic-description">Compute and display summary income of employees</div>
-                                </div>
-                            </li>
 
                             <!-- Lesson 5 (Maps to Section 2 of Lesson 3 internally) -->
                             <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
@@ -956,65 +820,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         </div>
                                     </a>
                                     <div class="topic-description">Arithmetic, assignment, relational, logical operators
-                                        and
-                                        data formatting</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Arithmetic Operators (+, -, *, /, Mod, ^)</div>
-                                    <div class="topic-description">Mathematical operations in VB.NET</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Assignment Operators (=, +=, -=, etc.)</div>
-                                    <div class="topic-description">Assigning values to variables</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Relational Operators (=, <>, <,>, <=,>=)</div>
-                                    <div class="topic-description">Comparing values</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Logical Operators (And, Or, Not, AndAlso, OrElse)</div>
-                                    <div class="topic-description">Logical operations and conditions</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Data Formatting for Display</div>
-                                    <div class="topic-description">Currency, date, time, and number formats</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 1: Date and Time Display Application</div>
-                                    <div class="topic-description">Display formatted date and time</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 2: User-Defined Date and Time Application</div>
-                                    <div class="topic-description">Custom date and time formatting</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 3: Clothing Line POS System Application</div>
-                                    <div class="topic-description">Complete point of sale system with discounts and
-                                        summaries</div>
+                                        and data formatting</div>
                                 </div>
                             </li>
 
@@ -1037,48 +843,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     </a>
                                     <div class="topic-description">Try/Catch blocks and MessageBox for error handling
                                     </div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Handling Exceptions</div>
-                                    <div class="topic-description">Understanding error handling in VB.NET</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Try/Catch Block Structure</div>
-                                    <div class="topic-description">General format and usage</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• MessageBox Object</div>
-                                    <div class="topic-description">Displaying error messages and alerts</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 1: Basic Exception Handling Application</div>
-                                    <div class="topic-description">Apply Try/Catch to Clothing Line POS</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 2: Sales Discount Exception Handling</div>
-                                    <div class="topic-description">Handle errors in sales calculator</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 3: Employee Income Exception Handling</div>
-                                    <div class="topic-description">Validate employee income calculations</div>
                                 </div>
                             </li>
                         </ul>
@@ -1109,7 +873,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             <div class="ch-title">Chapter 4: Conditional Statement</div>
                         </div>
                         <div style="display:flex;align-items:center;gap:.75rem">
-                            <span class="ch-badge">2 Lessons</span>
+                            <span class="ch-badge">4 Lessons</span>
                             <i class="fas fa-chevron-right ch-chevron"></i>
                         </div>
                     </div>
@@ -1132,30 +896,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                                 style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
-                                    <div class="topic-description">Understanding comparison and logical operations —
-                                        mapped
-                                        to Section 1</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Introduction to Conditional Statements</div>
-                                    <div class="topic-description">Decision making in programming</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Relational Operators Review</div>
-                                    <div class="topic-description">Comparison operators in depth</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Logical Operators Review</div>
-                                    <div class="topic-description">Combining multiple conditions</div>
+                                    <div class="topic-description">Understanding comparison and logical operations — mapped to Section 1</div>
                                 </div>
                             </li>
 
@@ -1176,43 +917,7 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                                 style="background:#6A5AE0;color:#fff;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle">SECTIONS</span>
                                         </div>
                                     </a>
-                                    <div class="topic-description">Single and double condition decision making
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 1: Grade Checker Application</div>
-                                    <div class="topic-description">Display "PASSED" if grade >= 70</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 2: Senior Citizen Discount Calculator</div>
-                                    <div class="topic-description">Calculate 12% discount if price > 2500</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-book topic-icon ti-sub"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• If/Else Statement Structure</div>
-                                    <div class="topic-description">Two-way decision making</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 3: Image Guess Game</div>
-                                    <div class="topic-description">Match input with image display</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 4: House Floor Area Calculator</div>
-                                    <div class="topic-description">Determine house size based on floor area</div>
+                                    <div class="topic-description">Single and double condition decision making</div>
                                 </div>
                             </li>
 
@@ -1236,43 +941,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                     <div class="topic-description">Multiple condition decision making</div>
                                 </div>
                             </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 5: Letter Image Selector (A-E)</div>
-                                    <div class="topic-description">Display different images for letters A to E</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 6: Student Prelim Grade Calculator</div>
-                                    <div class="topic-description">Compute prelim grade with equivalent rate conversion
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 7: Letter-Picture Matcher</div>
-                                    <div class="topic-description">Display picture based on first character match</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 8: Pizza Selection Application</div>
-                                    <div class="topic-description">Choose pizza type with ingredients and prices</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon ti-code"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 9: Food Order Discount System</div>
-                                    <div class="topic-description">Calculate discounts based on quantity thresholds
-                                    </div>
-                                </div>
-                            </li>
 
                             <!-- Lesson 4, Section 4 -->
                             <li class="topic-item" style="margin-top:.5rem;border-top:1px dashed #e5e7eb;padding-top:.8rem">
@@ -1292,38 +960,6 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                                         </div>
                                     </a>
                                     <div class="topic-description">Multi-way branch statements</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 10: CvSU Engineering Departments</div>
-                                    <div class="topic-description">Display departments based on first character</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 11: Fruit Name Display by Number</div>
-                                    <div class="topic-description">Show fruit names based on fruit number</div>
-                                </div>
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 12: Earthquake Damage Assessor</div>
-                                    <div class="topic-description">Determine damage using National Information Center
-                                        criteria</div>
-                                </div>
-
-                            </li>
-                            <li class="topic-item">
-                                <i class="fas fa-code topic-icon"></i>
-                                <div class="d-inline-block">
-                                    <div class="topic-title">• Example 13: Employee Payroll System</div>
-                                    <div class="topic-description">Compute Net Income, Gross Income, and deductions
-                                        (SSS,
-                                        Tax, Philhealth)</div>
                                 </div>
                             </li>
                         </ul>
