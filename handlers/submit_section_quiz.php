@@ -112,6 +112,7 @@ $save_stmt->close();
 
 // If passed: unlock the next section for this lesson
 $next_section_id = null;
+$next_lesson_number = null;
 if ($passed) {
     // Ensure this section is marked unlocked
     $ul_stmt = $conn->prepare("INSERT IGNORE INTO student_section_progress (student_id, section_id, unlocked, unlocked_at) VALUES (?, ?, 1, NOW())
@@ -135,6 +136,39 @@ if ($passed) {
         $un_stmt->bind_param("ii", $student_id, $next_section_id);
         $un_stmt->execute();
         $un_stmt->close();
+    } else {
+        // Last section of the lesson. Check if all quizzes in this lesson are passed
+        $chk_stmt = $conn->prepare("
+            SELECT COUNT(sq.id) AS total_quizzes,
+                   COUNT(CASE WHEN sqa.passed = 1 THEN 1 END) AS passed_quizzes
+            FROM lesson_sections ls
+            JOIN section_quizzes sq ON sq.section_id = ls.id
+            LEFT JOIN section_quiz_attempts sqa ON sqa.section_quiz_id = sq.id AND sqa.student_id = ?
+            WHERE ls.lesson_number = ?
+        ");
+        $chk_stmt->bind_param("ii", $student_id, $lesson_number);
+        $chk_stmt->execute();
+        $chk_res = $chk_stmt->get_result()->fetch_assoc();
+        $chk_stmt->close();
+
+        if ($chk_res && (int) $chk_res['passed_quizzes'] >= (int) $chk_res['total_quizzes']) {
+            $next_ls_stmt = $conn->prepare("SELECT id FROM lesson_sections WHERE lesson_number = ? AND section_number = 1 LIMIT 1");
+            $next_lesson_num = $lesson_number + 1;
+            $next_ls_stmt->bind_param("i", $next_lesson_num);
+            $next_ls_stmt->execute();
+            $next_ls_row = $next_ls_stmt->get_result()->fetch_assoc();
+            $next_ls_stmt->close();
+
+            if ($next_ls_row) {
+                $next_lesson_number = $next_lesson_num;
+                $next_ch_sec1 = (int) $next_ls_row['id'];
+                $un_stmt = $conn->prepare("INSERT IGNORE INTO student_section_progress (student_id, section_id, unlocked, unlocked_at) VALUES (?, ?, 1, NOW())
+                    ON DUPLICATE KEY UPDATE unlocked = 1, unlocked_at = NOW()");
+                $un_stmt->bind_param("ii", $student_id, $next_ch_sec1);
+                $un_stmt->execute();
+                $un_stmt->close();
+            }
+        }
     }
 }
 
@@ -146,4 +180,5 @@ echo json_encode([
     'pass_score' => $pass_score,
     'next_section_id' => $next_section_id,
     'lesson_number' => $lesson_number,
+    'next_lesson_number' => $next_lesson_number,
 ]);

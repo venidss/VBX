@@ -91,9 +91,9 @@ for ($ch = 1; $ch <= $max_chapter; $ch++) {
         $prev = $ch - 1;
         $prev_total = $chapter_status[$prev]['total'] ?? 0;
         $prev_passed = $chapter_status[$prev]['passed'] ?? 0;
-        // Unlock if ALL quiz-bearing sections in the previous chapter are passed
+        // Unlock if ALL quiz-bearing sections in all previous chapters are passed
         // (or if the previous chapter has NO quiz sections — treat as complete)
-        $chapter_unlocked[$ch] = ($prev_total === 0 || $prev_passed >= $prev_total);
+        $chapter_unlocked[$ch] = !empty($chapter_unlocked[$prev]) && ($prev_total === 0 || $prev_passed >= $prev_total);
     }
 }
 ?>
@@ -630,6 +630,15 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 <a href="<?= BASE_URL ?>pages/student/course_view.php?id=<?= $course_id ?>" class="ch-back"><i
                         class="fas fa-arrow-left"></i> Back to Course</a>
             </div>
+
+            <?php if (!empty($_SESSION['chapter_alert'])): ?>
+                <div class="alert alert-warning alert-dismissible fade show mb-3" role="alert" style="border-radius:12px;font-weight:600;display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-lock" style="font-size:1.1rem;color:#b45309"></i>
+                    <div style="flex:1"><?= htmlspecialchars($_SESSION['chapter_alert']) ?></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <?php unset($_SESSION['chapter_alert']); ?>
+            <?php endif; ?>
 
             <div class="chapter-section">
                 <div class="chapter-header open" data-target="chapter1">
@@ -1478,13 +1487,20 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                 document.querySelectorAll('.topic-item a.text-dark[href*="lesson.php?lesson="]').forEach(function (link) {
                     const params = new URL(link.href).searchParams;
                     const lesson = params.get('lesson');
-                    const section = params.get('section');
+                    const section = parseInt(params.get('section'), 10);
                     const title = link.querySelector('.topic-title');
-                    if (title && completedSections[lesson]?.[section]) {
+                    if (!title) return;
+
+                    if (completedSections[lesson]?.[section]) {
                         const badge = document.createElement('span');
                         badge.className = 'topic-complete-badge';
                         badge.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i> Completed';
                         title.appendChild(badge);
+                    } else if (section > 1 && !completedSections[lesson]?.[section - 1]) {
+                        const lockBadge = document.createElement('span');
+                        lockBadge.style.cssText = 'background:#f3f4f6;color:#6b7280;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;display:inline-flex;align-items:center;gap:4px;';
+                        lockBadge.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i> Locked (Pass Section ' + (section - 1) + ' Quiz)';
+                        title.appendChild(lockBadge);
                     }
                 });
 

@@ -24,6 +24,50 @@ if (!$course_id) {
     exit();
 }
 
+// Chapter lock gate: A student cannot access Chapter N unless all quizzes in previous chapters (1 .. N-1) are passed
+if ($lesson_number > 1) {
+    $gate_stmt = $conn->prepare("
+        SELECT ls.lesson_number,
+               COUNT(DISTINCT sq.id) AS total_quizzes,
+               COUNT(DISTINCT CASE WHEN sqa.passed = 1 THEN sq.id END) AS passed_quizzes
+        FROM lesson_sections ls
+        JOIN section_quizzes sq ON sq.section_id = ls.id
+        LEFT JOIN section_quiz_attempts sqa ON sqa.section_quiz_id = sq.id AND sqa.student_id = ?
+        WHERE ls.lesson_number < ?
+        GROUP BY ls.lesson_number
+        ORDER BY ls.lesson_number ASC
+    ");
+    $gate_stmt->bind_param("ii", $student_id, $lesson_number);
+    $gate_stmt->execute();
+    $gate_rows = $gate_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $gate_stmt->close();
+
+    $can_access = true;
+    $first_incomplete = 1;
+    for ($ch = 1; $ch < $lesson_number; $ch++) {
+        $ch_total = 0;
+        $ch_passed = 0;
+        foreach ($gate_rows as $gr) {
+            if ((int) $gr['lesson_number'] === $ch) {
+                $ch_total = (int) $gr['total_quizzes'];
+                $ch_passed = (int) $gr['passed_quizzes'];
+                break;
+            }
+        }
+        if ($ch_total > 0 && $ch_passed < $ch_total) {
+            $can_access = false;
+            $first_incomplete = $ch;
+            break;
+        }
+    }
+
+    if (!$can_access) {
+        $_SESSION['chapter_alert'] = "Chapter $lesson_number is locked. You must complete and pass all quizzes in Chapter $first_incomplete first.";
+        header("Location: " . BASE_URL . "pages/student/chapters.php?course_id=" . $course_id . "&locked=1");
+        exit();
+    }
+}
+
 // Fetch all sections for this lesson
 $secs_stmt = $conn->prepare("SELECT * FROM lesson_sections WHERE lesson_number = ? ORDER BY section_number");
 $secs_stmt->bind_param("i", $lesson_number);
@@ -944,16 +988,30 @@ foreach ($all_sections as $s) {
                                         <?= htmlspecialchars($next_section['title']) ?>
                                     </a>
                                 <?php else: ?>
+                                    <?php
+                                    $next_lesson_num = $lesson_number + 1;
+                                    $has_next_stmt = $conn->prepare("SELECT id FROM lesson_sections WHERE lesson_number = ? LIMIT 1");
+                                    $has_next_stmt->bind_param("i", $next_lesson_num);
+                                    $has_next_stmt->execute();
+                                    $has_next_chapter = $has_next_stmt->get_result()->fetch_assoc();
+                                    $has_next_stmt->close();
+                                    ?>
                                     <div class="lesson-complete">
                                         <i class="fas fa-trophy"></i>
-                                        <h3>Lesson Complete!</h3>
-                                        <p class="text-muted">You have completed all sections of Lesson
-                                            <?= $lesson_number ?>.
-                                        </p>
-                                        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
-                                            class="btn-next-sec" style="display:inline-flex">
-                                            <i class="fas fa-book-open"></i> Back to Chapters
-                                        </a>
+                                        <h3>Chapter <?= $lesson_number ?> Complete!</h3>
+                                        <p class="text-muted">You have completed all sections and passed all quizzes for Chapter <?= $lesson_number ?>.</p>
+                                        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+                                            <?php if ($has_next_chapter): ?>
+                                                <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $next_lesson_num ?>&section=1&course_id=<?= $course_id ?>"
+                                                    class="btn-next-sec" style="display:inline-flex">
+                                                    <i class="fas fa-arrow-right"></i> Proceed to Chapter <?= $next_lesson_num ?>
+                                                </a>
+                                            <?php endif; ?>
+                                            <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
+                                                class="btn-next-sec" style="display:inline-flex;background:#6b7280;">
+                                                <i class="fas fa-book-open"></i> Back to Chapters
+                                            </a>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
                             <?php else: ?>
@@ -1024,10 +1082,25 @@ foreach ($all_sections as $s) {
                                         <?= htmlspecialchars($next_section['title']) ?>
                                     </a>
                                 <?php else: ?>
-                                    <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
-                                        class="btn-next-sec" id="nextBtn">
-                                        <i class="fas fa-trophy"></i> Lesson Complete — Back to Chapters
-                                    </a>
+                                    <?php
+                                    $next_lesson_num = $lesson_number + 1;
+                                    $has_next_stmt = $conn->prepare("SELECT id FROM lesson_sections WHERE lesson_number = ? LIMIT 1");
+                                    $has_next_stmt->bind_param("i", $next_lesson_num);
+                                    $has_next_stmt->execute();
+                                    $has_next_chapter = $has_next_stmt->get_result()->fetch_assoc();
+                                    $has_next_stmt->close();
+                                    ?>
+                                    <?php if ($has_next_chapter): ?>
+                                        <a href="<?= BASE_URL ?>pages/student/lesson.php?lesson=<?= $next_lesson_num ?>&section=1&course_id=<?= $course_id ?>"
+                                            class="btn-next-sec" id="nextBtn">
+                                            <i class="fas fa-arrow-right"></i> Chapter <?= $lesson_number ?> Complete — Proceed to Chapter <?= $next_lesson_num ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>"
+                                            class="btn-next-sec" id="nextBtn">
+                                            <i class="fas fa-trophy"></i> All Chapters Complete — Back to Chapters
+                                        </a>
+                                    <?php endif; ?>
                                 <?php endif; ?>
 
                             <?php endif; /* end not-yet-passed */ ?>
@@ -1137,7 +1210,7 @@ foreach ($all_sections as $s) {
                 scoreText.className = 'score-big ' + (passed ? 'pass-clr' : 'fail-clr');
                 if (passed) {
                     scoreLabel.textContent = '🎉 Passed!';
-                    scoreMsg.innerHTML = `<strong>Great job!</strong> You scored ${data.percent}%, which meets the ${passScore}% passing requirement.${data.next_section_id ? ' The next section is now unlocked!' : ' You have completed this lesson!'}`;
+                    scoreMsg.innerHTML = `<strong>Great job!</strong> You scored ${data.percent}%, which meets the ${passScore}% passing requirement.${data.next_section_id ? ' The next section is now unlocked!' : (data.next_lesson_number ? ' You have completed Chapter ' + data.lesson_number + '! Chapter ' + data.next_lesson_number + ' is now unlocked.' : ' You have completed all course chapters!')}`;
                 } else {
                     scoreLabel.textContent = '✗ Not passed';
                     scoreMsg.innerHTML = `<strong>Keep trying!</strong> You need ${passScore}% to pass. You scored ${data.percent}%. Review the content and try again.`;
