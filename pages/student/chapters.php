@@ -964,12 +964,11 @@ $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? sub
                             </li>
                         </ul>
                     </div>
-                </div>
-            <?php endif; ?>
-        </div>
+                <?php endif; ?>
+            </div>
 
-        <!-- Chapter 5 -->
-        <div class="chapter-section">
+            <!-- Chapter 5 -->
+            <div class="chapter-section">
             <?php if (empty($chapter_unlocked[5])): ?>
                 <div class="chapter-header locked-ch">
                     <div class="ch-left">
