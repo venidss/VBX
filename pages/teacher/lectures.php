@@ -49,8 +49,19 @@ if (isset($_POST['add_lecture'])) {
             if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
                 $uploadError = 'The upload folder is unavailable. Please try again later.';
             } else {
+                $origName  = pathinfo($_FILES['lecture_file']['name'], PATHINFO_FILENAME);
                 $extension = strtolower(pathinfo($_FILES['lecture_file']['name'], PATHINFO_EXTENSION));
-                $targetFile = $uploadDir . bin2hex(random_bytes(16)) . '.' . $extension;
+                // Sanitize: keep alphanumeric, spaces, hyphens, underscores, dots
+                $safeName  = preg_replace('/[^\w\s\-.]/', '', $origName);
+                $safeName  = trim(preg_replace('/\s+/', '_', $safeName)) ?: 'lecture';
+                // Avoid duplicate filenames
+                $candidate = $uploadDir . $safeName . '.' . $extension;
+                $counter   = 1;
+                while (file_exists($candidate)) {
+                    $candidate = $uploadDir . $safeName . '(' . $counter . ').' . $extension;
+                    $counter++;
+                }
+                $targetFile = $candidate;
                 if (move_uploaded_file($_FILES['lecture_file']['tmp_name'], $targetFile)) {
                     $content = 'uploads/lectures/' . basename($targetFile);
                     $uploadedFilePath = $targetFile;
