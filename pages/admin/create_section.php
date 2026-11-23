@@ -10,11 +10,20 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $name = trim($_POST['name'] ?? '');
+    $name        = trim($_POST['name'] ?? '');
+    $grade_level = trim($_POST['grade_level'] ?? '');
+
     if (empty($name)) {
         echo json_encode(['success' => false, 'message' => 'Section name cannot be empty.']);
         exit();
     }
+    if (empty($grade_level)) {
+        echo json_encode(['success' => false, 'message' => 'Grade level cannot be empty.']);
+        exit();
+    }
+
+    // Add grade_level column if it doesn't exist yet (safe migration)
+    $conn->query("ALTER TABLE sections ADD COLUMN IF NOT EXISTS grade_level varchar(20) DEFAULT NULL");
 
     // Check if section already exists
     $stmt = $conn->prepare("SELECT id FROM sections WHERE name = ?");
@@ -28,8 +37,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
     $stmt->close();
 
-    $stmt = $conn->prepare("INSERT INTO sections (name) VALUES (?)");
-    $stmt->bind_param("s", $name);
+    $stmt = $conn->prepare("INSERT INTO sections (name, grade_level) VALUES (?, ?)");
+    $stmt->bind_param("ss", $name, $grade_level);
     if ($stmt->execute()) {
         echo json_encode(['success' => true, 'message' => 'Section created successfully!']);
     } else {

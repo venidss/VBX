@@ -4,7 +4,7 @@ session_start();
 
 $error = '';
 $max_attempts = 3;
-$lockout_duration = 300; // 5 minutes = 300 seconds
+$lockout_duration = 180; // 3 minutes = 180 seconds
 
 if (!isset($_SESSION['failed_login_attempts'])) {
     $_SESSION['failed_login_attempts'] = 0;
@@ -19,7 +19,7 @@ $time_remaining = 0;
 if ($_SESSION['login_lockout_until'] > time()) {
     $is_locked = true;
     $time_remaining = $_SESSION['login_lockout_until'] - time();
-    $error = "Too many failed login attempts. Please wait for the 5-minute cooldown timer to expire.";
+    $error = "Too many failed login attempts. Please wait for the 3-minute cooldown timer to expire.";
 } else {
     // Reset attempts if lockout duration has passed
     if ($_SESSION['login_lockout_until'] > 0 && $_SESSION['login_lockout_until'] <= time()) {
@@ -30,7 +30,7 @@ if ($_SESSION['login_lockout_until'] > time()) {
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if ($is_locked) {
-        $error = "Too many failed login attempts. Please wait for the 5-minute cooldown timer to expire.";
+        $error = "Too many failed login attempts. Please wait for the 3-minute cooldown timer to expire.";
     } else {
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
@@ -63,10 +63,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['login_lockout_until'] = time() + $lockout_duration;
             $is_locked = true;
             $time_remaining = $lockout_duration;
-            $error = "Too many wrong password attempts (3/3). Your login is temporarily locked for 5 minutes.";
+            $error = "Too many wrong password attempts (3/3). Your login is temporarily locked for 3 minutes.";
         } else {
             $remaining = $max_attempts - $_SESSION['failed_login_attempts'];
-            $error = "Invalid username/email or password. ($remaining " . ($remaining === 1 ? "attempt" : "attempts") . " remaining before 5-min lockout)";
+            $error = "Invalid username/email or password. ($remaining " . ($remaining === 1 ? "attempt" : "attempts") . " remaining before 3-min lockout)";
         }
     }
 }

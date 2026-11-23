@@ -8,11 +8,11 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 $csrfToken = $_SESSION['admin_csrf_token'] ??= bin2hex(random_bytes(32));
 
 $sections = $conn->query("
-  SELECT s.name AS grade_section, COUNT(u.id) AS cnt 
+  SELECT s.name AS grade_section, IFNULL(s.grade_level,'') AS grade_level, COUNT(u.id) AS cnt 
   FROM sections s 
   LEFT JOIN users u ON SUBSTRING_INDEX(u.grade_section, ' - ', -1) = s.name AND u.role = 'student'
-  GROUP BY s.name 
-  ORDER BY s.name
+  GROUP BY s.name, s.grade_level
+  ORDER BY s.grade_level, s.name
 ");
 $total_students = intval($conn->query("SELECT COUNT(*) c FROM users WHERE role='student'")->fetch_assoc()['c']);
 $secRows = [];
@@ -496,6 +496,9 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
               <i class="fas <?= $icon ?> s-icon"></i>
               <div class="s-label">Section</div>
               <div class="s-name"><?= htmlspecialchars($s['grade_section']) ?></div>
+              <?php if (!empty($s['grade_level'])): ?>
+              <div style="margin-bottom:.45rem"><span style="display:inline-block;font-size:.68rem;font-weight:700;color:#6A5AE0;background:#F3F0FF;border-radius:5px;padding:.15rem .5rem;"><?= htmlspecialchars($s['grade_level']) ?></span></div>
+              <?php endif; ?>
               <div><span class="s-count"><?= $s['cnt'] ?></span><span class="s-sub">Active Students</span></div>
               <div class="s-bar">
                 <div class="s-bar-fill" style="width:<?= $pct ?>%;background:<?= $color ?>"></div>
@@ -515,6 +518,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       <!-- Detailed list per section -->
       <?php foreach ($secRows as $idx => $s):
         $secName = $s['grade_section'];
+        $gradeLevel = $s['grade_level'] ?? '';
         $sec = strtolower($secName);
         $slug = preg_replace('/[^a-z0-9]+/', '-', $sec);
         $secClass = in_array($sec, ['luna', 'rizal', 'palma', 'mabini', 'bonifacio']) ? "sec-$sec" : "sec-default";
@@ -523,7 +527,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         ?>
         <div class="panel sec-detail" id="detail-<?= $slug ?>" style="display:<?= $displayStyle ?>;">
           <div class="panel-header">
-            <h3><i class="fas fa-users"></i> <?= htmlspecialchars($secName) ?></h3>
+            <h3><i class="fas fa-users"></i> <?= htmlspecialchars($secName) ?><?php if (!empty($gradeLevel)): ?> <span style="font-size:.72rem;font-weight:700;color:#6A5AE0;background:#F3F0FF;border-radius:5px;padding:.15rem .5rem;vertical-align:middle;margin-left:.4rem;"><?= htmlspecialchars($gradeLevel) ?></span><?php endif; ?></h3>
             <div class="section-detail-actions">
               <span class="badge-pill badge-green"><?= count($studList) ?> Students</span>
               <button type="button" class="delete-section-btn" onclick="removeSection(<?= htmlspecialchars(json_encode($secName, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i> Remove Section</button>
@@ -634,7 +638,17 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         <button class="cs-close-btn" onclick="closeCreateModal()">✕</button>
       </div>
       <div class="cs-body">
-        <label class="cs-label" for="newSectionName">Section Name</label>
+        <label class="cs-label" for="newGradeLevel">Grade Level</label>
+        <select class="cs-input" id="newGradeLevel" style="cursor:pointer;">
+          <option value="">— Select Grade Level —</option>
+          <option value="Grade 7">Grade 7</option>
+          <option value="Grade 8">Grade 8</option>
+          <option value="Grade 9">Grade 9</option>
+          <option value="Grade 10">Grade 10</option>
+          <option value="Grade 11">Grade 11</option>
+          <option value="Grade 12">Grade 12</option>
+        </select>
+        <label class="cs-label" for="newSectionName" style="margin-top:.85rem;">Section Name</label>
         <input class="cs-input" id="newSectionName" type="text" placeholder="e.g. Aguinaldo" autocomplete="off">
         <div id="csFlash" class="cs-flash"></div>
       </div>
@@ -676,11 +690,12 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
     function createNewSection() {
       document.getElementById('newSectionName').value = '';
+      document.getElementById('newGradeLevel').value = '';
       document.getElementById('csFlash').style.display = 'none';
       document.getElementById('csCreateBtn').disabled = false;
       document.getElementById('csCreateBtn').innerHTML = '<i class="fas fa-plus"></i> Create Section';
       document.getElementById('createSectionModal').classList.add('open');
-      document.getElementById('newSectionName').focus();
+      document.getElementById('newGradeLevel').focus();
     }
 
     function closeCreateModal() {
@@ -698,6 +713,8 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
     function submitNewSection() {
       const val = document.getElementById('newSectionName').value.trim();
+      const grade = document.getElementById('newGradeLevel').value.trim();
+      if (!grade) { showCSFlash('Please select a grade level.', 'error'); return; }
       if (!val) { showCSFlash('Section name cannot be empty.', 'error'); return; }
 
       const btn = document.getElementById('csCreateBtn');
@@ -706,6 +723,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
       const formData = new FormData();
       formData.append('name', val);
+      formData.append('grade_level', grade);
 
       fetch(BASE_URL + 'pages/admin/create_section.php', { method: 'POST', body: formData })
         .then(r => r.json())
@@ -755,6 +773,9 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
       document.getElementById('newSectionName').addEventListener('keydown', e => {
         if (e.key === 'Enter') submitNewSection();
+        if (e.key === 'Escape') closeCreateModal();
+      });
+      document.getElementById('newGradeLevel').addEventListener('keydown', e => {
         if (e.key === 'Escape') closeCreateModal();
       });
     });
