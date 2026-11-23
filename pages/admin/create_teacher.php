@@ -111,6 +111,11 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
                   title="Letters, numbers, underscores only">
               </div>
               <div class="form-field">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter teacher's email address" required maxlength="100"
+                  autocomplete="email">
+              </div>
+              <div class="form-field">
                 <label>Password</label>
                 <input type="password" name="password" placeholder="••••••••" required minlength="8"
                   pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"

@@ -50,14 +50,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         $verifiedEmail = trim($pending['email'] ?? '');
         $selectedGrade = $pending['grade_level'] ?? '';
         $selectedSection = trim($pending['section_name'] ?? '');
-        $gradeSection = in_array($selectedGrade, ['Grade 11', 'Grade 12'], true) && $selectedSection !== ''
+        $gradeSection = in_array($selectedGrade, ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'], true) && $selectedSection !== ''
             ? $selectedGrade . ' - ' . $selectedSection
             : ($pending['grade_section'] ?? '');
 
         if (!filter_var($verifiedEmail, FILTER_VALIDATE_EMAIL)) {
             $message = "Your email address was not saved. Please register again.";
             $messageType = "error";
-        } elseif (!preg_match('/^Grade\s+(11|12)\s*-\s*.+$/', $gradeSection)) {
+        } elseif (!preg_match('/^Grade\s+(7|8|9|10)\s*-\s*.+$/', $gradeSection)) {
             $message = "Your grade and section were not saved. Please register again.";
             $messageType = "error";
         } else {
@@ -365,7 +365,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && (!isset($_POST['action']) || $_POST
         </div>
     </div>
 
-    <footer>© 2024 VB Explorer Academic &bull; Verification System</footer>
+    <footer>© <?= date('Y') ?> VB Explorer Academic &bull; Verification System</footer>
 
 </body>
 

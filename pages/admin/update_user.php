@@ -83,7 +83,7 @@ if ($role === 'student') {
     }
     $grade_level = trim($_POST['grade_level'] ?? '');
     $section_name = trim($_POST['grade_section'] ?? '');
-    if (!in_array($grade_level, ['11', '12'], true) || $section_name === '') {
+    if (!in_array($grade_level, ['7', '8', '9', '10'], true) || $section_name === '') {
         $error = 'Please select a grade level and section.';
         if ($isAjax) {
             echo json_encode(['success' => false, 'message' => $error]);

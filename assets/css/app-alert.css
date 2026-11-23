@@ -1,5 +1,10 @@
 .app-alert {
   box-sizing: border-box;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
   width: min(90vw, 400px);
   max-height: min(80vh, 600px);
   padding: 28px;
@@ -30,6 +35,21 @@
   font-weight: 700;
 }
 
+.app-alert[data-type="success"] .app-alert-icon {
+  background: #e9f9ee;
+  color: #15803d;
+}
+
+.app-alert[data-type="error"] .app-alert-icon {
+  background: #fff0f0;
+  color: #dc2626;
+}
+
+.app-alert[data-type="warning"] .app-alert-icon {
+  background: #fff7e6;
+  color: #b45309;
+}
+
 .app-alert h2 {
   margin: 0 0 8px;
   font-size: 20px;
@@ -43,15 +63,34 @@
   overflow-wrap: anywhere;
 }
 
-.app-alert-ok {
+.app-alert-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.app-alert-actions button {
   min-width: 120px;
-  padding: 11px 24px;
-  border: 0;
+  padding: 11px 20px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #6a5ae0, #7b61ff);
-  color: #fff;
   font: 700 14px Inter, Arial, sans-serif;
   cursor: pointer;
+}
+
+.app-alert-ok {
+  border: 0;
+  background: linear-gradient(135deg, #6a5ae0, #7b61ff);
+  color: #fff;
+}
+
+.app-alert-cancel {
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #4b5563;
+}
+
+.app-alert-cancel[hidden] {
+  display: none;
 }
 
 .app-alert-ok:focus-visible {

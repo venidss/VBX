@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (empty($first_name) || empty($last_name) || empty($lrn) || empty($username) || empty($email) || empty($password) || empty($confirm_pass) || empty($grade_level) || empty($section_name)) {
         $message = "Please fill in all required fields.";
         $messageType = "error";
-    } elseif (!in_array($grade_level, ['Grade 11', 'Grade 12'], true)) {
+    } elseif (!in_array($grade_level, ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'], true)) {
         $message = "Please select a valid grade level.";
         $messageType = "error";
     } elseif (!preg_match('/^\d{12}$/', $lrn)) {
@@ -599,7 +599,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
             <div class="hero-footer">
-                © 2024 VB Explorer E-Learning
+                © <?= date('Y') ?> VB Explorer E-Learning
             </div>
         </div>
 
@@ -696,8 +696,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <div class="input-wrap select-wrap">
                             <select name="grade_level" id="grade_level" required>
                                 <option value="">-- Select Grade Level --</option>
-                                <option value="Grade 11" <?= (($_POST['grade_level'] ?? '') === 'Grade 11') ? 'selected' : '' ?>>Grade 11</option>
-                                <option value="Grade 12" <?= (($_POST['grade_level'] ?? '') === 'Grade 12') ? 'selected' : '' ?>>Grade 12</option>
+                                <option value="Grade 7" <?= (($_POST['grade_level'] ?? '') === 'Grade 7') ? 'selected' : '' ?>>Grade 7</option>
+                                <option value="Grade 8" <?= (($_POST['grade_level'] ?? '') === 'Grade 8') ? 'selected' : '' ?>>Grade 8</option>
+                                <option value="Grade 9" <?= (($_POST['grade_level'] ?? '') === 'Grade 9') ? 'selected' : '' ?>>Grade 9</option>
+                                <option value="Grade 10" <?= (($_POST['grade_level'] ?? '') === 'Grade 10') ? 'selected' : '' ?>>Grade 10</option>
                             </select>
                             <i class="fas fa-chevron-down select-arrow"></i>
                         </div>

@@ -9,12 +9,20 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 
 $fullname = trim($_POST['fullname'] ?? '');
 $username = trim($_POST['username'] ?? '');
+$email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
-if (empty($fullname) || empty($username) || empty($password)) {
+if ($fullname === '' || $username === '' || $email === '' || $password === '') {
     $_SESSION['teacher_msg'] = "All fields are required.";
     $_SESSION['teacher_type'] = "error";
-    header("Location: " . BASE_URL . "pages/admin/dashboard.php");
+    header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
+    exit();
+}
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
+    $_SESSION['teacher_msg'] = "Enter a valid email address (up to 100 characters).";
+    $_SESSION['teacher_type'] = "error";
+    header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
     exit();
 }
 
@@ -36,10 +44,25 @@ if ($stmt->num_rows > 0) {
     header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
     exit();
 }
+$stmt->close();
+
+// Email addresses must be unique for account recovery and notifications.
+$emailStmt = $conn->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
+$emailStmt->bind_param("s", $email);
+$emailStmt->execute();
+$emailStmt->store_result();
+if ($emailStmt->num_rows > 0) {
+    $emailStmt->close();
+    $_SESSION['teacher_msg'] = "Email address is already in use. Please enter another.";
+    $_SESSION['teacher_type'] = "error";
+    header("Location: " . BASE_URL . "pages/admin/create_teacher.php");
+    exit();
+}
+$emailStmt->close();
 
 $hashed = password_hash($password, PASSWORD_DEFAULT);
-$stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname) VALUES (?, ?, 'teacher', ?)");
-$stmt->bind_param("sss", $username, $hashed, $fullname);
+$stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, email) VALUES (?, ?, 'teacher', ?, ?)");
+$stmt->bind_param("ssss", $username, $hashed, $fullname, $email);
 
 if ($stmt->execute()) {
     $_SESSION['teacher_msg'] = "Teacher account created successfully!";

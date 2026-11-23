@@ -102,8 +102,10 @@
             <select name="grade_level" id="edit_grade_level"
               style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;cursor:pointer">
               <option value="">-- Select Grade Level --</option>
-              <option value="11">Grade 11</option>
-              <option value="12">Grade 12</option>
+              <option value="7">Grade 7</option>
+              <option value="8">Grade 8</option>
+              <option value="9">Grade 9</option>
+              <option value="10">Grade 10</option>
             </select>
           </div>
           <div>
@@ -184,9 +186,9 @@
         if (data.role === 'student') {
           sf.style.display = 'flex';
           document.getElementById('edit_student_number').value = data.student_number || '';
-          const gradeMatch = (data.grade_section || '').match(/^Grade\s+(11|12)\s*-/i);
+          const gradeMatch = (data.grade_section || '').match(/^Grade\s+(7|8|9|10)\s*-/i);
           document.getElementById('edit_grade_level').value = gradeMatch ? gradeMatch[1] : '';
-          document.getElementById('edit_grade_section').value = (data.grade_section || '').replace(/^Grade\s+(?:11|12)\s*-\s*/i, '');
+          document.getElementById('edit_grade_section').value = (data.grade_section || '').replace(/^Grade\s+(?:7|8|9|10)\s*-\s*/i, '');
         } else {
           sf.style.display = 'none';
         }

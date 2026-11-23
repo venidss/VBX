@@ -5,6 +5,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
+$csrfToken = $_SESSION['admin_csrf_token'] ??= bin2hex(random_bytes(32));
 
 $sections = $conn->query("
   SELECT s.name AS grade_section, COUNT(u.id) AS cnt 
@@ -28,7 +29,7 @@ $studentsBySection = [];
 $allStudsRes = $conn->query("SELECT id, fullname, student_number, email, username, grade_section FROM users WHERE role='student' ORDER BY fullname");
 if ($allStudsRes) {
   while ($st = $allStudsRes->fetch_assoc()) {
-    $sectionName = preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', $st['grade_section'] ?? '');
+    $sectionName = preg_replace('/^Grade\s+\d+\s*-\s*/i', '', $st['grade_section'] ?? '');
     $studentsBySection[$sectionName][] = $st;
   }
 }
@@ -43,6 +44,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Students by Section – VB Explorer Admin</title>
   <?php include __DIR__ . '/includes/admin_style.php'; ?>
+  <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css?v=<?= filemtime(__DIR__ . '/../../assets/css/app-alert.css') ?>">
   <style>
     .sec-cards-grid {
       display: grid;
@@ -115,11 +117,13 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
     .sec-card .s-icon {
       position: absolute;
-      right: .9rem;
+      right: 3rem;
       top: .85rem;
       font-size: 1.2rem;
       opacity: .15
     }
+    .sec-card-delete { position:absolute;top:.55rem;right:.55rem;z-index:2;width:29px;height:29px;display:grid;place-items:center;border:1px solid #d8d0ff;border-radius:8px;background:#f3f0ff;color:#6A5AE0;cursor:pointer; }
+    .sec-card-delete:hover { background:#6A5AE0;color:#fff;border-color:#6A5AE0; }
 
     .sec-card .view-link {
       display: inline-flex;
@@ -276,6 +280,9 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
     .sec-detail {
       margin-bottom: 1.25rem
     }
+    .section-detail-actions { display:flex;align-items:center;gap:.6rem; }
+    .delete-section-btn { display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .7rem;border:1px solid #d8d0ff;border-radius:8px;background:#f3f0ff;color:#6A5AE0;font-size:.75rem;font-weight:700;cursor:pointer; }
+    .delete-section-btn:hover { background:#6A5AE0;color:#fff;border-color:#6A5AE0; }
 
     /* Create Section Modal */
     #createSectionModal {
@@ -485,6 +492,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
             $activeClass = ($idx === 0) ? 'active' : '';
             ?>
             <div class="sec-card <?= $activeClass ?>" onclick="selectSection('<?= $slug ?>', this)">
+              <button type="button" class="sec-card-delete" title="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" aria-label="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" onclick="event.stopPropagation(); removeSection(<?= htmlspecialchars(json_encode($s['grade_section'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i></button>
               <i class="fas <?= $icon ?> s-icon"></i>
               <div class="s-label">Section</div>
               <div class="s-name"><?= htmlspecialchars($s['grade_section']) ?></div>
@@ -516,7 +524,10 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         <div class="panel sec-detail" id="detail-<?= $slug ?>" style="display:<?= $displayStyle ?>;">
           <div class="panel-header">
             <h3><i class="fas fa-users"></i> <?= htmlspecialchars($secName) ?></h3>
-            <span class="badge-pill badge-green"><?= count($studList) ?> Students</span>
+            <div class="section-detail-actions">
+              <span class="badge-pill badge-green"><?= count($studList) ?> Students</span>
+              <button type="button" class="delete-section-btn" onclick="removeSection(<?= htmlspecialchars(json_encode($secName, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i> Remove Section</button>
+            </div>
           </div>
           <div class="tbl-wrap">
             <table>
@@ -602,7 +613,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         </div>
       <?php endforeach; ?>
 
-      <p style="text-align:center;color:#9ca3af;font-size:.73rem;margin-top:.5rem">© 2024 VB Explorer Academic
+      <p style="text-align:center;color:#9ca3af;font-size:.73rem;margin-top:.5rem">© <?= date('Y') ?> VB Explorer Academic
         Excellence Portal.</p>
     </div>
   </div>
@@ -636,6 +647,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
     </div>
   </div>
 
+  <script src="<?= BASE_URL ?>assets/js/app-alert.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app-alert.js') ?>"></script>
   <script>
     window.BASE_URL = window.BASE_URL || '<?= BASE_URL ?>';
 
@@ -712,6 +724,29 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
           btn.disabled = false;
           btn.innerHTML = '<i class="fas fa-plus"></i> Create Section';
         });
+    }
+
+    async function removeSection(sectionName) {
+      const confirmed = await showAppConfirm(`Remove section "${sectionName}"? Students in this section will become unassigned, and courses using it will keep their content but become unassigned from a section.`, {
+        title: 'Remove section?', type: 'warning', confirmText: 'Remove'
+      });
+      if (!confirmed) return;
+
+      const payload = new FormData();
+      payload.append('name', sectionName);
+      payload.append('csrf_token', <?= json_encode($csrfToken) ?>);
+      try {
+        const response = await fetch(BASE_URL + 'pages/admin/delete_section.php', { method: 'POST', body: payload });
+        const result = await response.json();
+        if (!result.success) {
+          await showAppAlert(result.message || 'Could not remove section.', { title: 'Unable to remove section', type: 'error' });
+          return;
+        }
+        await showAppAlert(result.message || 'Section removed.', { title: 'Section removed', type: 'success' });
+        location.reload();
+      } catch (error) {
+        await showAppAlert('Could not remove section. Please try again.', { title: 'Connection error', type: 'error' });
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
