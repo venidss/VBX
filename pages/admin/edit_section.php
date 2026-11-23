@@ -14,22 +14,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
+$section_id = (int) ($_POST['section_id'] ?? 0);
 $old_name = trim($_POST['old_name'] ?? '');
 $new_name = trim($_POST['new_name'] ?? '');
+$grade_level = trim($_POST['grade_level'] ?? '');
+$valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 
-if (empty($old_name) || empty($new_name)) {
-    echo json_encode(['success' => false, 'message' => 'Section name cannot be empty.']);
-    exit();
-}
-
-if ($old_name === $new_name) {
-    echo json_encode(['success' => false, 'message' => 'New name is the same as the current name.']);
+if ($section_id <= 0 || empty($new_name) || !in_array($grade_level, $valid_grades, true)) {
+    echo json_encode(['success' => false, 'message' => 'Enter a section name and select a valid grade level.']);
     exit();
 }
 
 // Check if new name already exists
-$stmt = $conn->prepare("SELECT id FROM sections WHERE name = ?");
-$stmt->bind_param("s", $new_name);
+$stmt = $conn->prepare("SELECT id FROM sections WHERE name = ? AND grade_level = ? AND id <> ?");
+$stmt->bind_param("ssi", $new_name, $grade_level, $section_id);
 $stmt->execute();
 $stmt->store_result();
 if ($stmt->num_rows > 0) {
@@ -41,14 +39,14 @@ $stmt->close();
 
 $conn->begin_transaction();
 try {
-    // Rename in sections table
-    $st = $conn->prepare("UPDATE sections SET name = ? WHERE name = ?");
-    $st->bind_param("ss", $new_name, $old_name);
+    // Update the section identity and the grade/name stored on its students.
+    $st = $conn->prepare("UPDATE sections SET name = ?, grade_level = ? WHERE id = ?");
+    $st->bind_param("ssi", $new_name, $grade_level, $section_id);
     $st->execute();
 
     // Update students' grade_section
-    $st2 = $conn->prepare("UPDATE users SET grade_section = CONCAT(SUBSTRING_INDEX(grade_section, ' - ', 1), ' - ', ?) WHERE grade_section LIKE 'Grade % - %' AND SUBSTRING_INDEX(grade_section, ' - ', -1) = ? AND role = 'student'");
-    $st2->bind_param("ss", $new_name, $old_name);
+    $st2 = $conn->prepare("UPDATE users SET grade_section = CONCAT(?, ' - ', ?) WHERE SUBSTRING_INDEX(grade_section, ' - ', -1) = ? AND role = 'student'");
+    $st2->bind_param("sss", $grade_level, $new_name, $old_name);
     $st2->execute();
 
     $conn->commit();

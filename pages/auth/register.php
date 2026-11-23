@@ -1,5 +1,10 @@
 <?php
 include __DIR__ . '/../../config/db.php';
+// Keep registration compatible with databases that predate section grade levels.
+$gradeColumn = $conn->query("SHOW COLUMNS FROM sections LIKE 'grade_level'");
+if ($gradeColumn && $gradeColumn->num_rows === 0) {
+    $conn->query("ALTER TABLE sections ADD COLUMN grade_level VARCHAR(20) NOT NULL DEFAULT 'Grade 7' AFTER name");
+}
 session_start();
 
 $message = "";
@@ -40,6 +45,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $messageType = "error";
     } elseif (!in_array($grade_level, ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'], true)) {
         $message = "Please select a valid grade level.";
+        $messageType = "error";
+    } elseif (!($sectionCheck = $conn->prepare("SELECT id FROM sections WHERE name = ? AND grade_level = ?")) || (function () use ($conn, $section_name, $grade_level, &$sectionCheck) { $sectionCheck->bind_param("ss", $section_name, $grade_level); $sectionCheck->execute(); $sectionCheck->store_result(); $valid = $sectionCheck->num_rows > 0; $sectionCheck->close(); return !$valid; })()) {
+        $message = "Please select a section assigned to your grade level.";
         $messageType = "error";
     } elseif (!preg_match('/^\d{12}$/', $lrn)) {
         $message = "LRN must contain exactly 12 numbers.";
@@ -713,11 +721,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 <?php
                                 if (isset($conn) && $conn && !$conn->connect_error) {
                                     try {
-                                        $resSec = $conn->query("SELECT name FROM sections ORDER BY name");
+                                        $resSec = $conn->query("SELECT name, grade_level FROM sections ORDER BY name");
                                         if ($resSec) {
                                             while ($sRow = $resSec->fetch_assoc()) {
-                                                $selected = (($_POST['section_name'] ?? '') === $sRow['name']) ? 'selected' : '';
-                                                echo '<option value="' . htmlspecialchars($sRow['name']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
+                                                $selected = (($_POST['section_name'] ?? '') === $sRow['name'] && ($_POST['grade_level'] ?? '') === $sRow['grade_level']) ? 'selected' : '';
+                                                echo '<option value="' . htmlspecialchars($sRow['name']) . '" data-grade="' . htmlspecialchars($sRow['grade_level']) . '" ' . $selected . '>' . htmlspecialchars($sRow['name']) . '</option>';
                                             }
                                         }
                                     } catch (Throwable $e) {
@@ -774,6 +782,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <script src="../../assets/js/app-alert.js"></script>
     <script>
+        const gradeSelect = document.getElementById('grade_level');
+        const sectionSelect = document.getElementById('section_name');
+        function filterSectionsByGrade() {
+            const grade = gradeSelect.value;
+            Array.from(sectionSelect.options).forEach((option, index) => {
+                if (index === 0) return;
+                option.hidden = option.dataset.grade !== grade;
+                option.disabled = option.hidden;
+                if (option.hidden && option.selected) sectionSelect.value = '';
+            });
+        }
+        gradeSelect.addEventListener('change', filterSectionsByGrade);
+        filterSectionsByGrade();
+
         // Real-time Capitalization functions
         function capitalizeWords(el) {
             const start = el.selectionStart;

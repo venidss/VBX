@@ -46,6 +46,7 @@ $stmt->bind_param("i", $id);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
 $role = $row['role'] ?? '';
+$currentEmail = trim($row['email'] ?? '');
 $email = trim($_POST['email'] ?? ($row['email'] ?? ''));
 
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -67,6 +68,27 @@ if ($error !== '') {
     $_SESSION['message'] = 'Error: ' . $error;
     header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/dashboard.php')));
     exit();
+}
+
+// A teacher email correction triggers a fresh credential email. The username
+// stays the same; a new temporary password is issued so the existing password
+// never needs to be stored in readable form.
+$credentialPassword = '';
+if ($role === 'teacher' && strcasecmp($email, $currentEmail) !== 0) {
+    require_once __DIR__ . '/../../lib/email_helper.php';
+    $credentialPassword = 'T' . bin2hex(random_bytes(6)) . '7!';
+    $mailResult = send_teacher_credentials_email($email, $fullname, $username, $credentialPassword);
+    if ($mailResult !== true) {
+        $error = 'The email could not be sent, so the teacher account was not changed. Please check the address and mail settings.';
+        if ($isAjax) {
+            echo json_encode(['success' => false, 'message' => $error]);
+            exit();
+        }
+        $_SESSION['teacher_msg'] = $error;
+        $_SESSION['teacher_type'] = 'error';
+        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'pages/admin/teachers.php')));
+        exit();
+    }
 }
 
 if ($role === 'student') {
@@ -105,8 +127,9 @@ if ($role === 'student') {
         $stmt->bind_param("sssssi", $username, $fullname, $email, $student_number, $grade_section, $id);
     }
 } else {
-    if (!empty($password)) {
-        $hashed = password_hash($password, PASSWORD_DEFAULT);
+    if (!empty($password) || $credentialPassword !== '') {
+        $passwordToSave = $credentialPassword !== '' ? $credentialPassword : $password;
+        $hashed = password_hash($passwordToSave, PASSWORD_DEFAULT);
         $stmt = $conn->prepare("UPDATE users SET username=?,fullname=?,email=?,password=? WHERE id=?");
         $stmt->bind_param("ssssi", $username, $fullname, $email, $hashed, $id);
     } else {
@@ -117,10 +140,11 @@ if ($role === 'student') {
 
 if ($stmt->execute()) {
     if ($isAjax) {
-        echo json_encode(['success' => true, 'message' => 'User updated successfully']);
+        $successMessage = $credentialPassword !== '' ? 'Email updated and new login credentials sent to the teacher.' : 'User updated successfully';
+        echo json_encode(['success' => true, 'message' => $successMessage]);
         exit();
     }
-    $_SESSION['teacher_msg'] = 'User updated successfully';
+    $_SESSION['teacher_msg'] = $credentialPassword !== '' ? 'Email updated and new login credentials sent.' : 'User updated successfully';
     $_SESSION['teacher_type'] = 'success';
     $_SESSION['message'] = 'User updated successfully';
 } else {
