@@ -4,6 +4,36 @@ use PHPMailer\PHPMailer\Exception;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+/** Send initial or corrected teacher login credentials. */
+function send_teacher_credentials_email($toEmail, $fullname, $username, $password)
+{
+    $mail = new PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host = getenv('MAIL_HOST') ?: 'smtp.gmail.com';
+        $mail->SMTPAuth = true;
+        $mail->Username = getenv('MAIL_USERNAME') ?: 'asibormarkvincent@gmail.com';
+        $mail->Password = getenv('MAIL_PASSWORD') ?: 'ajle ilxe ohwg pdtm';
+        $encryption = getenv('MAIL_ENCRYPTION') ?: 'tls';
+        $mail->SMTPSecure = $encryption === 'ssl' ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = (int) (getenv('MAIL_PORT') ?: 587);
+        $mail->setFrom(getenv('MAIL_FROM_ADDRESS') ?: $mail->Username, getenv('MAIL_FROM_NAME') ?: 'VB Explorer E-Learning');
+        $mail->addAddress($toEmail, $fullname);
+        $mail->isHTML(true);
+        $mail->Subject = 'VB Explorer Teacher Account Credentials';
+        $safeName = htmlspecialchars($fullname, ENT_QUOTES, 'UTF-8');
+        $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+        $safePassword = htmlspecialchars($password, ENT_QUOTES, 'UTF-8');
+        $mail->Body = "<div style='font-family:Arial,sans-serif;max-width:540px;margin:auto;padding:28px;border:1px solid #e8e8e8;border-radius:14px'><h2 style='color:#6A5AE0'>VB Explorer</h2><p>Hello {$safeName}, your teacher account is ready.</p><p><strong>Username:</strong> {$safeUsername}<br><strong>Temporary password:</strong> {$safePassword}</p><p>Sign in to VB Explorer and change your password after logging in.</p></div>";
+        $mail->AltBody = "Hello {$fullname}, your VB Explorer teacher account is ready. Username: {$username}. Temporary password: {$password}. Please change your password after logging in.";
+        $mail->send();
+        return true;
+    } catch (Exception $e) {
+        error_log('Teacher credentials email failed: ' . $mail->ErrorInfo);
+        return $mail->ErrorInfo;
+    }
+}
+
 /**
  * Sends a verification code email using Gmail SMTP.
  * 

@@ -65,8 +65,15 @@ $stmt = $conn->prepare("INSERT INTO users (username, password, role, fullname, e
 $stmt->bind_param("ssss", $username, $hashed, $fullname, $email);
 
 if ($stmt->execute()) {
-    $_SESSION['teacher_msg'] = "Teacher account created successfully!";
-    $_SESSION['teacher_type'] = "success";
+    require_once __DIR__ . '/../lib/email_helper.php';
+    $emailResult = send_teacher_credentials_email($email, $fullname, $username, $password);
+    if ($emailResult === true) {
+        $_SESSION['teacher_msg'] = "Teacher account created and credentials sent to {$email}.";
+        $_SESSION['teacher_type'] = "success";
+    } else {
+        $_SESSION['teacher_msg'] = "Teacher account was created, but the email could not be sent. Please check email settings and edit the account to resend credentials.";
+        $_SESSION['teacher_type'] = "error";
+    }
 } else {
     $_SESSION['teacher_msg'] = "Error creating teacher: " . $stmt->error;
     $_SESSION['teacher_type'] = "error";

@@ -1,6 +1,11 @@
 <?php
 session_start();
 include __DIR__ . '/../../config/db.php';
+// Add the grade field for databases created before grade-specific sections.
+$gradeColumn = $conn->query("SHOW COLUMNS FROM sections LIKE 'grade_level'");
+if ($gradeColumn && $gradeColumn->num_rows === 0) {
+  $conn->query("ALTER TABLE sections ADD COLUMN grade_level VARCHAR(20) NOT NULL DEFAULT 'Grade 7' AFTER name");
+}
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
@@ -8,10 +13,10 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 $csrfToken = $_SESSION['admin_csrf_token'] ??= bin2hex(random_bytes(32));
 
 $sections = $conn->query("
-  SELECT s.name AS grade_section, IFNULL(s.grade_level,'') AS grade_level, COUNT(u.id) AS cnt 
+  SELECT MIN(s.id) AS section_id, s.name AS grade_section, IFNULL(s.grade_level, '') AS grade_level, COUNT(u.id) AS cnt 
   FROM sections s 
   LEFT JOIN users u ON SUBSTRING_INDEX(u.grade_section, ' - ', -1) = s.name AND u.role = 'student'
-  GROUP BY s.name, s.grade_level
+  GROUP BY s.name, s.grade_level 
   ORDER BY s.grade_level, s.name
 ");
 $total_students = intval($conn->query("SELECT COUNT(*) c FROM users WHERE role='student'")->fetch_assoc()['c']);
@@ -124,6 +129,8 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
     }
     .sec-card-delete { position:absolute;top:.55rem;right:.55rem;z-index:2;width:29px;height:29px;display:grid;place-items:center;border:1px solid #d8d0ff;border-radius:8px;background:#f3f0ff;color:#6A5AE0;cursor:pointer; }
     .sec-card-delete:hover { background:#6A5AE0;color:#fff;border-color:#6A5AE0; }
+    .edit-section-btn { padding:0;border:0;background:transparent;color:#6A5AE0;font:600 .78rem 'Inter',sans-serif;cursor:pointer; }
+    .edit-section-btn:hover { color:#4F46E5;text-decoration:underline; }
 
     .sec-card .view-link {
       display: inline-flex;
@@ -494,10 +501,17 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
             <div class="sec-card <?= $activeClass ?>" onclick="selectSection('<?= $slug ?>', this)">
               <button type="button" class="sec-card-delete" title="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" aria-label="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" onclick="event.stopPropagation(); removeSection(<?= htmlspecialchars(json_encode($s['grade_section'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i></button>
               <i class="fas <?= $icon ?> s-icon"></i>
-              <div class="s-label">Section</div>
+              <div class="s-label"><?= htmlspecialchars($s['grade_level']) ?> Section</div>
               <div class="s-name"><?= htmlspecialchars($s['grade_section']) ?></div>
               <?php if (!empty($s['grade_level'])): ?>
-              <div style="margin-bottom:.45rem"><span style="display:inline-block;font-size:.68rem;font-weight:700;color:#6A5AE0;background:#F3F0FF;border-radius:5px;padding:.15rem .5rem;"><?= htmlspecialchars($s['grade_level']) ?></span></div>
+              <div style="margin-bottom:.45rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+                <span style="display:inline-block;font-size:.68rem;font-weight:700;color:#6A5AE0;background:#F3F0FF;border-radius:5px;padding:.15rem .5rem;"><?= htmlspecialchars($s['grade_level']) ?></span>
+                <button type="button" onclick="event.stopPropagation(); editSection(<?= (int)$s['section_id'] ?>, <?= htmlspecialchars(json_encode($s['grade_section']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($s['grade_level']), ENT_QUOTES) ?>)" class="edit-section-btn">Edit Section</button>
+              </div>
+              <?php else: ?>
+              <div style="margin-bottom:.45rem;">
+                <button type="button" onclick="event.stopPropagation(); editSection(<?= (int)$s['section_id'] ?>, <?= htmlspecialchars(json_encode($s['grade_section']), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($s['grade_level']), ENT_QUOTES) ?>)" class="edit-section-btn">Edit Section</button>
+              </div>
               <?php endif; ?>
               <div><span class="s-count"><?= $s['cnt'] ?></span><span class="s-sub">Active Students</span></div>
               <div class="s-bar">
@@ -631,7 +645,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         <div class="cs-header-left">
           <div class="cs-icon"><i class="fas fa-layer-group"></i></div>
           <div>
-            <div class="cs-title">New Section</div>
+            <div class="cs-title" id="sectionModalTitle">New Section</div>
             <div class="cs-subtitle">Add a new student section</div>
           </div>
         </div>
@@ -655,7 +669,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       <div class="cs-footer">
         <button class="cs-btn-cancel" onclick="closeCreateModal()">Cancel</button>
         <button class="cs-btn-create" id="csCreateBtn" onclick="submitNewSection()">
-          <i class="fas fa-plus"></i> Create Section
+          <i class="fas fa-plus"></i> <span id="sectionSubmitLabel">Create Section</span>
         </button>
       </div>
     </div>
@@ -664,6 +678,8 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
   <script src="<?= BASE_URL ?>assets/js/app-alert.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app-alert.js') ?>"></script>
   <script>
     window.BASE_URL = window.BASE_URL || '<?= BASE_URL ?>';
+    let editingSectionId = null;
+    let editingSectionName = '';
 
     function toggleCard(el) {
       el.classList.toggle('open');
@@ -689,6 +705,10 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
     }
 
     function createNewSection() {
+      editingSectionId = null;
+      editingSectionName = '';
+      document.getElementById('sectionModalTitle').textContent = 'New Section';
+      document.getElementById('sectionSubmitLabel').textContent = 'Create Section';
       document.getElementById('newSectionName').value = '';
       document.getElementById('newGradeLevel').value = '';
       document.getElementById('csFlash').style.display = 'none';
@@ -696,6 +716,17 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
       document.getElementById('csCreateBtn').innerHTML = '<i class="fas fa-plus"></i> Create Section';
       document.getElementById('createSectionModal').classList.add('open');
       document.getElementById('newGradeLevel').focus();
+    }
+
+    function editSection(id, name, grade) {
+      editingSectionId = id;
+      editingSectionName = name;
+      document.getElementById('sectionModalTitle').textContent = 'Edit Section';
+      document.getElementById('sectionSubmitLabel').textContent = 'Save Changes';
+      document.getElementById('newSectionName').value = name;
+      document.getElementById('newGradeLevel').value = grade;
+      document.getElementById('csFlash').style.display = 'none';
+      document.getElementById('createSectionModal').classList.add('open');
     }
 
     function closeCreateModal() {
@@ -719,13 +750,19 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
 
       const btn = document.getElementById('csCreateBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Creating...';
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + (editingSectionId ? 'Saving...' : 'Creating...');
 
       const formData = new FormData();
       formData.append('name', val);
       formData.append('grade_level', grade);
+      const endpoint = editingSectionId ? 'edit_section.php' : 'create_section.php';
+      if (editingSectionId) {
+        formData.append('section_id', editingSectionId);
+        formData.append('old_name', editingSectionName);
+        formData.append('new_name', val);
+      }
 
-      fetch(BASE_URL + 'pages/admin/create_section.php', { method: 'POST', body: formData })
+      fetch(BASE_URL + 'pages/admin/' + endpoint, { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
           if (data.success) {

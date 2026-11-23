@@ -577,6 +577,7 @@ DROP TABLE IF EXISTS `sections`;
 CREATE TABLE `sections` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
+  `grade_level` varchar(20) NOT NULL DEFAULT 'Grade 7',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

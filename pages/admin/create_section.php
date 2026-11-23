@@ -2,6 +2,12 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 
+// Upgrade existing databases on first use of section management.
+$gradeColumn = $conn->query("SHOW COLUMNS FROM sections LIKE 'grade_level'");
+if ($gradeColumn && $gradeColumn->num_rows === 0) {
+    $conn->query("ALTER TABLE sections ADD COLUMN grade_level VARCHAR(20) NOT NULL DEFAULT 'Grade 7' AFTER name");
+}
+
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -13,21 +19,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $name        = trim($_POST['name'] ?? '');
     $grade_level = trim($_POST['grade_level'] ?? '');
 
+    $valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+
     if (empty($name)) {
         echo json_encode(['success' => false, 'message' => 'Section name cannot be empty.']);
         exit();
     }
-    if (empty($grade_level)) {
-        echo json_encode(['success' => false, 'message' => 'Grade level cannot be empty.']);
+    if (!in_array($grade_level, $valid_grades, true)) {
+        echo json_encode(['success' => false, 'message' => 'Please select a valid grade level.']);
         exit();
     }
 
-    // Add grade_level column if it doesn't exist yet (safe migration)
-    $conn->query("ALTER TABLE sections ADD COLUMN IF NOT EXISTS grade_level varchar(20) DEFAULT NULL");
-
     // Check if section already exists
-    $stmt = $conn->prepare("SELECT id FROM sections WHERE name = ?");
-    $stmt->bind_param("s", $name);
+    $stmt = $conn->prepare("SELECT id FROM sections WHERE name = ? AND grade_level = ?");
+    $stmt->bind_param("ss", $name, $grade_level);
     $stmt->execute();
     $stmt->store_result();
     if ($stmt->num_rows > 0) {
