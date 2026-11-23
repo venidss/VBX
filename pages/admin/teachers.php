@@ -5,6 +5,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   header("Location: " . BASE_URL . "pages/auth/login.php");
   exit();
 }
+$csrfToken = $_SESSION['admin_csrf_token'] ??= bin2hex(random_bytes(32));
 
 $search = trim($_GET['q'] ?? '');
 
@@ -55,6 +56,12 @@ $rows = $rowsStmt->get_result();
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Registered Teachers – VB Explorer Admin</title>
   <?php include __DIR__ . '/includes/admin_style.php'; ?>
+  <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css?v=<?= filemtime(__DIR__ . '/../../assets/css/app-alert.css') ?>">
+  <style>
+    .teacher-actions { display:flex;align-items:center;gap:.45rem; }
+    .delete-teacher-btn { width:30px;height:30px;display:inline-grid;place-items:center;border:1px solid #fecaca;border-radius:8px;background:#fff5f5;color:#dc2626;cursor:pointer; }
+    .delete-teacher-btn:hover { background:#fee2e2; }
+  </style>
 </head>
 
 <body>
@@ -118,9 +125,13 @@ $rows = $rowsStmt->get_result();
                       <?= htmlspecialchars($r['fullname']) ?>
                     </td>
                     <td><?= htmlspecialchars($r['username']) ?></td>
-                    <td style="display:flex;gap:.5rem">
+                    <td>
+                      <div class="teacher-actions">
                       <button onclick="openEditModal(<?= $r['id'] ?>)" class="edit-btn" title="Edit"><i
                           class="fas fa-pen"></i></button>
+                      <button type="button" class="delete-teacher-btn" title="Remove teacher" aria-label="Remove <?= htmlspecialchars($r['fullname'], ENT_QUOTES) ?>"
+                        onclick="removeTeacher(<?= (int) $r['id'] ?>, <?= htmlspecialchars(json_encode($r['fullname'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i></button>
+                      </div>
                     </td>
                   </tr>
                 <?php endwhile; else: ?>
@@ -148,6 +159,31 @@ $rows = $rowsStmt->get_result();
     </div>
   </div>
   <?php include __DIR__ . '/includes/edit_modal.php'; ?>
+  <script src="<?= BASE_URL ?>assets/js/app-alert.js?v=<?= filemtime(__DIR__ . '/../../assets/js/app-alert.js') ?>"></script>
+  <script>
+    async function removeTeacher(teacherId, teacherName) {
+      const confirmed = await showAppConfirm(`Remove ${teacherName}? This also deletes the teacher's courses, course materials, and student enrollments.`, {
+        title: 'Remove teacher?', type: 'warning', confirmText: 'Remove'
+      });
+      if (!confirmed) return;
+
+      const payload = new FormData();
+      payload.append('teacher_id', teacherId);
+      payload.append('csrf_token', <?= json_encode($csrfToken) ?>);
+      try {
+        const response = await fetch('<?= BASE_URL ?>handlers/delete_teacher.php', { method: 'POST', body: payload });
+        const result = await response.json();
+        if (!result.success) {
+          await showAppAlert(result.message || 'Could not remove teacher.', { title: 'Unable to remove teacher', type: 'error' });
+          return;
+        }
+        await showAppAlert(result.message || 'Teacher removed.', { title: 'Teacher removed', type: 'success' });
+        location.reload();
+      } catch (error) {
+        await showAppAlert('Could not remove teacher. Please try again.', { title: 'Connection error', type: 'error' });
+      }
+    }
+  </script>
 </body>
 
 </html>

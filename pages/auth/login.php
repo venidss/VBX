@@ -450,7 +450,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         @media (max-width: 860px) {
             .login-container {
                 grid-template-columns: 1fr;
-                max-width: 480px;
+                max-width: 520px;
             }
 
             .hero-panel {
@@ -501,7 +501,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
 
             <div class="hero-footer">
-                © 2024 VB Explorer E-Learning
+                © <?= date('Y') ?> VB Explorer E-Learning
             </div>
         </div>
 

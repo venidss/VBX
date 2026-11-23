@@ -9,6 +9,18 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
+    exit();
+}
+
+$sessionToken = $_SESSION['admin_csrf_token'] ?? '';
+$requestToken = $_POST['csrf_token'] ?? '';
+if ($sessionToken === '' || !hash_equals($sessionToken, $requestToken)) {
+    echo json_encode(['success' => false, 'message' => 'Your session expired. Refresh the page and try again.']);
+    exit();
+}
+
 $teacher_id = intval($_POST['teacher_id'] ?? 0);
 if (!$teacher_id) {
     echo json_encode(['success' => false, 'message' => 'Invalid teacher ID.']);

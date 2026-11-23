@@ -191,11 +191,13 @@ unset($_SESSION['message']);
 
                             <div class="mb-3">
                                 <label class="form-label" for="grade_level">Grade Level</label>
-                                <?php preg_match('/^Grade\s+(11|12)\s*-/i', $user['grade_section'] ?? '', $gradeMatch); ?>
+                                <?php preg_match('/^Grade\s+(7|8|9|10)\s*-/i', $user['grade_section'] ?? '', $gradeMatch); ?>
                                 <select name="grade_level" id="grade_level" class="form-select" required>
                                     <option value="">-- Select Grade Level --</option>
-                                    <option value="11" <?= ($gradeMatch[1] ?? '') === '11' ? 'selected' : '' ?>>Grade 11</option>
-                                    <option value="12" <?= ($gradeMatch[1] ?? '') === '12' ? 'selected' : '' ?>>Grade 12</option>
+                                    <option value="7" <?= ($gradeMatch[1] ?? '') === '7' ? 'selected' : '' ?>>Grade 7</option>
+                                    <option value="8" <?= ($gradeMatch[1] ?? '') === '8' ? 'selected' : '' ?>>Grade 8</option>
+                                    <option value="9" <?= ($gradeMatch[1] ?? '') === '9' ? 'selected' : '' ?>>Grade 9</option>
+                                    <option value="10" <?= ($gradeMatch[1] ?? '') === '10' ? 'selected' : '' ?>>Grade 10</option>
                                 </select>
                                 <div class="invalid-feedback">Please select a grade level</div>
                             </div>
@@ -206,7 +208,7 @@ unset($_SESSION['message']);
                                     <?php
                                     $sections = ['Luna', 'Rizal', 'Mabini', 'Palma', 'Bonifacio'];
                                     foreach ($sections as $sec) {
-                                        $selected = (preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', $user['grade_section'] ?? '') === $sec) ? 'selected' : '';
+                                        $selected = (preg_replace('/^Grade\s+(?:7|8|9|10)\s*-\s*/i', '', $user['grade_section'] ?? '') === $sec) ? 'selected' : '';
                                         echo "<option value='$sec' $selected>$sec</option>";
                                     }
                                     ?>

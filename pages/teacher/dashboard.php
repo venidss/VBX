@@ -724,7 +724,7 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                             <span class="pf-val"><?= $total_students ?></span>
                         </div>
                     </div>
-                    <div class="profile-footer">© 2024 VB Explorer Teacher Portal</div>
+                    <div class="profile-footer">© <?= date('Y') ?> VB Explorer Teacher Portal</div>
                 </div>
 
             </div>

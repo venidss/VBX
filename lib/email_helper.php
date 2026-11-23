@@ -39,6 +39,7 @@ function send_verification_email($toEmail, $code)
         $mail->Subject = 'VB Explorer - Verification Code';
 
         // Premium HTML Email Template
+        $currentYear = date('Y');
         $mail->Body = "
         <div style=\"font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 550px; margin: 0 auto; padding: 30px; border: 1px solid #e8e8e8; border-radius: 16px; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.03);\">
             <div style=\"text-align: center; margin-bottom: 25px;\">
@@ -66,7 +67,7 @@ function send_verification_email($toEmail, $code)
             <hr style=\"border: none; border-top: 1px solid #eeeeee; margin: 30px 0;\">
             
             <div style=\"text-align: center; color: #999999; font-size: 11px;\">
-                © 2024 VB Explorer. All rights reserved.<br>
+                © {$currentYear} VB Explorer. All rights reserved.<br>
                 This is an automated security message. Please do not reply.
             </div>
         </div>
@@ -111,6 +112,7 @@ function send_password_reset_email($toEmail, $fullname, $code)
 
         $mail->isHTML(true);
         $mail->Subject = 'VB Explorer – Password Reset Code';
+        $currentYear = date('Y');
         $mail->Body = "
         <div style=\"font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:550px;margin:0 auto;padding:30px;border:1px solid #e8e8e8;border-radius:16px;background:#ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.03);\">
             <div style=\"text-align:center;margin-bottom:25px;\">
@@ -131,7 +133,7 @@ function send_password_reset_email($toEmail, $fullname, $code)
             </p>
             <hr style=\"border:none;border-top:1px solid #eee;margin:30px 0;\">
             <div style=\"text-align:center;color:#999;font-size:11px;\">
-                © 2024 VB Explorer. All rights reserved.<br>This is an automated security message. Please do not reply.
+                © {$currentYear} VB Explorer. All rights reserved.<br>This is an automated security message. Please do not reply.
             </div>
         </div>
         ";

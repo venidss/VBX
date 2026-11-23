@@ -27,7 +27,7 @@ if ($u) {
     $student_num = $uRow['student_number'] ?? '';
   }
 }
-$student_section_name = preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', trim($student_sec));
+$student_section_name = preg_replace('/^Grade\s+\d+\s*-\s*/i', '', trim($student_sec));
 $nameParts = explode(' ', trim($student_name));
 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 

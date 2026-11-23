@@ -63,7 +63,7 @@ $course_code_value = $course['code'] ?? '';
 
 // Get section name for this course
 $course_section_name = '';
-if (!empty($course['section_id'])) {
+if (isset($course['section_id']) && $course['section_id'] !== '') {
     $secStmt = $conn->prepare("SELECT name FROM sections WHERE id = ?");
     $secStmt->bind_param("i", $course['section_id']);
     $secStmt->execute();
@@ -80,8 +80,9 @@ if (isset($_POST['update_settings'])) {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $code = trim($_POST['code'] ?? '');
-    $section_id = (int) ($_POST['section_id'] ?? 0);
-    $valid_section = $section_id > 0 && in_array($section_id, array_map('intval', array_column($sections, 'id')), true);
+    $section_id = filter_var($_POST['section_id'] ?? '', FILTER_VALIDATE_INT);
+    $valid_section = $section_id !== false
+        && in_array($section_id, array_map('intval', array_column($sections, 'id')), true);
 
     if (!$title || !$valid_section) {
         $error = "Course title and section are required.";

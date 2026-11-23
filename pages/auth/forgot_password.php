@@ -362,7 +362,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
 
-    <footer>© 2024 VB Explorer Academic · Password Recovery</footer>
+    <footer>© <?= date('Y') ?> VB Explorer Academic · Password Recovery</footer>
 
 </body>
 

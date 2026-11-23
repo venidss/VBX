@@ -13,9 +13,10 @@ $u->execute();
 $teacher_name = $u->get_result()->fetch_assoc()['fullname'] ?? 'Teacher';
 $u->close();
 
-$tabs = ['section_quizzes' => 'Section Quizzes', 'quizzes' => 'Course Quizzes', 'activities' => 'Activities', 'code_lab' => 'Code Lab'];
-$tab = $_GET['tab'] ?? 'section_quizzes';
-if (!isset($tabs[$tab]) && $tab !== 'all') $tab = 'section_quizzes';
+$tabs = ['section_quizzes' => 'Section Quiz', 'quizzes' => 'Course Quiz', 'activities' => 'Activity', 'code_lab' => 'Code Lab'];
+$categoryTabs = ['all' => 'All Scores', 'quizzes' => 'Quizzes', 'activities' => 'Activities', 'code_lab' => 'Code Lab'];
+$tab = $_GET['tab'] ?? 'quizzes';
+if (!isset($categoryTabs[$tab])) $tab = 'quizzes';
 
 $rows = [];
 $queries = [
@@ -73,7 +74,13 @@ foreach ($queries as $kind => $sql) {
     $rows[$kind] = $items;
     $stmt->close();
 }
-$visible = $tab === 'all' ? array_merge(...array_values($rows)) : ($rows[$tab] ?? []);
+$rowGroups = array_values($rows);
+$allRows = $rowGroups ? array_merge(...$rowGroups) : [];
+$visible = match ($tab) {
+    'all' => $allRows,
+    'quizzes' => array_merge($rows['section_quizzes'] ?? [], $rows['quizzes'] ?? []),
+    default => $rows[$tab] ?? [],
+};
 usort($visible, static fn($a, $b) => strcmp($b['recorded_at'] ?? '', $a['recorded_at'] ?? ''));
 
 if (($_GET['export'] ?? '') === 'csv') {
@@ -100,89 +107,121 @@ if (($_GET['export'] ?? '') === 'csv') {
     <title>All Scores – VB Explorer</title>
     <?php include __DIR__ . '/includes/sidebar.php'; ?>
     <style>
-        .main { min-height:100vh; background:#FAFAFF; }
-        .scores-content { padding:1.5rem; max-width:1500px; margin:auto; }
-        .scores-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; }
-        .scores-head h1 { font-size:1.5rem; font-weight:800; margin:0; }
-        .scores-head p { color:#6b7280; margin:.25rem 0 0; }
-        .score-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; margin-bottom:1rem; }
-        .score-stat { background:linear-gradient(135deg,#f3f0ff,#e8e5ff); border:1px solid #E6E9FF; border-radius:12px; padding:1rem; }
-        .score-stat:nth-child(2) { background:linear-gradient(135deg,#eaf2ff,#dfe8ff); }
-        .score-stat:nth-child(3) { background:linear-gradient(135deg,#eafbf0,#ddf8e7); }
-        .score-stat:nth-child(4) { background:linear-gradient(135deg,#f3f0ff,#ebe3ff); }
-        .score-stat strong { display:block; color:#6A5AE0; font-size:1.5rem; line-height:1.2; }
-        .score-stat span { color:#5A5980; font-size:.76rem; font-weight:600; }
-        @media(max-width:760px) { .score-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-        .score-tabs { display:flex; flex-wrap:wrap; gap:.55rem; margin-bottom:1rem; }
-        .score-tab { padding:.6rem .9rem; border-radius:9px; background:#fff; border:1px solid #E6E9FF; text-decoration:none; color:#374151; font-size:.82rem; font-weight:700; }
-        .score-tab.active { background:linear-gradient(135deg,#6A5AE0,#4F8CFF); color:#fff; }
-        .score-tab span { opacity:.75; margin-left:.25rem; }
-        .score-table-wrap { background:#fff; border:1px solid #E6E9FF; border-radius:14px; overflow:auto; }
-        .score-table { width:100%; border-collapse:collapse; min-width:850px; }
-        .score-table th, .score-table td { padding:.85rem 1rem; border-bottom:1px solid #f0f0f7; text-align:left; font-size:.82rem; }
-        .score-table th { color:#5A5980; background:#F8F8FE; font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; }
+        .main { min-height:100vh; width:auto; background:#f7f6ff; }
+        .scores-content { box-sizing:border-box; width:100%; min-height:100vh; padding:clamp(.75rem,1.4vw,1.35rem); max-width:none; margin:0; display:flex; flex-direction:column; }
+        .scores-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding:1.05rem 1.25rem; margin-bottom:.55rem; background:linear-gradient(115deg,#fff 0%,#f4f1ff 55%,#e9e5ff 100%); }
+        .scores-head h1 { font-size:1.55rem; font-weight:800; letter-spacing:-.04em; color:#17143e; margin:0; }
+        .scores-head p { color:#66648d; margin:.2rem 0 0; font-size:.85rem; }
+        .score-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; margin-bottom:.55rem; }
+        .score-stat { display:flex; align-items:center; gap:.75rem; background:linear-gradient(120deg,#eee8ff,#ded6ff); border:1px solid #e3dcff; border-radius:12px; padding:.65rem .8rem; min-height:67px; }
+        .score-stat:nth-child(2) { background:linear-gradient(120deg,#e5efff,#d7e5ff); border-color:#d9e5ff; }
+        .score-stat:nth-child(3) { background:linear-gradient(120deg,#e0f9ec,#d0f3e1); border-color:#d5f0e0; }
+        .score-stat:nth-child(4) { background:linear-gradient(120deg,#f0e5ff,#e3d2ff); border-color:#e7dbff; }
+        .stat-icon { width:43px;height:43px; flex:none;border-radius:50%;display:grid;place-items:center;background:#d2c5ff;color:#6041e9;font-size:1.12rem; }
+        .score-stat:nth-child(2) .stat-icon { background:#c5dbff;color:#1760e8; }
+        .score-stat:nth-child(3) .stat-icon { background:#b8f1d0;color:#0a9f5b; }
+        .score-stat:nth-child(4) .stat-icon { background:#d9bfff;color:#772bea; }
+        .score-stat strong { display:block; color:#15143e; font-size:1.45rem; line-height:1.05; }
+        .score-stat span { color:#413d75; font-size:.68rem; font-weight:700; }
+        .score-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; padding:.4rem; margin-bottom:.55rem; border-left:5px solid #6544ed; background:linear-gradient(90deg,#f2eeff,#fff); box-shadow:0 2px 8px #4432a414; }
+        .score-tab { display:flex; justify-content:center; align-items:center; gap:.45rem; padding:.63rem .6rem; border-radius:10px; background:rgba(255,255,255,.78); border:1px solid #eee9ff; text-decoration:none; color:#6c58c3; font-size:.8rem; font-weight:700; box-shadow:0 2px 6px #5843c012; }
+        .score-tab.active { background:linear-gradient(120deg,#7857ef,#5a43e9); color:#fff; }
+        .score-tab span { opacity:.8; }
+        .score-table-wrap { flex:1; min-height:340px; display:flex; flex-direction:column; background:#fff; border:1px solid #e2dcff; border-radius:14px; overflow:hidden; box-shadow:0 2px 7px #4b3fc21a; }
+        .score-table-scroll { flex:1; min-height:0; overflow:auto; }
+        .score-filters { display:flex; align-items:center; gap:.4rem; padding:.42rem; margin:.4rem .45rem .55rem; border:1px solid #e5dfff; border-radius:14px; box-shadow:0 2px 8px #4b3fc210; min-width:800px; }
+        .filter-search { display:flex;align-items:center;gap:.5rem;flex:1;min-width:180px;padding:.52rem .75rem;color:#765de2;border:1px solid #e8e3ff;border-radius:10px; }
+        .filter-search input { border:0;outline:0;width:100%;font:inherit;font-size:.75rem;color:#34315e;background:transparent; }
+        .score-filters select { min-width:118px;padding:.55rem .65rem;border:1px solid #e8e3ff;border-radius:10px;background:#fff;color:#514b7c;font-size:.72rem;font-weight:600;font-family:inherit; }
+        .reset-filter { margin-left:auto;border:1px solid #8b76ff;border-radius:20px;padding:.48rem .85rem;background:#fff;color:#6f55ee;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap; }
+        .score-table { width:100%; border-collapse:collapse; min-width:900px; }
+        .score-table th, .score-table td { padding:.65rem .55rem; border-bottom:1px solid #efedfa; text-align:left; font-size:.72rem; }
+        .score-table th { color:#514990; background:#f2efff; font-size:.61rem; text-transform:uppercase; letter-spacing:.02em; }
         .score-table tr:last-child td { border-bottom:0; }
-        .score-table .student { font-weight:700; color:#14172B; }
-        .export-btn { display:inline-flex; align-items:center; gap:.45rem; padding:.65rem 1rem; border-radius:9px; background:#6A5AE0; color:#fff; text-decoration:none; font-size:.82rem; font-weight:700; }
+        .score-table .student { font-weight:700; color:#171638; }
+        .type-pill { display:inline-flex;align-items:center;gap:.35rem;max-width:94px;padding:.3rem .48rem;border-radius:16px;background:#f0eaff;color:#5d35cf;font-size:.62rem;font-weight:700;line-height:1.15; }
+        .type-pill.activity { background:#e8f9e8;color:#278038; }.type-pill.course { background:#e2f4ff;color:#176bd2; }.type-pill.code { background:#f3e6ff;color:#772bea; }
+        .score-value { min-width:66px;font-weight:700;color:#28244b; }.score-track { width:68px;height:4px;margin-top:3px;border-radius:6px;background:#ddd9f1;overflow:hidden; }.score-fill {height:100%;background:#6950e9;border-radius:6px;}.score-fill.good {background:#139b4b;}
+        .status-pill { display:inline-flex;align-items:center;gap:.28rem;padding:.27rem .5rem;border-radius:14px;background:#d6f8e2;color:#087c35;font-size:.62rem;font-weight:700;white-space:nowrap; }.status-pill.failed { background:#ffe0e0;color:#b42318; }.status-pill.neutral { background:#f0edff;color:#6553b5; }
+        .date-cell { white-space:nowrap;color:#3d395e;font-size:.63rem!important; }.details-btn { width:30px;height:30px;display:inline-grid;place-items:center;border:1px solid #e3ddff;border-radius:9px;background:#fff;color:#7052f3;cursor:pointer; }
+        .export-btn { display:inline-flex; align-items:center; gap:.45rem; padding:.58rem .8rem; border-radius:10px; background:linear-gradient(120deg,#7957ee,#5b45e7); color:#fff; text-decoration:none; font-size:.76rem; font-weight:700; box-shadow:0 3px 8px #6048d52c; }
         .export-btn:hover { color:#fff; background:#5949d1; }
-        .empty { padding:2rem; text-align:center; color:#6b7280; }
+        .empty { flex:1; display:grid; place-items:center; min-height:240px; padding:2rem; text-align:center; color:#6b7280; }
         .view-code { border:0; border-radius:7px; background:#F3F0FF; color:#6A5AE0; padding:.4rem .7rem; font-size:.75rem; font-weight:700; cursor:pointer; }
+        .detail-overlay { display:none;position:fixed;inset:0;z-index:2100;align-items:center;justify-content:center;padding:1rem;background:#17143e88; }.detail-overlay.open{display:flex}.detail-card{width:min(460px,100%);padding:1.25rem;border-radius:16px;background:#fff;box-shadow:0 20px 60px #1113}.detail-card h2{margin:0 0 .9rem;color:#201b55}.detail-grid{display:grid;grid-template-columns:130px 1fr;gap:.55rem;font-size:.85rem}.detail-grid strong{color:#6a5ae0}.detail-close{float:right;border:0;background:#f1edff;color:#6145dc;border-radius:8px;padding:.4rem .65rem;cursor:pointer}
+        .code-preview{max-height:260px;overflow:auto;white-space:pre-wrap;background:#17143e;color:#eee;padding:.85rem;border-radius:9px;font-size:.78rem}
+        @media(max-width:760px) { .scores-content{padding:.65rem;min-height:100vh}.score-table-wrap{min-height:50vh}.score-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.score-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.scores-head{padding:.8rem}.score-filters{margin:.35rem;}.score-stat{padding:.55rem}.stat-icon{width:36px;height:36px} }
         .code-overlay { display:none; position:fixed; inset:0; background:rgba(20,23,43,.65); z-index:2000; align-items:center; justify-content:center; padding:1rem; }
         .code-overlay.open { display:flex; }
         .code-dialog { background:#fff; border-radius:13px; width:min(760px,100%); max-height:85vh; display:flex; flex-direction:column; overflow:hidden; }
         .code-dialog header { padding:1rem 1.2rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E6E9FF; }
         .code-dialog header h2 { font-size:1rem; margin:0; }
         .code-dialog pre { margin:0; padding:1.2rem; overflow:auto; background:#14172B; color:#e5e7eb; font-size:.82rem; }
-        @media print { .sidebar,.score-tabs,.export-btn,.view-code,.code-overlay { display:none !important; } .main { margin:0 !important; } .score-table { min-width:0; } }
+        @media print { .sidebar,.score-tabs,.score-filters,.export-btn,.view-code,.details-btn,.code-overlay,.detail-overlay { display:none !important; } .main { margin:0 !important; } .score-table { min-width:0; } }
     </style>
 </head>
 <body>
     <div class="main">
         <div class="scores-content">
             <div class="scores-head">
-                <div><h1><i class="fas fa-chart-bar" style="color:#6A5AE0"></i> All Scores</h1><p>Results from students enrolled in your courses</p></div>
-                <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="export-btn" style="border:0;cursor:pointer" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button><a class="export-btn" href="?tab=<?= urlencode($tab) ?>&export=csv"><i class="fas fa-download"></i> Export CSV</a></div>
+                <div><h1><i class="fas fa-chart-bar" style="color:#7255ed"></i> All Scores</h1><p>Results from students enrolled in your courses</p></div>
+                <div style="display:flex;gap:.45rem;flex-wrap:wrap"><button type="button" class="export-btn" style="border:0;cursor:pointer" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button><a class="export-btn" href="?tab=<?= urlencode($tab) ?>&export=csv"><i class="fas fa-download"></i> Export CSV</a></div>
             </div>
             <div class="score-stats">
-                <?php foreach ($tabs as $key => $label): ?>
-                    <div class="score-stat"><strong><?= count($rows[$key] ?? []) ?></strong><span><?= htmlspecialchars($label) ?></span></div>
-                <?php endforeach; ?>
+                <div class="score-stat"><div class="stat-icon"><i class="fas fa-clipboard-list"></i></div><div><strong><?= count($rows['section_quizzes'] ?? []) ?></strong><span>Section Quizzes</span></div></div>
+                <div class="score-stat"><div class="stat-icon"><i class="fas fa-graduation-cap"></i></div><div><strong><?= count($rows['quizzes'] ?? []) ?></strong><span>Course Quizzes</span></div></div>
+                <div class="score-stat"><div class="stat-icon"><i class="fas fa-puzzle-piece"></i></div><div><strong><?= count($rows['activities'] ?? []) ?></strong><span>Activities</span></div></div>
+                <div class="score-stat"><div class="stat-icon"><i class="fas fa-code"></i></div><div><strong><?= count($rows['code_lab'] ?? []) ?></strong><span>Code Lab</span></div></div>
             </div>
             <nav class="score-tabs" aria-label="Score categories">
-                <a class="score-tab <?= $tab === 'all' ? 'active' : '' ?>" href="?tab=all">All <span><?= array_sum(array_map('count', $rows)) ?></span></a>
-                <?php foreach ($tabs as $key => $label): ?>
-                    <a class="score-tab <?= $tab === $key ? 'active' : '' ?>" href="?tab=<?= urlencode($key) ?>"><?= htmlspecialchars($label) ?> <span><?= count($rows[$key] ?? []) ?></span></a>
-                <?php endforeach; ?>
+                <a class="score-tab <?= $tab === 'all' ? 'active' : '' ?>" href="?tab=all"><i class="fas fa-star"></i> All Scores</a>
+                <a class="score-tab <?= $tab === 'quizzes' ? 'active' : '' ?>" href="?tab=quizzes"><i class="fas fa-clipboard-check"></i> Quizzes</a>
+                <a class="score-tab <?= $tab === 'activities' ? 'active' : '' ?>" href="?tab=activities"><i class="fas fa-tasks"></i> Activities</a>
+                <a class="score-tab <?= $tab === 'code_lab' ? 'active' : '' ?>" href="?tab=code_lab"><i class="fas fa-code"></i> Code Lab</a>
             </nav>
             <div class="score-table-wrap">
+                <?php $gradeOptions = array_values(array_unique(array_filter(array_column($allRows, 'section_name')))); sort($gradeOptions); ?>
+                <div class="score-filters">
+                    <label class="filter-search"><i class="fas fa-search"></i><input type="search" id="scoreSearch" placeholder="Search student or assessment..."></label>
+                    <select id="typeFilter" aria-label="Filter by type"><option value="">▱ &nbsp; Type</option><option>Section Quiz</option><option>Course Quiz</option><option>Activity</option><option>Code Lab</option></select>
+                    <select id="gradeFilter" aria-label="Filter by grade and section"><option value="">♟ &nbsp; Grade &amp; Section</option><?php foreach ($gradeOptions as $gradeOption): ?><option value="<?= htmlspecialchars($gradeOption, ENT_QUOTES) ?>"><?= htmlspecialchars($gradeOption) ?></option><?php endforeach; ?></select>
+                    <select id="dateFilter" aria-label="Filter by date"><option value="">▦ &nbsp; Date</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option></select>
+                    <button class="reset-filter" type="button" id="resetFilters"><i class="fas fa-sync-alt"></i> Reset</button>
+                </div>
                 <?php if (!$visible): ?>
                     <div class="empty">No results in this category yet.</div>
                 <?php else: ?>
-                    <table class="score-table">
+                    <div class="score-table-scroll"><table class="score-table">
                         <thead><tr><th>Type</th><th>Student</th><th>LRN</th><th>Grade & Section</th><th>Assessment</th><th>Score / Result</th><th>Status</th><th>Date</th><th>Details</th></tr></thead>
                         <tbody>
                             <?php foreach ($visible as $row): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($row['type']) ?></td>
+                                <?php
+                                    $typeClass = $row['type'] === 'Activity' ? 'activity' : ($row['type'] === 'Course Quiz' ? 'course' : ($row['type'] === 'Code Lab' ? 'code' : ''));
+                                    $typeIcon = $row['type'] === 'Activity' ? 'fa-puzzle-piece' : ($row['type'] === 'Course Quiz' ? 'fa-graduation-cap' : ($row['type'] === 'Code Lab' ? 'fa-code' : 'fa-clipboard-list'));
+                                    $scorePercent = null;
+                                    if (preg_match('/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/', (string) $row['result'], $scoreMatch) && (float) $scoreMatch[2] > 0) $scorePercent = min(100, max(0, (float) $scoreMatch[1] / (float) $scoreMatch[2] * 100));
+                                    $recordTs = strtotime($row['recorded_at'] ?? '') ?: 0;
+                                    $detailData = htmlspecialchars(json_encode(['student' => $row['student'], 'type' => $row['type'], 'lrn' => $row['lrn'] ?? '', 'section' => $row['section_name'] ?? '', 'item' => $row['item'], 'result' => $row['result'], 'status' => $row['status'], 'date' => $row['recorded_at'] ?? '', 'switches' => (int) ($row['tab_switches'] ?? 0), 'code' => $row['code'] ?? ''], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP), ENT_QUOTES);
+                                ?>
+                                <tr class="score-row" data-type="<?= htmlspecialchars($row['type'], ENT_QUOTES) ?>" data-student="<?= htmlspecialchars($row['student'], ENT_QUOTES) ?>" data-item="<?= htmlspecialchars($row['item'], ENT_QUOTES) ?>" data-grade="<?= htmlspecialchars($row['section_name'] ?? '', ENT_QUOTES) ?>" data-date="<?= $recordTs ?>">
+                                    <td><span class="type-pill <?= $typeClass ?>"><i class="fas <?= $typeIcon ?>"></i><?= htmlspecialchars($row['type']) ?></span></td>
                                     <td class="student"><?= htmlspecialchars($row['student']) ?></td>
                                     <td><?= htmlspecialchars($row['lrn'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($row['section_name'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($row['item']) ?></td>
-                                    <td><?= htmlspecialchars($row['result']) ?></td>
-                                    <td><?= htmlspecialchars($row['status']) ?></td>
-                                    <td><?= htmlspecialchars($row['recorded_at'] ?? '') ?></td>
+                                    <td><div class="score-value"><?= htmlspecialchars($row['result']) ?></div><?php if ($scorePercent !== null): ?><div class="score-track"><div class="score-fill <?= $scorePercent >= 70 ? 'good' : '' ?>" style="width:<?= $scorePercent ?>%"></div></div><?php endif; ?></td>
+                                    <td><span class="status-pill <?= strtolower($row['status']) === 'failed' ? 'failed' : (strtolower($row['status']) === 'passed' ? '' : 'neutral') ?>"><i class="fas <?= strtolower($row['status']) === 'failed' ? 'fa-times-circle' : (strtolower($row['status']) === 'passed' ? 'fa-check-circle' : 'fa-circle') ?>"></i><?= htmlspecialchars($row['status']) ?></span></td>
+                                    <td class="date-cell"><?= $recordTs ? date('M j, Y', $recordTs) . '<br>' . date('h:i:s', $recordTs) : '—' ?></td>
                                     <td>
-                                        <?php if ($row['type'] === 'Code Lab'): ?>
-                                            <span><?= (int) ($row['tab_switches'] ?? 0) ?> tab switches</span><br>
-                                            <button type="button" class="view-code" data-title="<?= htmlspecialchars($row['student'] . ' — ' . $row['item'], ENT_QUOTES) ?>" data-code="<?= htmlspecialchars($row['code'] ?? '', ENT_QUOTES) ?>">View Code</button>
-                                        <?php else: ?>—<?php endif; ?>
+                                        <button type="button" class="details-btn" aria-label="View score details" data-record="<?= $detailData ?>"><i class="fas fa-eye"></i></button>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
-                    </table>
+                    </table></div>
                 <?php endif; ?>
             </div>
+            <div class="detail-overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="detail-card"><button class="detail-close" id="closeDetail" type="button">Close</button><h2 id="detailTitle">Score Details</h2><div class="detail-grid" id="detailGrid"></div><div id="detailCode" style="display:none;margin-top:1rem"><strong>Student Code</strong><pre class="code-preview"></pre></div></div></div>
             <div class="code-overlay" id="codeOverlay" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
                 <div class="code-dialog">
                     <header><h2 id="codeTitle">Student Code</h2><button type="button" class="view-code" id="closeCode">Close</button></header>
@@ -201,6 +240,51 @@ if (($_GET['export'] ?? '') === 'csv') {
         document.getElementById('closeCode').addEventListener('click', () => codeOverlay.classList.remove('open'));
         codeOverlay.addEventListener('click', event => { if (event.target === codeOverlay) codeOverlay.classList.remove('open'); });
         document.addEventListener('keydown', event => { if (event.key === 'Escape') codeOverlay.classList.remove('open'); });
+
+        const rows = [...document.querySelectorAll('.score-row')];
+        const searchInput = document.getElementById('scoreSearch');
+        const typeFilter = document.getElementById('typeFilter');
+        const gradeFilter = document.getElementById('gradeFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const applyFilters = () => {
+            const search = searchInput.value.trim().toLowerCase();
+            const type = typeFilter.value;
+            const grade = gradeFilter.value;
+            const days = Number(dateFilter.value || 0);
+            const cutoff = days ? Math.floor(Date.now() / 1000) - days * 86400 : 0;
+            rows.forEach(row => {
+                const matchesSearch = !search || `${row.dataset.student} ${row.dataset.item}`.toLowerCase().includes(search);
+                const matchesType = !type || row.dataset.type === type;
+                const matchesGrade = !grade || row.dataset.grade === grade;
+                const matchesDate = !cutoff || (Number(row.dataset.date) >= cutoff && Number(row.dataset.date) > 0);
+                row.hidden = !(matchesSearch && matchesType && matchesGrade && matchesDate);
+            });
+        };
+        [searchInput, typeFilter, gradeFilter, dateFilter].forEach(control => control.addEventListener('input', applyFilters));
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            searchInput.value = typeFilter.value = gradeFilter.value = dateFilter.value = '';
+            applyFilters();
+        });
+
+        const detailOverlay = document.getElementById('detailOverlay');
+        const detailGrid = document.getElementById('detailGrid');
+        const detailCode = document.getElementById('detailCode');
+        document.querySelectorAll('.details-btn').forEach(button => button.addEventListener('click', () => {
+            const data = JSON.parse(button.dataset.record);
+            document.getElementById('detailTitle').textContent = data.student + ' — Score Details';
+            detailGrid.replaceChildren();
+            [['Type', data.type], ['LRN', data.lrn || '—'], ['Grade & Section', data.section || '—'], ['Assessment', data.item], ['Score / Result', data.result], ['Status', data.status], ['Date', data.date || '—']].forEach(([label, value]) => {
+                const heading = document.createElement('strong'); heading.textContent = label;
+                const content = document.createElement('span'); content.textContent = value;
+                detailGrid.append(heading, content);
+            });
+            detailCode.style.display = data.type === 'Code Lab' ? 'block' : 'none';
+            detailCode.querySelector('pre').textContent = data.type === 'Code Lab' ? `${data.switches} tab switches\n\n${data.code || ''}` : '';
+            detailOverlay.classList.add('open');
+        }));
+        document.getElementById('closeDetail').addEventListener('click', () => detailOverlay.classList.remove('open'));
+        detailOverlay.addEventListener('click', event => { if (event.target === detailOverlay) detailOverlay.classList.remove('open'); });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') detailOverlay.classList.remove('open'); });
     </script>
 </body>
 </html>

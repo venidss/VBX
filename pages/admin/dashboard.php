@@ -336,7 +336,7 @@ $bar_max = max(array_column($bar_data, 'cnt') ?: [1]);
 
       </div><!-- /dash-bottom -->
 
-      <p style="text-align:center;color:#9ca3af;font-size:.73rem;margin-top:.5rem">© 2024 VB Explorer Academic
+      <p style="text-align:center;color:#9ca3af;font-size:.73rem;margin-top:.5rem">© <?= date('Y') ?> VB Explorer Academic
         Excellence Portal.</p>
     </div>
   </div>

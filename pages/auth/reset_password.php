@@ -523,7 +523,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$expired) {
         </div>
     </div>
 
-    <footer>© 2024 VB Explorer Academic · Password Recovery</footer>
+    <footer>© <?= date('Y') ?> VB Explorer Academic · Password Recovery</footer>
 
     <script src="../../assets/js/app-alert.js"></script>
     <script>
