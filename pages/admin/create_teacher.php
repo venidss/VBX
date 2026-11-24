@@ -117,9 +117,18 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
               </div>
               <div class="form-field">
                 <label>Password</label>
-                <input type="password" name="password" placeholder="••••••••" required minlength="8"
-                  pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                  title="Must be at least 8 characters long and contain uppercase, lowercase, and a number.">
+                <div style="position:relative">
+                  <input type="password" name="password" id="teacherPassword" placeholder="••••••••" required minlength="8"
+                    pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                    title="Must be at least 8 characters long and contain uppercase, lowercase, and a number."
+                    style="padding-right:2.8rem !important;width:100%">
+                  <button type="button" onclick="toggleTeacherPw()"
+                    style="position:absolute;right:.85rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#9ca3af;font-size:.95rem;padding:.2rem;display:flex;align-items:center;justify-content:center;transition:color .2s"
+                    onmouseover="this.style.color='#6A5AE0'" onmouseout="this.style.color='#9ca3af'"
+                    title="Show/Hide password" aria-label="Toggle password visibility">
+                    <i class="fas fa-eye" id="teacherPwIcon"></i>
+                  </button>
+                </div>
                 <small style="font-size:0.75rem; color:#6b7280; margin-top:4px; display:block;">Min 8 characters with uppercase, lowercase, and number</small>
               </div>
               <div style="margin-top:1.25rem">
@@ -131,6 +140,19 @@ unset($_SESSION['teacher_msg'], $_SESSION['teacher_type']);
       </div>
     </div>
   </div>
+  <script>
+    function toggleTeacherPw() {
+      const inp = document.getElementById('teacherPassword');
+      const icon = document.getElementById('teacherPwIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+  </script>
 </body>
 
 </html>

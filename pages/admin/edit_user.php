@@ -191,7 +191,7 @@ unset($_SESSION['message']);
 
                             <div class="mb-3">
                                 <label class="form-label" for="grade_level">Grade Level</label>
-                                <?php preg_match('/^Grade\s+(7|8|9|10)\s*-/i', $user['grade_section'] ?? '', $gradeMatch); ?>
+                                <?php preg_match('/^Grade\s+(7|8|9|10)(?:\s*-|$)/i', $user['grade_section'] ?? '', $gradeMatch); ?>
                                 <select name="grade_level" id="grade_level" class="form-select" required>
                                     <option value="">-- Select Grade Level --</option>
                                     <option value="7" <?= ($gradeMatch[1] ?? '') === '7' ? 'selected' : '' ?>>Grade 7</option>

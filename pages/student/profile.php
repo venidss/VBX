@@ -194,11 +194,14 @@ $student_email = $user['email'] ?? '';
 $student_sec = $user['grade_section'] ?? 'Unassigned';
 $student_sec = trim($student_sec);
 $has_grade = preg_match('/^Grade\s+(7|8|9|10)\s*-\s*(.+)$/i', $student_sec, $grade_section_parts);
+$has_grade_only = preg_match('/^Grade\s+(7|8|9|10)$/i', $student_sec, $grade_only_parts);
 $grade_section_display = $student_sec === '' || strcasecmp($student_sec, 'Unassigned') === 0
     ? 'Not assigned'
     : ($has_grade
         ? $grade_section_parts[1] . ' - ' . trim($grade_section_parts[2])
-        : 'Grade not set · ' . $student_sec);
+        : ($has_grade_only
+            ? 'Grade ' . $grade_only_parts[1] . ' (No Section)'
+            : 'Grade not set · ' . $student_sec));
 $student_num = !empty($user['student_number']) ? $user['student_number'] : 'Not set';
 $username = $user['username'] ?? '';
 $profile_pic = $user['profile_pic'] ?? '';

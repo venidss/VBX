@@ -1203,7 +1203,7 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['role'])) {
             </div>
         </div>
         <div class="copyright">
-            © 2024 VB Explorer | Department of Information Technology Capstone Project.
+            © 2026 VB Explorer | Department of Information Technology Capstone Project.
         </div>
     </footer>
 

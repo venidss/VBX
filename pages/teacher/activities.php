@@ -111,6 +111,7 @@ foreach ($activities as &$activity) {
     $subStmt->execute();
     $activity['submission_count'] = $subStmt->get_result()->fetch_assoc()['c'];
 }
+unset($activity); // Break the reference to prevent the last element from being overwritten in subsequent loops
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -262,7 +263,7 @@ foreach ($activities as &$activity) {
 
             <?php if ($message): ?>
                 <div
-                    class="flash <?= str_contains($message, 'deleted') || str_contains($message, 'Error') ? ($message === 'Activity deleted' ? 'success' : 'error') : 'success' ?>">
+                    class="flash <?= str_starts_with($message, 'Error:') ? 'error' : 'success' ?>">
                     <?= htmlspecialchars($message) ?>
                 </div>
             <?php endif; ?>
@@ -319,7 +320,7 @@ foreach ($activities as &$activity) {
                             <div class="act-item">
                                 <div class="act-info">
                                     <h5><?= htmlspecialchars($activity['title']) ?></h5>
-                                    <small><?= htmlspecialchars(substr($activity['instructions'], 0, 100)) ?>…</small>
+                                    <small><?= htmlspecialchars(substr($activity['instructions'], 0, 100)) ?><?= mb_strlen($activity['instructions']) > 100 ? '…' : '' ?></small>
                                     <small style="display:block;margin-top:.3rem"><i class="fas fa-calendar-alt"></i>
                                         Deadline: <?= $activity['due_date'] ? date('M j, Y', strtotime($activity['due_date'])) : 'None set' ?></small>
                                     <?php if (!empty($activity['attachment_path'])): ?>

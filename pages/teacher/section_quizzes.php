@@ -299,7 +299,7 @@ $quizzes_stmt->close();
         <div class="topbar">
             <div class="topbar-left">
                 <h1>Section Quizzes</h1>
-                <p>Lesson <?= $section['lesson_number'] ?> › Section <?= $section['section_number'] ?></p>
+                <p>Chapter <?= $section['lesson_number'] ?> › Section <?= $section['section_number'] ?></p>
             </div>
             <a href="<?= BASE_URL ?>pages/auth/logout.php" class="btn-logout"><i class="fas fa-sign-out-alt"></i>
                 Logout</a>
@@ -309,7 +309,7 @@ $quizzes_stmt->close();
             <div class="sec-info">
                 <div>
                     <strong><i class="fas fa-layer-group"
-                            style="margin-right:.4rem"></i>L<?= $section['lesson_number'] ?> ›
+                            style="margin-right:.4rem"></i>Ch<?= $section['lesson_number'] ?> ›
                         S<?= $section['section_number'] ?>: <?= htmlspecialchars($section['title']) ?></strong>
                     <span>Managing quizzes for this section</span>
                 </div>

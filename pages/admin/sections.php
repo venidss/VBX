@@ -12,10 +12,25 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 }
 $csrfToken = $_SESSION['admin_csrf_token'] ??= bin2hex(random_bytes(32));
 
+// Automatically clean up deleted sections for students while preserving their grade level (e.g. "Grade 10 - Maasahan" becomes "Grade 10")
+$conn->query("
+  UPDATE users 
+  SET grade_section = CASE 
+      WHEN grade_section REGEXP '^Grade[[:space:]]+[0-9]+' THEN TRIM(SUBSTRING_INDEX(grade_section, ' - ', 1))
+      ELSE NULL 
+  END 
+  WHERE role = 'student' 
+    AND grade_section IS NOT NULL 
+    AND grade_section != ''
+    AND grade_section NOT REGEXP '^Grade[[:space:]]+[0-9]+$'
+    AND TRIM(SUBSTRING_INDEX(grade_section, ' - ', -1)) NOT IN (SELECT name FROM sections)
+    AND TRIM(grade_section) NOT IN (SELECT name FROM sections)
+");
+
 $sections = $conn->query("
   SELECT MIN(s.id) AS section_id, s.name AS grade_section, IFNULL(s.grade_level, '') AS grade_level, COUNT(u.id) AS cnt 
   FROM sections s 
-  LEFT JOIN users u ON SUBSTRING_INDEX(u.grade_section, ' - ', -1) = s.name AND u.role = 'student'
+  LEFT JOIN users u ON (u.grade_section = s.name OR u.grade_section LIKE CONCAT('% - ', s.name)) AND u.role = 'student'
   GROUP BY s.name, s.grade_level 
   ORDER BY s.grade_level, s.name
 ");
@@ -34,7 +49,11 @@ $studentsBySection = [];
 $allStudsRes = $conn->query("SELECT id, fullname, student_number, email, username, grade_section FROM users WHERE role='student' ORDER BY fullname");
 if ($allStudsRes) {
   while ($st = $allStudsRes->fetch_assoc()) {
-    $sectionName = preg_replace('/^Grade\s+\d+\s*-\s*/i', '', $st['grade_section'] ?? '');
+    $rawSec = trim($st['grade_section'] ?? '');
+    if ($rawSec === '' || preg_match('/^Grade\s+\d+$/i', $rawSec)) {
+      continue;
+    }
+    $sectionName = preg_replace('/^Grade\s+\d+\s*-\s*/i', '', $rawSec);
     $studentsBySection[$sectionName][] = $st;
   }
 }
@@ -499,9 +518,8 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
             $activeClass = ($idx === 0) ? 'active' : '';
             ?>
             <div class="sec-card <?= $activeClass ?>" onclick="selectSection('<?= $slug ?>', this)">
-              <button type="button" class="sec-card-delete" title="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" aria-label="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" onclick="event.stopPropagation(); removeSection(<?= htmlspecialchars(json_encode($s['grade_section'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i></button>
+              <button type="button" class="sec-card-delete" title="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" aria-label="Remove <?= htmlspecialchars($s['grade_section'], ENT_QUOTES) ?>" onclick="event.stopPropagation(); removeSection(<?= (int)$s['section_id'] ?>, <?= htmlspecialchars(json_encode($s['grade_section'], JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($s['grade_level'] ?? '', JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i></button>
               <i class="fas <?= $icon ?> s-icon"></i>
-              <div class="s-label"><?= htmlspecialchars($s['grade_level']) ?> Section</div>
               <div class="s-name"><?= htmlspecialchars($s['grade_section']) ?></div>
               <?php if (!empty($s['grade_level'])): ?>
               <div style="margin-bottom:.45rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
@@ -544,7 +562,7 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
             <h3><i class="fas fa-users"></i> <?= htmlspecialchars($secName) ?><?php if (!empty($gradeLevel)): ?> <span style="font-size:.72rem;font-weight:700;color:#6A5AE0;background:#F3F0FF;border-radius:5px;padding:.15rem .5rem;vertical-align:middle;margin-left:.4rem;"><?= htmlspecialchars($gradeLevel) ?></span><?php endif; ?></h3>
             <div class="section-detail-actions">
               <span class="badge-pill badge-green"><?= count($studList) ?> Students</span>
-              <button type="button" class="delete-section-btn" onclick="removeSection(<?= htmlspecialchars(json_encode($secName, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i> Remove Section</button>
+              <button type="button" class="delete-section-btn" onclick="removeSection(<?= (int)$s['section_id'] ?>, <?= htmlspecialchars(json_encode($secName, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($gradeLevel, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES) ?>)"><i class="fas fa-trash"></i> Remove Section</button>
             </div>
           </div>
           <div class="tbl-wrap">
@@ -659,8 +677,6 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
           <option value="Grade 8">Grade 8</option>
           <option value="Grade 9">Grade 9</option>
           <option value="Grade 10">Grade 10</option>
-          <option value="Grade 11">Grade 11</option>
-          <option value="Grade 12">Grade 12</option>
         </select>
         <label class="cs-label" for="newSectionName" style="margin-top:.85rem;">Section Name</label>
         <input class="cs-input" id="newSectionName" type="text" placeholder="e.g. Aguinaldo" autocomplete="off">
@@ -781,14 +797,16 @@ $colors_bar = ['#6A5AE0', '#2563eb', '#7c3aed', '#b45309', '#be185d', '#0891b2',
         });
     }
 
-    async function removeSection(sectionName) {
+    async function removeSection(sectionId, sectionName, gradeLevel) {
       const confirmed = await showAppConfirm(`Remove section "${sectionName}"? Students in this section will become unassigned, and courses using it will keep their content but become unassigned from a section.`, {
         title: 'Remove section?', type: 'warning', confirmText: 'Remove'
       });
       if (!confirmed) return;
 
       const payload = new FormData();
+      payload.append('id', sectionId || '');
       payload.append('name', sectionName);
+      payload.append('grade_level', gradeLevel || '');
       payload.append('csrf_token', <?= json_encode($csrfToken) ?>);
       try {
         const response = await fetch(BASE_URL + 'pages/admin/delete_section.php', { method: 'POST', body: payload });

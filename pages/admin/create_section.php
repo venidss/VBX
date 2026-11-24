@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $name        = trim($_POST['name'] ?? '');
     $grade_level = trim($_POST['grade_level'] ?? '');
 
-    $valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+    $valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 
     if (empty($name)) {
         echo json_encode(['success' => false, 'message' => 'Section name cannot be empty.']);

@@ -2,6 +2,12 @@
 session_start();
 include __DIR__ . '/../../config/db.php';
 
+// Ensure grade_level column exists
+$glChk = $conn->query("SHOW COLUMNS FROM sections LIKE 'grade_level'");
+if ($glChk && $glChk->num_rows === 0) {
+    $conn->query("ALTER TABLE sections ADD COLUMN grade_level VARCHAR(20) NOT NULL DEFAULT '' AFTER name");
+}
+
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header("Location: " . BASE_URL . "pages/auth/login.php");
     exit();
@@ -30,12 +36,21 @@ if (!$course)
     die("Course not found or access denied.");
 
 $course_section_name = '';
+$course_section_label = '';
 if (!empty($course['section_id'])) {
-    $sectionStmt = $conn->prepare("SELECT name FROM sections WHERE id = ?");
+    $sectionStmt = $conn->prepare("SELECT name, IFNULL(grade_level, '') AS grade_level FROM sections WHERE id = ?");
     $sectionStmt->bind_param("i", $course['section_id']);
     $sectionStmt->execute();
-    $course_section_name = $sectionStmt->get_result()->fetch_assoc()['name'] ?? '';
+    $sRow = $sectionStmt->get_result()->fetch_assoc();
     $sectionStmt->close();
+    if ($sRow) {
+        $course_section_name = $sRow['name'];
+        $gl = trim($sRow['grade_level'] ?? '');
+        $gn = preg_replace('/^Grade\s*/i', '', $gl);
+        $course_section_label = ($gn !== '')
+            ? $gn . ' - ' . $sRow['name']
+            : $sRow['name'];
+    }
 }
 
 // Get counts
@@ -129,6 +144,8 @@ $leaveCount = $leaveRequests->num_rows;
             bottom: 0;
             background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
             opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
         }
 
         .course-banner h1 {
@@ -544,7 +561,7 @@ $leaveCount = $leaveRequests->num_rows;
                         </h1>
                         <p>Student Enrollment Code: <span
                                 class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
-                        <p>Section: <?= htmlspecialchars($course_section_name ?: 'Not assigned') ?></p>
+                        <p>Grade &amp; Section: <?= htmlspecialchars($course_section_label ?: 'Not assigned') ?></p>
                     </div>
                     <a href="<?= BASE_URL ?>pages/teacher/dashboard.php" class="back-link">
                         <i class="fas fa-arrow-left"></i> Back to Dashboard

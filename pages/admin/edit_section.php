@@ -18,7 +18,7 @@ $section_id = (int) ($_POST['section_id'] ?? 0);
 $old_name = trim($_POST['old_name'] ?? '');
 $new_name = trim($_POST['new_name'] ?? '');
 $grade_level = trim($_POST['grade_level'] ?? '');
-$valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'];
+$valid_grades = ['Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'];
 
 if ($section_id <= 0 || empty($new_name) || !in_array($grade_level, $valid_grades, true)) {
     echo json_encode(['success' => false, 'message' => 'Enter a section name and select a valid grade level.']);

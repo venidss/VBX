@@ -20,8 +20,8 @@ $teacher_uname = $uRow['username'] ?? '';
 $nameParts = explode(' ', trim($teacher_name));
 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
 
-// Fetch sections for dropdown (grouped by name to ensure no duplicates)
-$sectionsResult = $conn->query("SELECT MIN(id) AS id, name FROM sections GROUP BY name ORDER BY name ASC");
+// Fetch sections for dropdown with grade level
+$sectionsResult = $conn->query("SELECT id, name, IFNULL(grade_level, '') AS grade_level FROM sections ORDER BY grade_level, name ASC");
 $allSections = [];
 while ($sRow = $sectionsResult->fetch_assoc()) {
     $allSections[] = $sRow;
@@ -49,13 +49,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
     }
     $stmt->close();
 
-    $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code, section_id) VALUES (?, ?, ?, ?)");
-    if (!$stmt) {
-        die("Insert failed: " . $conn->error);
+    $section_id = intval($_POST['section_id'] ?? 0);
+    if ($section_id > 0) {
+        $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code, section_id) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("issi", $teacher_id, $course_name, $code, $section_id);
+    } else {
+        $stmt = $conn->prepare("INSERT INTO courses (teacher_id, course_name, code, section_id) VALUES (?, ?, ?, NULL)");
+        $stmt->bind_param("iss", $teacher_id, $course_name, $code);
     }
-    $section_id = intval($_POST['section_id'] ?? 0) ?: null;
-    $stmt->bind_param("issi", $teacher_id, $course_name, $code, $section_id);
     if ($stmt->execute()) {
+        $newCourseId = $stmt->insert_id ?: $conn->insert_id;
         $message = "success:Course '$course_name' created with code: $code";
     } else {
         $message = "error:Error creating course: " . $stmt->error;
@@ -63,8 +66,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['create_course']) && is
     $stmt->close();
 }
 
-// Fetch stats and courses
-$coursesStmt = $conn->prepare("SELECT c.*, s.name AS section_name, (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) as student_count FROM courses c LEFT JOIN sections s ON s.id = c.section_id WHERE c.teacher_id = ? ORDER BY c.id DESC");
+// Fetch stats and courses (include grade_level for display)
+$coursesStmt = $conn->prepare("SELECT c.*, s.name AS section_name, IFNULL(s.grade_level, '') AS section_grade, (SELECT COUNT(*) FROM enrollments e WHERE e.course_id = c.id) as student_count FROM courses c LEFT JOIN sections s ON s.id = c.section_id WHERE c.teacher_id = ? ORDER BY c.id DESC");
 $coursesStmt->bind_param("i", $teacher_id);
 $coursesStmt->execute();
 $allCourses = $coursesStmt->get_result();
@@ -629,9 +632,14 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                                     style="flex:1;">
                                 <select name="section_id" required
                                     style="padding: 0.5rem 0.8rem; border: 1px solid #E6E9FF; border-radius: 8px; font-size: 0.82rem; font-family:'Inter',sans-serif; outline:none; background:#fff; color:#5A5980; min-width: 160px; height: 42px;">
-                                    <option value="">-- Select Section --</option>
+                                    <option value="">-- Select Grade &amp; Section --</option>
                                     <?php foreach ($allSections as $sec): ?>
-                                        <option value="<?= $sec['id'] ?>"><?= htmlspecialchars($sec['name']) ?></option>
+                                        <?php
+                                        $gl = trim($sec['grade_level'] ?? '');
+                                        $gn = preg_replace('/^Grade\s*/i', '', $gl);
+                                        $label = ($gn !== '') ? $gn . ' - ' . $sec['name'] : $sec['name'];
+                                    ?>
+                                    <option value="<?= $sec['id'] ?>"><?= htmlspecialchars($label) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                                 <button type="submit" name="create_course" class="btn-create">
@@ -675,9 +683,13 @@ $total_quizzes = $quizzesStmt->get_result()->fetch_assoc()['total_quizzes'] ?? 0
                                                 <span class="student-count-badge">
                                                     <i class="fas fa-user-graduate"></i> <?= $row['student_count'] ?> Students
                                                 </span>
-                                                <?php if (!empty($row['section_name'])): ?>
+                                                <?php if (!empty($row['section_name'])):
+                                                    $gl = trim($row['section_grade'] ?? '');
+                                                    $gn = preg_replace('/^Grade\s*/i', '', $gl);
+                                                    $secLabel = ($gn !== '') ? $gn . ' - ' . $row['section_name'] : $row['section_name'];
+                                                ?>
                                                     <span class="student-count-badge" style="background:#ede9fe; color:#7c3aed;">
-                                                        <i class="fas fa-users"></i> <?= htmlspecialchars($row['section_name']) ?>
+                                                        <i class="fas fa-users"></i> <?= htmlspecialchars($secLabel) ?>
                                                     </span>
                                                 <?php endif; ?>
                                             </div>

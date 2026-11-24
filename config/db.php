@@ -81,6 +81,45 @@ if (!$conn) {
 
 $conn->set_charset('utf8mb4');
 
+// Auto-heal sections table: ensure grade_level exists and id is AUTO_INCREMENT PRIMARY KEY
+$chkCol = $conn->query("SHOW COLUMNS FROM sections LIKE 'grade_level'");
+if ($chkCol && $chkCol->num_rows === 0) {
+    $conn->query("ALTER TABLE sections ADD COLUMN grade_level VARCHAR(20) NOT NULL DEFAULT 'Grade 7' AFTER name");
+}
+$chkKey = $conn->query("SHOW COLUMNS FROM sections LIKE 'id'");
+if ($chkKey && ($rKey = $chkKey->fetch_assoc())) {
+    if (strpos(strtolower($rKey['Extra'] ?? ''), 'auto_increment') === false) {
+        $conn->query("DROP TABLE IF EXISTS sections_temp_upgrade");
+        $conn->query("
+            CREATE TABLE sections_temp_upgrade (
+                id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                name VARCHAR(100) NOT NULL,
+                grade_level VARCHAR(20) NOT NULL DEFAULT 'Grade 7',
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci
+        ");
+        $conn->query("
+            INSERT INTO sections_temp_upgrade (name, grade_level, created_at)
+            SELECT name, 
+                   IF(MAX(grade_level) != '', MAX(grade_level), 'Grade 7'), 
+                   MIN(created_at)
+            FROM sections
+            WHERE name != ''
+            GROUP BY name
+            ORDER BY MIN(id) ASC
+        ");
+        $conn->query("
+            UPDATE courses c
+            JOIN sections s ON s.id = c.section_id
+            JOIN sections_temp_upgrade sn ON sn.name = s.name
+            SET c.section_id = sn.id
+            WHERE c.section_id IS NOT NULL AND c.section_id > 0
+        ");
+        $conn->query("DROP TABLE sections");
+        $conn->query("RENAME TABLE sections_temp_upgrade TO sections");
+    }
+}
+
 // Dynamic BASE_URL detection for Localhost vs Production
 if (!defined('BASE_URL')) {
     $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');

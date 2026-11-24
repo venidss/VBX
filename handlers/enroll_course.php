@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_code'])) {
                 $stuStmt->execute();
                 $stuRow = $stuStmt->get_result()->fetch_assoc();
                 $studentSection = trim($stuRow['grade_section'] ?? '');
-                $studentSection = preg_replace('/^Grade\s+(?:11|12)\s*-\s*/i', '', $studentSection);
+                $studentSection = preg_replace('/^Grade\s+(?:7|8|9|10)\s*-\s*/i', '', $studentSection);
                 $courseSection = trim($secRow['section_name'] ?? '');
 
                 if (strcasecmp($studentSection, $courseSection) !== 0) {

@@ -6,6 +6,21 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     exit();
 }
 
+// Automatically clean up deleted sections for students while preserving their grade level (e.g. "Grade 10 - Maasahan" becomes "Grade 10")
+$conn->query("
+  UPDATE users 
+  SET grade_section = CASE 
+      WHEN grade_section REGEXP '^Grade[[:space:]]+[0-9]+' THEN TRIM(SUBSTRING_INDEX(grade_section, ' - ', 1))
+      ELSE NULL 
+  END 
+  WHERE role = 'student' 
+    AND grade_section IS NOT NULL 
+    AND grade_section != ''
+    AND grade_section NOT REGEXP '^Grade[[:space:]]+[0-9]+$'
+    AND TRIM(SUBSTRING_INDEX(grade_section, ' - ', -1)) NOT IN (SELECT name FROM sections)
+    AND TRIM(grade_section) NOT IN (SELECT name FROM sections)
+");
+
 $search  = trim($_GET['q'] ?? '');
 $section = trim($_GET['section'] ?? '');
 
@@ -18,8 +33,8 @@ if ($search !== '') {
     $params[] = $wild; $params[] = $wild;
 }
 if ($section !== '') {
-    $sqlParts[] = "grade_section = ?";
-    $types[] = "s"; $params[] = $section;
+    $sqlParts[] = "(grade_section = ? OR grade_section LIKE CONCAT('% - ', ?))";
+    $types[] = "ss"; $params[] = $section; $params[] = $section;
 }
 
 $typeStr = implode('', $types);

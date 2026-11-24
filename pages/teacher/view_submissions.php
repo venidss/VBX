@@ -215,9 +215,12 @@ $submittedCount = count(array_filter($students, fn($student) => $student['id'] !
                         class="fas fa-arrow-left"></i> Back to Activities</a>
             </div>
 
-            <?php if (!empty($_GET['msg'])): ?>
+            <?php
+            $allowedMsgs = ['Submission removed successfully. Student can now resubmit.', 'Grade submitted successfully!'];
+            $flashMsg = isset($_GET['msg']) && in_array($_GET['msg'], $allowedMsgs, true) ? $_GET['msg'] : '';
+            if ($flashMsg): ?>
                 <div style="background:#DCFCE7;color:#16a34a;border:1px solid #bbf7d0;border-radius:10px;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:.85rem;font-weight:600">
-                    <i class="fas fa-check-circle"></i> <?= htmlspecialchars($_GET['msg']) ?>
+                    <i class="fas fa-check-circle"></i> <?= htmlspecialchars($flashMsg) ?>
                 </div>
             <?php endif; ?>
 

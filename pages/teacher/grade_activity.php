@@ -1,6 +1,6 @@
 <?php
-include __DIR__ . '/../../config/db.php';
 session_start();
+include __DIR__ . '/../../config/db.php';
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'teacher') {
     header('Location: ' . BASE_URL . 'pages/auth/login.php');

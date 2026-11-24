@@ -24,7 +24,7 @@
 
     <!-- Flash inside modal -->
     <div id="modalFlash"
-      style="display:none;margin:1rem 1.5rem 0;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;display:none;align-items:center;gap:.5rem">
+      style="display:none;margin:1rem 1.5rem 0;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;align-items:center;gap:.5rem">
     </div>
 
     <!-- Loading state -->
@@ -33,8 +33,8 @@
       Loading user data...
     </div>
 
-    <!-- Form -->
-    <form id="editForm" style="display:none" onsubmit="submitEditForm(event)">
+    <!-- ── Main edit form (name / username / password) ── -->
+    <form id="editForm" novalidate style="display:none" onsubmit="submitEditForm(event)">
       <input type="hidden" name="id" id="edit_id">
       <div style="padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.9rem">
 
@@ -44,15 +44,6 @@
             style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Full
             Name</label>
           <input type="text" name="fullname" id="edit_fullname" required
-            style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
-            onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
-        </div>
-
-        <!-- Email -->
-        <div>
-          <label for="edit_email"
-            style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Email Address</label>
-          <input type="email" name="email" id="edit_email"
             style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
             onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
         </div>
@@ -73,7 +64,7 @@
             Password <span style="font-weight:400;color:#9ca3af;text-transform:none;font-size:.7rem">(leave blank to
               keep current)</span></label>
           <div style="position:relative">
-            <input type="password" name="password" id="edit_password" minlength="8"
+            <input type="password" name="password" id="edit_password"
               placeholder="Min 8 chars, uppercase, lowercase, number"
               style="width:100%;padding:.6rem 2.5rem .6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
               onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
@@ -91,8 +82,8 @@
             <label
               style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem">Student
               Number (12 digits)</label>
-            <input type="text" name="student_number" id="edit_student_number" minlength="12" maxlength="12"
-              inputmode="numeric" pattern="[0-9]{12}" required
+            <input type="text" name="student_number" id="edit_student_number" maxlength="12"
+              inputmode="numeric"
               style="width:100%;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa"
               onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'">
           </div>
@@ -125,6 +116,25 @@
             </select>
           </div>
         </div>
+
+        <!-- ── Email row — shown for teachers only, separate update ── -->
+        <div id="emailSection" style="display:none;flex-direction:column;gap:.5rem;border-top:1px solid #f3f4f6;padding-top:.9rem;margin-top:.1rem">
+          <label style="display:block;font-size:.73rem;font-weight:600;color:#374151;text-transform:uppercase;letter-spacing:.05em">Email Address
+            <span style="font-weight:400;color:#9ca3af;text-transform:none;font-size:.7rem">(saved separately)</span>
+          </label>
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <input type="email" id="edit_email_field"
+              style="flex:1;padding:.6rem .9rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.88rem;font-family:'Inter',sans-serif;outline:none;background:#fafafa;transition:border-color .2s"
+              onfocus="this.style.borderColor='#6A5AE0'" onblur="this.style.borderColor='#e5e7eb'"
+              placeholder="teacher@example.com">
+            <button type="button" id="saveEmailBtn" onclick="submitEmailChange()"
+              style="padding:.6rem 1rem;border:none;border-radius:9px;background:#6A5AE0;color:#fff;font-size:.82rem;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:.35rem">
+              <i class="fas fa-envelope"></i> Update Email
+            </button>
+          </div>
+          <div id="emailFlash" style="display:none;font-size:.78rem;padding:.4rem .7rem;border-radius:7px;margin-top:.1rem"></div>
+        </div>
+
       </div>
 
       <!-- Footer -->
@@ -159,6 +169,11 @@
 <script>
   const BASE_URL = '<?= BASE_URL ?>';
 
+  // Stored original email so we can tell if it changed
+  let _editOriginalEmail = '';
+  let _editUserId = 0;
+  let _editUserRole = '';
+
   function openEditModal(userId) {
     const modal = document.getElementById('editModal');
     modal.style.display = 'flex';
@@ -168,6 +183,7 @@
     document.getElementById('modalLoading').style.display = 'block';
     document.getElementById('editForm').style.display = 'none';
     document.getElementById('modalFlash').style.display = 'none';
+    document.getElementById('emailFlash').style.display = 'none';
     document.getElementById('edit_password').value = '';
 
     // Fetch user data
@@ -176,21 +192,34 @@
       .then(data => {
         if (data.error) { showModalFlash(data.error, 'error'); return; }
 
+        _editUserId = data.id;
+        _editUserRole = data.role;
+        _editOriginalEmail = data.email || '';
+
         document.getElementById('edit_id').value = data.id;
         document.getElementById('edit_fullname').value = data.fullname;
-        document.getElementById('edit_email').value = data.email || '';
         document.getElementById('edit_username').value = data.username;
-        document.getElementById('editModalSubtitle').textContent = data.role.charAt(0).toUpperCase() + data.role.slice(1) + ' — ID #' + data.id;
+        document.getElementById('editModalSubtitle').textContent =
+          data.role.charAt(0).toUpperCase() + data.role.slice(1) + ' — ID #' + data.id;
 
+        // Email section: show for all roles but label it separately
+        const emailSection = document.getElementById('emailSection');
+        emailSection.style.display = 'flex';
+        document.getElementById('edit_email_field').value = data.email || '';
+
+        // Student-only fields
         const sf = document.getElementById('studentFields');
+        const sInputs = sf.querySelectorAll('input, select');
         if (data.role === 'student') {
           sf.style.display = 'flex';
+          sInputs.forEach(el => el.disabled = false);
           document.getElementById('edit_student_number').value = data.student_number || '';
-          const gradeMatch = (data.grade_section || '').match(/^Grade\s+(7|8|9|10)\s*-/i);
+          const gradeMatch = (data.grade_section || '').match(/^Grade\s+(7|8|9|10)(?:\s*-|$)/i);
           document.getElementById('edit_grade_level').value = gradeMatch ? gradeMatch[1] : '';
-          document.getElementById('edit_grade_section').value = (data.grade_section || '').replace(/^Grade\s+(?:7|8|9|10)\s*-\s*/i, '');
+          document.getElementById('edit_grade_section').value = (data.grade_section || '').replace(/^Grade\s+(?:7|8|9|10)(?:\s*-\s*|$)/i, '');
         } else {
           sf.style.display = 'none';
+          sInputs.forEach(el => el.disabled = true);
         }
 
         document.getElementById('modalLoading').style.display = 'none';
@@ -198,7 +227,10 @@
         document.getElementById('editForm').style.flexDirection = 'column';
         document.getElementById('edit_fullname').focus();
       })
-      .catch(() => showModalFlash('Failed to load user data', 'error'));
+      .catch((err) => {
+        console.error('Fetch user error:', err);
+        showModalFlash('Failed to load user data', 'error');
+      });
   }
 
   function closeEditModal() {
@@ -206,12 +238,33 @@
     document.body.style.overflow = '';
   }
 
+  // ── Save main fields (name, username, password, student fields) ──
   function submitEditForm(e) {
     e.preventDefault();
-    if (document.getElementById('studentFields').style.display !== 'none' && !document.getElementById('edit_grade_level').value) {
-      showModalFlash('Please select the student’s grade level.', 'error');
+
+    const fullname = document.getElementById('edit_fullname').value.trim();
+    const username = document.getElementById('edit_username').value.trim();
+    if (!fullname) {
+      showModalFlash('Full name cannot be empty.', 'error');
       return;
     }
+    if (!username) {
+      showModalFlash('Username cannot be empty.', 'error');
+      return;
+    }
+
+    if (document.getElementById('studentFields').style.display !== 'none') {
+      const sn = document.getElementById('edit_student_number').value.trim();
+      if (!/^\d{12}$/.test(sn)) {
+        showModalFlash('Student number must contain exactly 12 digits.', 'error');
+        return;
+      }
+      if (!document.getElementById('edit_grade_level').value) {
+        showModalFlash('Please select the student’s grade level.', 'error');
+        return;
+      }
+    }
+
     const pw = document.getElementById('edit_password').value;
     if (pw && (pw.length < 8 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw))) {
       showModalFlash('Password must be at least 8 characters long and contain uppercase, lowercase, and a number', 'error');
@@ -219,31 +272,109 @@
     }
 
     const btn = document.getElementById('editSubmitBtn');
-    const form = document.getElementById('editForm');
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+
+    const form = document.getElementById('editForm');
+    const fd = new FormData(form);
 
     fetch(BASE_URL + 'pages/admin/update_user.php', {
       method: 'POST',
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
-      body: new FormData(form)
+      body: fd
     })
-      .then(r => r.json())
+      .then(async r => {
+        const text = await r.text();
+        try {
+          return JSON.parse(text);
+        } catch (jsonErr) {
+          console.error('Non-JSON server response:', text);
+          throw new Error('Server returned invalid response');
+        }
+      })
       .then(data => {
         if (data.success) {
-          showModalFlash(data.message, 'success');
-          setTimeout(() => { closeEditModal(); location.reload(); }, 1200);
+          showModalFlash(data.message || 'Saved successfully', 'success');
+          setTimeout(() => { closeEditModal(); location.reload(); }, 1000);
         } else {
           showModalFlash(data.message || 'An error occurred', 'error');
           btn.disabled = false;
           btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
         }
       })
-      .catch(() => {
-        showModalFlash('Network error, please try again', 'error');
+      .catch((err) => {
+        console.error('Save error:', err);
+        showModalFlash('Error saving changes: ' + (err.message || 'Network error'), 'error');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
       });
+  }
+
+  // ── Save email separately ──
+  function submitEmailChange() {
+    const newEmail = document.getElementById('edit_email_field').value.trim();
+    const btn = document.getElementById('saveEmailBtn');
+    const flash = document.getElementById('emailFlash');
+
+    if (!newEmail) {
+      showEmailFlash('Please enter an email address.', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+      showEmailFlash('Please enter a valid email address.', 'error');
+      return;
+    }
+    if (newEmail.toLowerCase() === _editOriginalEmail.toLowerCase()) {
+      showEmailFlash('That is already the current email — no change needed.', 'info');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
+
+    const fd = new FormData();
+    fd.append('id', _editUserId);
+    fd.append('email', newEmail);
+
+    fetch(BASE_URL + 'pages/admin/update_email.php', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: fd
+    })
+      .then(async r => {
+        const text = await r.text();
+        try {
+          return JSON.parse(text);
+        } catch (jsonErr) {
+          console.error('Non-JSON server response:', text);
+          throw new Error('Server returned invalid response');
+        }
+      })
+      .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-envelope"></i> Update Email';
+        if (data.success) {
+          _editOriginalEmail = newEmail; // update stored value
+          showEmailFlash(data.message || 'Email updated.', 'success');
+        } else {
+          showEmailFlash(data.message || 'Could not update email.', 'error');
+        }
+      })
+      .catch((err) => {
+        console.error('Update email error:', err);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-envelope"></i> Update Email';
+        showEmailFlash('Error updating email: ' + (err.message || 'Network error'), 'error');
+      });
+  }
+
+  function showEmailFlash(msg, type) {
+    const el = document.getElementById('emailFlash');
+    el.style.display = 'block';
+    el.style.background = type === 'success' ? '#f0fdf4' : (type === 'info' ? '#eff6ff' : '#fef2f2');
+    el.style.color = type === 'success' ? '#166534' : (type === 'info' ? '#1e40af' : '#b91c1c');
+    el.style.border = type === 'success' ? '1px solid #bbf7d0' : (type === 'info' ? '1px solid #bfdbfe' : '1px solid #fecaca');
+    el.textContent = msg;
   }
 
   function showModalFlash(msg, type) {

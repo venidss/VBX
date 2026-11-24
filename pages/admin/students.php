@@ -6,6 +6,21 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
   exit();
 }
 
+// Automatically clean up deleted sections for students while preserving their grade level (e.g. "Grade 10 - Maasahan" becomes "Grade 10")
+$conn->query("
+  UPDATE users 
+  SET grade_section = CASE 
+      WHEN grade_section REGEXP '^Grade[[:space:]]+[0-9]+' THEN TRIM(SUBSTRING_INDEX(grade_section, ' - ', 1))
+      ELSE NULL 
+  END 
+  WHERE role = 'student' 
+    AND grade_section IS NOT NULL 
+    AND grade_section != ''
+    AND grade_section NOT REGEXP '^Grade[[:space:]]+[0-9]+$'
+    AND TRIM(SUBSTRING_INDEX(grade_section, ' - ', -1)) NOT IN (SELECT name FROM sections)
+    AND TRIM(grade_section) NOT IN (SELECT name FROM sections)
+");
+
 $search = trim($_GET['q'] ?? '');
 $section = trim($_GET['section'] ?? '');
 
@@ -22,8 +37,9 @@ if ($search !== '') {
 }
 
 if ($section !== '') {
-  $sqlParts[] = "grade_section = ?";
-  $types .= "s";
+  $sqlParts[] = "(grade_section = ? OR grade_section LIKE CONCAT('% - ', ?))";
+  $types .= "ss";
+  $params[] = $section;
   $params[] = $section;
 }
 
@@ -55,7 +71,7 @@ $rowsStmt->bind_param($rowsTypes, ...$rowsParams);
 $rowsStmt->execute();
 $rows = $rowsStmt->get_result();
 
-$sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE role='student' ORDER BY grade_section");
+$sections_list = $conn->query("SELECT DISTINCT name AS grade_section FROM sections ORDER BY name");
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -263,7 +279,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
                   <td style="display:flex;align-items:center"><span class="av-init"
                       style="background:<?= $color ?>"><?= $init ?></span><?= htmlspecialchars($fullname) ?></td>
                   <td><?= htmlspecialchars($r['student_number'] ?? '') ?></td>
-                  <td><?= htmlspecialchars($r['grade_section'] ?? '') ?></td>
+                  <td><?= !empty($r['grade_section']) ? htmlspecialchars($r['grade_section']) : '<span style="color:#9ca3af;font-style:italic">Unassigned</span>' ?></td>
                   <td style="display:flex;gap:.5rem;align-items:center">
                     <button onclick="openEditModal(<?= $r['id'] ?>)" class="link-green"
                       style="background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:0">Edit</button>
@@ -312,7 +328,7 @@ $sections_list = $conn->query("SELECT DISTINCT grade_section FROM users WHERE ro
                 </div>
                 <div class="sc-detail-row">
                   <span class="sc-detail-label">Section:</span>
-                  <span><?= htmlspecialchars($r['grade_section'] ?? '—') ?></span>
+                  <span><?= !empty($r['grade_section']) ? htmlspecialchars($r['grade_section']) : '<span style="color:#9ca3af;font-style:italic">Unassigned</span>' ?></span>
                 </div>
                 <div class="sc-detail-row">
                   <span class="sc-detail-label">Email:</span>

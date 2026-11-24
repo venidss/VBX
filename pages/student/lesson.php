@@ -179,7 +179,7 @@ foreach ($all_sections as $s) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Lesson
+    <title>Chapter
         <?= $lesson_number ?> · Section
         <?= $section_number ?> — VB Explorer
     </title>
@@ -836,7 +836,7 @@ foreach ($all_sections as $s) {
         <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h3><i class="fas fa-book-open me-2"></i>Lesson
+                <h3><i class="fas fa-book-open me-2"></i>Chapter
                     <?= $lesson_number ?>
                 </h3>
                 <p>
@@ -912,7 +912,7 @@ foreach ($all_sections as $s) {
             <div class="topbar">
                 <div style="display:flex;align-items:center;gap:12px">
                     <button class="mob-toggle" id="mobToggle"><i class="fas fa-bars"></i> Sections</button>
-                    <h1><i class="fas fa-graduation-cap me-2"></i>Lesson
+                    <h1><i class="fas fa-graduation-cap me-2"></i>Chapter
                         <?= $lesson_number ?> — Section
                         <?= $section_number ?>
                     </h1>
@@ -933,7 +933,7 @@ foreach ($all_sections as $s) {
                         <h2>
                             <?= htmlspecialchars($current_section['title']) ?>
                         </h2>
-                        <p>Lesson
+                        <p>Chapter
                             <?= $lesson_number ?> &rsaquo; Section
                             <?= $section_number ?>
                         </p>
