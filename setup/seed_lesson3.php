@@ -1,5 +1,5 @@
 <?php
-include 'db.php';
+require_once __DIR__ . '/../config/db.php';
 
 echo "<h1>Seeding Lesson 3 (Chapter 3) Sections</h1>";
 echo "<style>body{font-family:Arial,sans-serif;padding:20px} .ok{color:green} .err{color:red}</style>";
