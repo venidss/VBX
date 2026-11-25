@@ -125,15 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("iiss", $activity_id, $student_id, $submission_text, $submission_file);
     }
     if ($stmt->execute()) {
-        // Get course_id for redirection
-        $course_stmt = $conn->prepare("SELECT course_id FROM activities WHERE id = ?");
-        $course_stmt->bind_param("i", $activity_id);
-        $course_stmt->execute();
-        $course_result = $course_stmt->get_result();
-        $course = $course_result->fetch_assoc();
-        $course_id = $course['course_id'];
-        
-        header("Location: " . BASE_URL . "pages/student/course_view.php?id=" . $course_id . "&message=Submission successful!");
+        header('Location: ' . $returnUrl . '&success=1');
     } else {
         if ($submission_file !== '') {
             @unlink(__DIR__ . '/../' . $submission_file);
