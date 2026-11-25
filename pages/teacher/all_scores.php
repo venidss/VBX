@@ -83,6 +83,25 @@ $visible = match ($tab) {
 };
 usort($visible, static fn($a, $b) => strcmp($b['recorded_at'] ?? '', $a['recorded_at'] ?? ''));
 
+// Server-side filter params (used by both page display and exports)
+$fSearch = trim($_GET['q'] ?? '');
+$fType   = trim($_GET['type'] ?? '');
+$fGrade  = trim($_GET['grade'] ?? '');
+$fDays   = (int) ($_GET['days'] ?? 0);
+$cutoffTs = $fDays > 0 ? (time() - $fDays * 86400) : 0;
+
+$visible = array_filter($visible, static function ($row) use ($fSearch, $fType, $fGrade, $cutoffTs) {
+    if ($fSearch !== '' && stripos($row['student'] . ' ' . $row['item'], $fSearch) === false) return false;
+    if ($fType  !== '' && ($row['type'] ?? '') !== $fType) return false;
+    if ($fGrade !== '' && ($row['section_name'] ?? '') !== $fGrade) return false;
+    if ($cutoffTs > 0) {
+        $ts = strtotime($row['recorded_at'] ?? '') ?: 0;
+        if ($ts === 0 || $ts < $cutoffTs) return false;
+    }
+    return true;
+});
+$visible = array_values($visible);
+
 if (($_GET['export'] ?? '') === 'csv') {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="teacher-scores-' . $tab . '.csv"');
@@ -165,7 +184,7 @@ if (($_GET['export'] ?? '') === 'csv') {
         <div class="scores-content">
             <div class="scores-head">
                 <div><h1><i class="fas fa-chart-bar" style="color:#7255ed"></i> All Scores</h1><p>Results from students enrolled in your courses</p></div>
-                <div style="display:flex;gap:.45rem;flex-wrap:wrap"><button type="button" class="export-btn" style="border:0;cursor:pointer" onclick="window.print()"><i class="fas fa-file-pdf"></i> Export PDF</button><a class="export-btn" href="?tab=<?= urlencode($tab) ?>&export=csv"><i class="fas fa-download"></i> Export CSV</a></div>
+                <div style="display:flex;gap:.45rem;flex-wrap:wrap"><a class="export-btn" id="exportPdfBtn" href="export_scores_pdf.php?tab=<?= urlencode($tab) ?><?= $fType ? '&type=' . urlencode($fType) : '' ?><?= $fGrade ? '&grade=' . urlencode($fGrade) : '' ?><?= $fDays ? '&days=' . $fDays : '' ?><?= $fSearch ? '&q=' . urlencode($fSearch) : '' ?>" target="_blank"><i class="fas fa-file-pdf"></i> Export PDF</a><a class="export-btn" id="exportCsvBtn" href="?tab=<?= urlencode($tab) ?>&export=csv<?= $fType ? '&type=' . urlencode($fType) : '' ?><?= $fGrade ? '&grade=' . urlencode($fGrade) : '' ?><?= $fDays ? '&days=' . $fDays : '' ?><?= $fSearch ? '&q=' . urlencode($fSearch) : '' ?>"><i class="fas fa-download"></i> Export CSV</a></div>
             </div>
             <div class="score-stats">
                 <div class="score-stat"><div class="stat-icon"><i class="fas fa-clipboard-list"></i></div><div><strong><?= count($rows['section_quizzes'] ?? []) ?></strong><span>Section Quizzes</span></div></div>
@@ -246,6 +265,34 @@ if (($_GET['export'] ?? '') === 'csv') {
         const typeFilter = document.getElementById('typeFilter');
         const gradeFilter = document.getElementById('gradeFilter');
         const dateFilter = document.getElementById('dateFilter');
+
+        // Pre-populate filters from server-side params (so they persist on page reload)
+        searchInput.value = <?= json_encode($fSearch) ?>;
+        typeFilter.value  = <?= json_encode($fType) ?>;
+        gradeFilter.value = <?= json_encode($fGrade) ?>;
+        dateFilter.value  = <?= json_encode($fDays ? (string)$fDays : '') ?>;
+
+        const tab = <?= json_encode($tab) ?>;
+
+        function buildExportParams() {
+            const q     = searchInput.value.trim();
+            const type  = typeFilter.value;
+            const grade = gradeFilter.value;
+            const days  = dateFilter.value;
+            const base  = new URLSearchParams({ tab });
+            if (type)  base.set('type', type);
+            if (grade) base.set('grade', grade);
+            if (days)  base.set('days', days);
+            if (q)     base.set('q', q);
+            return base.toString();
+        }
+
+        function updateExportLinks() {
+            const qs = buildExportParams();
+            document.getElementById('exportPdfBtn').href = 'export_scores_pdf.php?' + qs;
+            document.getElementById('exportCsvBtn').href = '?' + qs + '&export=csv';
+        }
+
         const applyFilters = () => {
             const search = searchInput.value.trim().toLowerCase();
             const type = typeFilter.value;
@@ -259,12 +306,16 @@ if (($_GET['export'] ?? '') === 'csv') {
                 const matchesDate = !cutoff || (Number(row.dataset.date) >= cutoff && Number(row.dataset.date) > 0);
                 row.hidden = !(matchesSearch && matchesType && matchesGrade && matchesDate);
             });
+            updateExportLinks();
         };
         [searchInput, typeFilter, gradeFilter, dateFilter].forEach(control => control.addEventListener('input', applyFilters));
         document.getElementById('resetFilters').addEventListener('click', () => {
             searchInput.value = typeFilter.value = gradeFilter.value = dateFilter.value = '';
             applyFilters();
         });
+
+        // Apply client-side filters on load (in case server pre-populated them)
+        applyFilters();
 
         const detailOverlay = document.getElementById('detailOverlay');
         const detailGrid = document.getElementById('detailGrid');

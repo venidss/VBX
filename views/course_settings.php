@@ -322,17 +322,6 @@ if (isset($_POST['update_settings'])) {
                                 </select>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label">Description</label>
-                                <textarea name="description" class="form-control" rows="5"
-                                    placeholder="Enter course description..." <?php echo $description_supported ? '' : 'disabled'; ?>><?php echo htmlspecialchars($course_description_value); ?></textarea>
-                                <?php if ($description_supported): ?>
-                                    <small class="text-muted">Describe what students will learn in this course</small>
-                                <?php else: ?>
-                                    <small class="text-muted">Course description field is unavailable because the database
-                                        has no description column.</small>
-                                <?php endif; ?>
-                            </div>
 
                             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                                 <button type="submit" name="update_settings" class="btn btn-primary">

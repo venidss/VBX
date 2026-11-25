@@ -81,277 +81,170 @@ $message = $_GET['message'] ?? '';
   <title><?= htmlspecialchars($course['course_name']) ?> – VB Explorer</title>
   <?php include __DIR__ . '/includes/sidebar.php'; ?>
   <style>
-    /* Course header banner */
+    html, body { height: 100%; }
+
+    .main {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #FAFAFF;
+    }
+
+    .topbar { flex-shrink: 0; }
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 3rem;
+    }
+
+    /* Course Banner */
     .course-banner {
-      background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 60%, #4F8CFF 100%);
-      border-radius: 14px;
-      padding: 2rem 2rem 1.75rem;
-      margin-bottom: 1.4rem;
+      background: linear-gradient(135deg, #6A5AE0 0%, #7B61FF 50%, #4F8CFF 100%);
+      border-radius: 20px;
+      padding: 2.25rem;
+      margin-bottom: 1.75rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      box-shadow: 0 10px 30px rgba(106, 90, 224, 0.15);
       position: relative;
       overflow: hidden;
-      color: #fff
     }
 
     .course-banner::before {
       content: '';
       position: absolute;
-      top: -30px;
-      right: -30px;
-      width: 160px;
-      height: 160px;
-      background: rgba(255, 255, 255, .06);
-      border-radius: 50%
-    }
-
-    .course-banner::after {
-      content: '';
-      position: absolute;
-      bottom: -40px;
-      right: 80px;
-      width: 100px;
-      height: 100px;
-      background: rgba(255, 255, 255, .04);
-      border-radius: 50%
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: url('data:image/svg+xml,<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="2" cy="2" r="2" fill="rgba(255,255,255,0.12)"/></svg>') repeat;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .course-banner h1 {
-      font-size: 1.4rem;
+      font-size: 1.75rem;
       font-weight: 700;
-      margin-bottom: .35rem;
-      position: relative
+      margin: 0 0 0.5rem 0;
+      letter-spacing: -0.5px;
+      position: relative;
+      z-index: 1;
     }
 
     .course-banner p {
-      font-size: .83rem;
-      opacity: .8;
+      font-size: 0.95rem;
+      opacity: 0.9;
       margin: 0;
-      position: relative
+      position: relative;
+      z-index: 1;
     }
 
-    .course-code-pill {
+    .banner-code {
       display: inline-block;
-      background: rgba(255, 255, 255, .18);
-      border: 1px solid rgba(255, 255, 255, .25);
-      color: #fff;
-      font-size: .72rem;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(5px);
+      border-radius: 30px;
+      padding: 0.35rem 0.9rem;
+      font-family: monospace;
+      font-size: 0.9rem;
       font-weight: 700;
-      padding: .25rem .75rem;
-      border-radius: 20px;
-      margin-bottom: .75rem;
-      letter-spacing: .05em
+      letter-spacing: 0.05em;
     }
 
-    /* Nav cards grid */
-    .nav-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 1rem
-    }
-
-    .nav-card {
-      background: #fff;
-      border: 1.5px solid #E6E9FF;
-      border-radius: 14px;
-      padding: 1.5rem 1.25rem;
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
       text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.6rem 1.25rem;
+      border-radius: 50px;
+      transition: all 0.2s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.35);
+      color: #fff;
+      transform: translateX(-3px);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1.5px solid #E6E9FF;
+      box-shadow: 0 8px 25px rgba(106, 90, 224, 0.06);
+      padding: 1.5rem;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: .5rem;
-      transition: all .25s;
-      position: relative;
-      overflow: hidden
+      align-items: center;
+      gap: 0.6rem;
     }
 
-    .nav-card::before {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      opacity: 0;
-      transition: opacity .25s
-    }
-
-    .nav-card:hover {
+    .stat-card:hover {
+      border-color: #6A5AE0;
+      box-shadow: 0 12px 30px rgba(106, 90, 224, 0.15);
       transform: translateY(-4px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, .1);
-      border-color: transparent;
-      text-decoration: none
+      text-decoration: none;
+      color: inherit;
     }
 
-    .nav-card:hover::before {
-      opacity: 1
-    }
-
-    .nc-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+    .stat-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      margin-bottom: .4rem;
-      flex-shrink: 0
+      font-size: 1.5rem;
     }
 
-    .nc-title {
-      font-size: .95rem;
-      font-weight: 700;
-      color: #14172B
-    }
-
-    .nc-desc {
-      font-size: .77rem;
-      color: #9ca3af;
-      line-height: 1.4
-    }
-
-    .nc-count {
-      margin-top: auto;
-      font-size: .72rem;
-      font-weight: 700;
-      padding: .2rem .65rem;
-      border-radius: 20px
-    }
-
-    .nc-arrow {
-      position: absolute;
-      right: 1rem;
-      top: 1rem;
-      font-size: .75rem;
-      color: #d1d5db;
-      transition: color .2s
-    }
-
-    .nav-card:hover .nc-arrow {
-      color: #7B61FF
-    }
-
-    /* Chapters */
-    .nc-chapters::before {
-      background: linear-gradient(90deg, #6A5AE0, #4F8CFF)
-    }
-
-    .nc-chapters:hover {
-      border-color: #E6E9FF
-    }
-
-    .nc-chapters .nc-icon {
-      background: #F3F0FF;
-      color: #6A5AE0
-    }
-
-    .nc-chapters .nc-count {
-      background: #F3F0FF;
-      color: #6A5AE0
-    }
-
-    /* Lectures */
-    .nc-lectures::before {
-      background: linear-gradient(90deg, #2563eb, #60a5fa)
-    }
-
-    .nc-lectures:hover {
-      border-color: #dbeafe
-    }
-
-    .nc-lectures .nc-icon {
-      background: #dbeafe;
-      color: #2563eb
-    }
-
-    .nc-lectures .nc-count {
-      background: #dbeafe;
-      color: #2563eb
-    }
-
-    /* Activities */
-    .nc-activities::before {
-      background: linear-gradient(90deg, #d97706, #fbbf24)
-    }
-
-    .nc-activities:hover {
-      border-color: #fef9c3
-    }
-
-    .nc-activities .nc-icon {
-      background: #fef9c3;
-      color: #d97706
-    }
-
-    .nc-activities .nc-count {
-      background: #fef9c3;
-      color: #d97706
-    }
-
-    /* Quizzes */
-    .nc-quizzes::before {
-      background: linear-gradient(90deg, #7c3aed, #a78bfa)
-    }
-
-    .nc-quizzes:hover {
-      border-color: #ede9fe
-    }
-
-    .nc-quizzes .nc-icon {
-      background: #ede9fe;
-      color: #7c3aed
-    }
-
-    .nc-quizzes .nc-count {
-      background: #ede9fe;
-      color: #7c3aed
-    }
-
-    /* Simulator */
-    .nc-sim::before {
-      background: linear-gradient(90deg, #e53e3e, #fc8181)
-    }
-
-    .nc-sim:hover {
-      border-color: #fee2e2
-    }
-
-    .nc-sim .nc-icon {
-      background: #fee2e2;
-      color: #e53e3e
-    }
-
-    .nc-sim .nc-count {
-      background: #fee2e2;
-      color: #e53e3e
-    }
-
-    /* Stats row */
-    .stats-mini {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: .75rem;
-      margin-bottom: 1.25rem
-    }
-
-    .sm-card {
-      background: #fff;
-      border-radius: 11px;
-      padding: .9rem 1rem;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
-      text-align: center
-    }
-
-    .sm-val {
-      font-size: 1.4rem;
+    .stat-val {
+      font-size: 2.2rem;
       font-weight: 700;
       color: #14172B;
-      line-height: 1
+      line-height: 1;
     }
 
-    .sm-label {
-      font-size: .7rem;
-      color: #9ca3af;
-      margin-top: .25rem
+    .stat-label {
+      font-size: 0.8rem;
+      color: #5A5980;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-action {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #6A5AE0;
+      margin-top: 0.25rem;
+    }
+
+    .container-padding {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.75rem;
     }
 
     .flash-msg {
@@ -364,27 +257,72 @@ $message = $_GET['message'] ?? '';
       display: flex;
       align-items: center;
       gap: .5rem;
-      margin-bottom: 1rem
+      margin-bottom: 1rem;
+    }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .summary-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1.5px solid #E6E9FF;
+      box-shadow: 0 4px 16px rgba(106, 90, 224, 0.07);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex: 1;
+      min-width: 130px;
+      transition: all 0.25s ease;
+    }
+
+    .summary-card.active-card {
+      border-color: #6A5AE0;
+      box-shadow: 0 6px 20px rgba(106, 90, 224, 0.15);
+    }
+
+    .summary-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .summary-card-text .sc-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #14172B;
+      line-height: 1;
+    }
+
+    .summary-card-text .sc-label {
+      font-size: 0.75rem;
+      color: #7B7DA8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     /* ── MOBILE RESPONSIVE ── */
     @media (max-width: 768px) {
-      .stats-mini {
-        grid-template-columns: repeat(2, 1fr)
-      }
-
-      .nav-cards {
-        grid-template-columns: 1fr
-      }
-
-      .course-banner {
-        padding: 1.25rem;
-        border-radius: 10px
-      }
-
-      .course-banner h1 {
-        font-size: 1.1rem
-      }
+      html, body, .main { height: auto !important; overflow: auto !important; }
+      .content-scroll { overflow: visible !important; }
+      .container-padding { padding: 0.85rem !important; }
+      .course-banner { padding: 1.25rem !important; flex-direction: column !important; align-items: flex-start !important; }
+      .course-banner h1 { font-size: 1.25rem !important; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .summary-bar { gap: 0.6rem !important; }
+      .summary-card { padding: 0.75rem 1rem !important; min-width: 110px !important; }
     }
   </style>
 </head>
@@ -394,98 +332,125 @@ $message = $_GET['message'] ?? '';
     <div class="topbar">
       <div class="topbar-left">
         <h1><?= htmlspecialchars($course['course_name']) ?></h1>
-        <p><a href="<?= BASE_URL ?>pages/student/dashboard.php"
-            style="color:#7B61FF;text-decoration:none;font-size:.78rem"><i class="fas fa-arrow-left"
-              style="font-size:.7rem"></i> Back to Dashboard</a></p>
+        <p>Course Overview</p>
       </div>
     </div>
-    <div class="content">
 
-      <?php if ($message): ?>
-        <div class="flash-msg"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($message) ?></div>
-      <?php endif; ?>
+    <div class="content-scroll">
+      <div class="container-padding">
 
-      <!-- Course Banner -->
-      <div class="course-banner">
-        <div
-          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">
-          <div class="course-code-pill" style="margin-bottom:0;"><i class="fas fa-hashtag"
-              style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
-          <?php if (!empty($course['instructor_name'])): ?>
-            <div class="instructor-pill"
-              style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
-              <i class="fas fa-chalkboard-teacher"></i>
-              <span>Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></span>
+        <?php if ($message): ?>
+          <div class="flash-msg"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($message) ?></div>
+        <?php endif; ?>
+
+        <!-- Course Banner -->
+        <div class="course-banner">
+          <div>
+            <h1><i class="fas fa-book-open" style="margin-right:0.5rem"></i><?= htmlspecialchars($course['course_name']) ?></h1>
+            <p>Student Enrollment Code: <span class="banner-code"><?= htmlspecialchars($course['code']) ?></span></p>
+            <?php if (!empty($course['instructor_name'])): ?>
+              <p style="margin-top:.35rem">Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></p>
+            <?php endif; ?>
+          </div>
+          <a href="<?= BASE_URL ?>pages/student/dashboard.php" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+          </a>
+        </div>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar">
+
+          <div class="summary-card active-card">
+            <div class="summary-card-icon" style="background:#F3F0FF; color:#6A5AE0;">
+              <i class="fas fa-book-open"></i>
             </div>
-          <?php endif; ?>
+            <div class="summary-card-text">
+              <div class="sc-num"><?= $lectureCount ?></div>
+              <div class="sc-label">Lectures</div>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-card-icon" style="background:#DCFCE7; color:#16a34a;">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <div class="summary-card-text">
+              <div class="sc-num"><?= $activityCount ?></div>
+              <div class="sc-label">Activities</div>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-card-icon" style="background:#EDE9FE; color:#7C3AED;">
+              <i class="fas fa-question-circle"></i>
+            </div>
+            <div class="summary-card-text">
+              <div class="sc-num"><?= $quizCount ?></div>
+              <div class="sc-label">Quizzes</div>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-card-icon" style="background:#EDE9FE; color:#6A5AE0;">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="summary-card-text">
+              <div class="sc-num"><?= $gradedCount ?></div>
+              <div class="sc-label">Graded</div>
+            </div>
+          </div>
+
         </div>
-        <h1><?= htmlspecialchars($course['course_name']) ?></h1>
-        <p>Welcome! Select a section below to get started with your coursework.</p>
-      </div>
 
-      <!-- Quick stats -->
-      <div class="stats-mini">
-        <div class="sm-card">
-          <div class="sm-val"><?= $lectureCount ?></div>
-          <div class="sm-label">Lectures</div>
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+
+          <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#F3F0FF; color:#6A5AE0;">
+              <i class="fas fa-book-open"></i>
+            </div>
+            <div class="stat-val"><?= $lectureCount ?></div>
+            <div class="stat-label">Lectures</div>
+            <div class="stat-action">View →</div>
+          </a>
+
+          <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#DCFCE7; color:#16a34a;">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <div class="stat-val"><?= $activityCount ?></div>
+            <div class="stat-label">Activities</div>
+            <div class="stat-action">View →</div>
+          </a>
+
+          <a href="<?= BASE_URL ?>pages/student/quizzes.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#FEF9C3; color:#CA8A04;">
+              <i class="fas fa-question-circle"></i>
+            </div>
+            <div class="stat-val"><?= $quizCount ?></div>
+            <div class="stat-label">Quizzes</div>
+            <div class="stat-action">View →</div>
+          </a>
+
+          <a href="<?= BASE_URL ?>pages/student/lectures.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#DBEAFE; color:#2563EB;">
+              <i class="fas fa-file-pdf"></i>
+            </div>
+            <div class="stat-val"><?= $lectureCount ?></div>
+            <div class="stat-label">Lecture Files</div>
+            <div class="stat-action">View →</div>
+          </a>
+
+          <a href="<?= BASE_URL ?>views/vbnet_simulation.php?course_id=<?= $course_id ?>" class="stat-card">
+            <div class="stat-icon" style="background:#FEE2E2; color:#DC2626;">
+              <i class="fas fa-code"></i>
+            </div>
+            <div class="stat-val"><i class="fas fa-play" style="font-size:1.6rem;color:#dc2626"></i></div>
+            <div class="stat-label">VB.NET Simulator</div>
+            <div class="stat-action">Open →</div>
+          </a>
+
         </div>
-        <div class="sm-card">
-          <div class="sm-val"><?= $activityCount ?></div>
-          <div class="sm-label">Activities</div>
-        </div>
-        <div class="sm-card">
-          <div class="sm-val"><?= $quizCount ?></div>
-          <div class="sm-label">Quizzes</div>
-        </div>
-        <div class="sm-card">
-          <div class="sm-val"><?= $gradedCount ?></div>
-          <div class="sm-label">Graded</div>
-        </div>
-      </div>
-
-      <!-- Navigation cards -->
-      <div class="nav-cards">
-
-        <a href="<?= BASE_URL ?>pages/student/chapters.php?course_id=<?= $course_id ?>" class="nav-card nc-chapters">
-          <i class="fas fa-chevron-right nc-arrow"></i>
-          <div class="nc-icon"><i class="fas fa-book-open"></i></div>
-          <div class="nc-title">Chapters</div>
-          <div class="nc-desc">Browse course chapters and lesson topics</div>
-          <span class="nc-count">View Chapters</span>
-        </a>
-
-        <a href="<?= BASE_URL ?>pages/student/lectures.php?course_id=<?= $course_id ?>" class="nav-card nc-lectures">
-          <i class="fas fa-chevron-right nc-arrow"></i>
-          <div class="nc-icon"><i class="fas fa-file-pdf"></i></div>
-          <div class="nc-title">Lectures</div>
-          <div class="nc-desc">View and download lecture materials &amp; PDFs</div>
-          <span class="nc-count"><?= $lectureCount ?> Files</span>
-        </a>
-
-        <a href="<?= BASE_URL ?>pages/student/activities.php?course_id=<?= $course_id ?>"
-          class="nav-card nc-activities">
-          <i class="fas fa-chevron-right nc-arrow"></i>
-          <div class="nc-icon"><i class="fas fa-tasks"></i></div>
-          <div class="nc-title">Activities</div>
-          <div class="nc-desc">Submit assignments and track your progress</div>
-          <span class="nc-count"><?= $activityCount ?> Tasks</span>
-        </a>
-
-        <a href="<?= BASE_URL ?>pages/student/quizzes.php?course_id=<?= $course_id ?>" class="nav-card nc-quizzes">
-          <i class="fas fa-chevron-right nc-arrow"></i>
-          <div class="nc-icon"><i class="fas fa-question-circle"></i></div>
-          <div class="nc-title">Quizzes</div>
-          <div class="nc-desc">Take quizzes and review your scores</div>
-          <span class="nc-count"><?= $quizCount ?> Quizzes</span>
-        </a>
-
-        <a href="<?= BASE_URL ?>views/vbnet_simulation.php?course_id=<?= $course_id ?>" class="nav-card nc-sim">
-          <i class="fas fa-chevron-right nc-arrow"></i>
-          <div class="nc-icon"><i class="fas fa-code"></i></div>
-          <div class="nc-title">VB.NET Simulator</div>
-          <div class="nc-desc">Practice coding in the live simulator</div>
-          <span class="nc-count">Open Simulator</span>
-        </a>
 
       </div>
     </div>
