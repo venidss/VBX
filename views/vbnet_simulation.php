@@ -5036,6 +5036,18 @@ function safe_eval($code)
             color: #6A5AE0;
         }
 
+        body.sim-light-mode .timer-badge {
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: #ffffff;
+            border: 1px solid #3730a3;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+        }
+
+        body.sim-light-mode .timer-badge i,
+        body.sim-light-mode .timer-badge span {
+            color: #ffffff;
+        }
+
         body.sim-light-mode .topics-sidebar h6 {
             color: #475569;
         }
@@ -6257,7 +6269,7 @@ function safe_eval($code)
 
             // Keep counter visible, but change color
             document.getElementById('codingTimer').style.background = 'var(--success)';
-            document.getElementById('codingTimer').style.color = '#000';
+            document.getElementById('codingTimer').style.color = '#fff';
 
             // Clear session storage lock
             sessionStorage.removeItem('sim_activeProblem');
