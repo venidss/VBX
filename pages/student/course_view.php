@@ -66,6 +66,7 @@ $u->execute();
 $uRow = $u->get_result()->fetch_assoc();
 $student_name = $uRow['fullname'] ?? 'Student';
 $student_sec = $uRow['grade_section'] ?? '';
+$student_grade_section = trim($student_sec) !== '' ? trim($student_sec) : 'Not assigned';
 $student_num = $uRow['student_number'] ?? '';
 $nameParts = explode(' ', trim($student_name));
 $initials = strtoupper(substr($nameParts[0], 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : ''));
@@ -427,13 +428,20 @@ $message = $_GET['message'] ?? '';
           style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;">
           <div class="course-code-pill" style="margin-bottom:0;"><i class="fas fa-hashtag"
               style="margin-right:.3rem"></i><?= htmlspecialchars($course['code']) ?></div>
-          <?php if (!empty($course['instructor_name'])): ?>
+          <div style="display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.5rem;">
             <div class="instructor-pill"
               style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
-              <i class="fas fa-chalkboard-teacher"></i>
-              <span>Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></span>
+              <i class="fas fa-user-graduate"></i>
+              <span>Grade &amp; Section: <strong><?= htmlspecialchars($student_grade_section) ?></strong></span>
             </div>
-          <?php endif; ?>
+            <?php if (!empty($course['instructor_name'])): ?>
+              <div class="instructor-pill"
+                style="display:inline-flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:.78rem;font-weight:600;padding:.25rem .85rem;border-radius:20px;backdrop-filter:blur(4px);">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Instructor: <strong><?= htmlspecialchars($course['instructor_name']) ?></strong></span>
+              </div>
+            <?php endif; ?>
+          </div>
         </div>
         <h1><?= htmlspecialchars($course['course_name']) ?></h1>
         <p>Welcome! Select a section below to get started with your coursework.</p>
