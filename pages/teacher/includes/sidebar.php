@@ -1,7 +1,7 @@
 <?php
 $current_page = basename($_SERVER['PHP_SELF']);
 $teacher_id = $_SESSION['user_id'] ?? 0;
-$teacher_name = $_SESSION['fullname'] ?? 'Teacher';
+$teacher_name = $_SESSION['fullname'] ?? ($teacher_name ?? 'Teacher');
 $initials = strtoupper(substr($teacher_name, 0, 1));
 ?>
 <!-- Favicon -->
@@ -729,7 +729,7 @@ $initials = strtoupper(substr($teacher_name, 0, 1));
             class="nav-item <?= $current_page === 'lesson_sections.php' ? 'active' : '' ?>"><i
                 class="fas fa-layer-group"></i> <span>Lesson Sections</span></a> -->
         <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php"
-            class="nav-item <?= $current_page === 'simulation_answers.php' ? 'active' : '' ?>"><i
+            class="nav-item <?= in_array($current_page, ['simulation_answers.php', 'vbnet_simulation.php'], true) ? 'active' : '' ?>"><i
                 class="fas fa-key"></i> <span>Simulation Answers</span></a>
         <a href="<?= BASE_URL ?>pages/teacher/all_scores.php"
             class="nav-item <?= $current_page === 'all_scores.php' ? 'active' : '' ?>"><i

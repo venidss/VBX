@@ -7,8 +7,8 @@ session_start();
 include __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../lib/gemini_grader.php';
 
-// Restrict access: allow logged-in students, teachers, and admins
-if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['student', 'teacher', 'admin'])) {
+// Allow the shared Code Lab for students and teachers, with role-specific UI.
+if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'] ?? '', ['student', 'teacher', 'admin'], true)) {
     header('Location: ' . BASE_URL . 'pages/auth/login.php');
     exit;
 }
@@ -3638,7 +3638,14 @@ function safe_eval($code)
     <title>VB.NET Interactive Simulator - VB EXPLORER</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/app-alert.css">
     <link rel="icon" type="image/png" href="<?= BASE_URL ?>assets/images/logo.png">
-    <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
+    <?php if ($is_teacher): ?>
+        <?php
+        $teacher_name = $student_name ?? 'Teacher';
+        include __DIR__ . '/../pages/teacher/includes/sidebar.php';
+        ?>
+    <?php else: ?>
+        <?php include __DIR__ . '/../pages/student/includes/sidebar.php'; ?>
+    <?php endif; ?>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/visual-studio.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -5287,9 +5294,9 @@ function safe_eval($code)
                     <div id="topbarLinks"
                         style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-color);">
                         <?php if ($is_teacher): ?>
-                            <a href="<?= $course_id ? BASE_URL . 'pages/teacher/course.php?id=' . $course_id : BASE_URL . 'pages/teacher/dashboard.php' ?>"
+                            <a href="<?= BASE_URL ?>pages/teacher/simulation_answers.php"
                                 style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:rgba(255,255,255,0.06);border:1px solid var(--border-color);color:#fff;text-decoration:none;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;transition:all 0.2s;">
-                                <i class="fas fa-arrow-left"></i> Back to Teacher Portal
+                                <i class="fas fa-arrow-left"></i> Back to Teacher Answer Keys
                             </a>
                             <button onclick="toggleTeacherSubmissions()"
                                 style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;background:#6A5AE0;border:1px solid #4F8CFF;color:#fff;font-size:0.78rem;font-weight:600;padding:0.45rem 0.75rem;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-top:6px;width:100%;">

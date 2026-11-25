@@ -534,9 +534,9 @@ $topics = getSimulationTopics();
                                         style="padding: 0.35rem 0.75rem; font-size: 0.78rem; font-weight: 600; border-radius: 8px;">
                                         <i class="fas fa-users-cog"></i> View Student Submissions
                                     </button>
-                                    <a href="<?= BASE_URL ?>views/vbnet_simulation.php?topic=<?= $tKey ?>&problem=<?= $problem['id'] ?>"
-                                        target="_blank" class="sim-link">
-                                        Open in Simulator <i class="fas fa-external-link-alt"></i>
+                                    <a href="<?= BASE_URL ?>views/vbnet_simulation.php?mode=teacher&amp;topic=<?= urlencode($tKey) ?>&amp;problem=<?= urlencode($problem['id']) ?>"
+                                        class="sim-link">
+                                        Open in Teacher Code Lab <i class="fas fa-external-link-alt"></i>
                                     </a>
                                 </div>
                             </div>
